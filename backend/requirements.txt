@@ -1,0 +1,23 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+# API
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+pydantic-settings==2.16.3
+
+# Veritabanı
+sqlalchemy[asyncio]==2.1.9
+asyncpg==0.32.0
+alembic==1.20.1
+pgvector==0.5.1
+
+# Ingestion / ML
+torch
+torchvision
+docling
+
+# Test
+pytest==9.2.0
+pytest-asyncio==1.5.0
+httpx==0.28.1
