@@ -4,7 +4,7 @@ from src.config import get_settings
 from src.core.errors import register_exception_handlers
 from src.core.lifespan import lifespan
 from src.core.logging import configure_logging
-from src.api.routers import health
+from src.api.routers import catalog, health
 
 API_PREFIX = "/api/v1"
 
@@ -17,5 +17,5 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     app.include_router(health.router, prefix=API_PREFIX)
-    # Phase 3: documents, chunks, assets and search routers are registered here
+    app.include_router(catalog.router, prefix=API_PREFIX)  # admin-only read API + search
     return app

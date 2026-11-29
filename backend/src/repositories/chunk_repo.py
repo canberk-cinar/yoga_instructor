@@ -1,0 +1,118 @@
+"""Queries on `chunks`: filtered listing, lookups, and lexical (full-text) search."""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass
+
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql.elements import ColumnElement
+
+from src.database.models import Asset, Chunk, ChunkAsset, PostureGroup
+
+# ts_headline options: short fragments around the matches, matches wrapped in **…**
+HEADLINE_OPTIONS = "StartSel=**, StopSel=**, MaxWords=35, MinWords=12, MaxFragments=2"
+
+
+@dataclass(slots=True, frozen=True)
+class ChunkFilters:
+    posture_group: PostureGroup | None = None
+    asana: str | None = None  # Sanskrit name, case-insensitive
+    section: str | None = None  # case-insensitive
+    safety_critical: bool | None = None
+    level: int | None = None
+    document_id: uuid.UUID | None = None
+    include_inactive: bool = False
+
+    def clauses(self) -> list[ColumnElement[bool]]:
+        out: list[ColumnElement[bool]] = []
+        if not self.include_inactive:
+            out.append(Chunk.is_active.is_(True))
+        if self.posture_group is not None:
+            out.append(Chunk.posture_group == self.posture_group)
+        if self.asana:
+            out.append(func.lower(Chunk.asana_sanskrit) == self.asana.lower())
+        if self.section:
+            out.append(func.lower(Chunk.section) == self.section.lower())
+        if self.safety_critical is not None:
+            out.append(Chunk.safety_critical.is_(self.safety_critical))
+        if self.level is not None:
+            out.append(Chunk.chunk_level == self.level)
+        if self.document_id is not None:
+            out.append(Chunk.document_id == self.document_id)
+        return out
+
+
+async def list_chunks(
+    session: AsyncSession, filters: ChunkFilters, *, limit: int, offset: int
+) -> tuple[list[Chunk], int]:
+    where = filters.clauses()
+    rows = await session.scalars(
+        select(Chunk)
+        .where(*where)
+        # reading order: by book page, then the order inside the document
+        .order_by(Chunk.page_start.nulls_last(), Chunk.document_id, Chunk.ordinal)
+        .limit(limit)
+        .offset(offset)
+    )
+    total = await session.scalar(select(func.count()).select_from(Chunk).where(*where))
+    return list(rows), total or 0
+
+
+async def get_chunk(session: AsyncSession, chunk_id: uuid.UUID) -> Chunk | None:
+    return await session.get(Chunk, chunk_id)
+
+
+async def get_chunks(session: AsyncSession, chunk_ids: list[uuid.UUID]) -> dict[uuid.UUID, Chunk]:
+    if not chunk_ids:
+        return {}
+    rows = await session.scalars(select(Chunk).where(Chunk.chunk_id.in_(chunk_ids)))
+    return {c.chunk_id: c for c in rows}
+
+
+async def assets_for_chunks(
+    session: AsyncSession, chunk_ids: list[uuid.UUID]
+) -> dict[uuid.UUID, list[Asset]]:
+    """Linked figures per chunk, in page order."""
+    if not chunk_ids:
+        return {}
+    rows = await session.execute(
+        select(ChunkAsset.chunk_id, Asset)
+        .join(Asset, Asset.asset_id == ChunkAsset.asset_id)
+        .where(ChunkAsset.chunk_id.in_(chunk_ids))
+        .order_by(Asset.page, Asset.asset_id)
+    )
+    out: dict[uuid.UUID, list[Asset]] = {cid: [] for cid in chunk_ids}
+    for chunk_id, asset in rows.all():
+        out[chunk_id].append(asset)
+    return out
+
+
+@dataclass(slots=True, frozen=True)
+class FtsHit:
+    chunk: Chunk
+    score: float
+    headline: str
+
+
+async def fts_search(
+    session: AsyncSession, query: str, filters: ChunkFilters, *, top_k: int
+) -> list[FtsHit]:
+    """Postgres full-text search over `chunks.fts` (generated column, GIN index).
+
+    websearch_to_tsquery understands user-style syntax: quoted phrases,
+    `or`, and `-word` exclusion, and never raises on odd input.
+    ts_rank_cd ranks by cover density: matches that sit close together score
+    higher than the same words scattered across the chunk.
+    """
+    tsq = func.websearch_to_tsquery("english", query)
+    rank = func.ts_rank_cd(Chunk.fts, tsq).label("score")
+    headline = func.ts_headline("english", Chunk.content, tsq, HEADLINE_OPTIONS).label("headline")
+    rows = await session.execute(
+        select(Chunk, rank, headline)
+        .where(Chunk.fts.op("@@")(tsq), *filters.clauses())
+        .order_by(rank.desc(), Chunk.chunk_id)  # chunk_id: stable order for equal scores
+        .limit(top_k)
+    )
+    return [FtsHit(chunk=c, score=float(s), headline=h) for c, s, h in rows.all()]
