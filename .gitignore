@@ -230,10 +230,8 @@ backend/data/
 backend/out/
 backend/storage/
 
-# Design and planning documents (local only)
+# Design document (local only)
 /plan.md
-backend/plan.md
-backend/ARCHITECTURE.md
 
-# Local docs: knowledge book and test reports (not committed)
-backend/docs/
+# Local-only docs: architecture, phase plan, knowledge book, test reports
+backend/local_docs/
