@@ -86,6 +86,25 @@ def _book_page(page: PageLayout, source: SourceFile, warnings: list[str]) -> int
     return page.book_page if page.book_page is not None else hinted
 
 
+def _fill_missing_book_pages(pages: list[ParsedPage], warnings: list[str]) -> None:
+    """Pages are consecutive, so a missing number follows from the nearest known one.
+
+    Needed for the book introduction: its single-digit page numbers (1-16) use a
+    broken glyph encoding and extract as "\x18"; from page 17 on they are readable.
+    """
+    known = [(p.index, p.book_page) for p in pages if p.book_page is not None]
+    if not known:
+        return
+    filled = 0
+    for page in pages:
+        if page.book_page is None:
+            idx, num = min(known, key=lambda k: abs(k[0] - page.index))
+            page.book_page = num + (page.index - idx)
+            filled += 1
+    if filled:
+        warnings.append(f"{filled} page number(s) inferred from neighbouring pages")
+
+
 def parse_document(source: SourceFile, asset_root: Path, dpi: int) -> ParsedDocument:
     pdf_bytes = source.path.read_bytes()
     layouts = read_pdf(source.path)
@@ -152,6 +171,7 @@ def parse_document(source: SourceFile, asset_root: Path, dpi: int) -> ParsedDocu
     finally:
         pdf.close()
 
+    _fill_missing_book_pages(pages, warnings)
     return ParsedDocument(
         rel_path=source.rel_path,
         kind=source.kind,

@@ -4,7 +4,8 @@
 - 9 pt dark labels connected to the image by leader lines,
   including a two-line label ("Tibialis" / "anterior") with ONE leader,
 - a 9 pt teal caption under the image,
-- a 14 pt blue heading and 11 pt body text,
+- a pose header (18 pt name, 12 pt bold English name, pronunciation),
+- 14 pt blue headings ("Working", "Cautions") with 11 pt body text,
 - a running head and a page number (page furniture).
 
 Written by hand (no PDF library) so the exact drawing operators are visible.
@@ -19,8 +20,8 @@ TEAL = "0.314 0.522 0.584"
 BLUE = "0 0.357 0.42"
 
 
-def _text(x: float, y: float, size: float, color: str, text: str) -> str:
-    return f"{color} rg BT /F1 {size} Tf {x} {y} Td ({text}) Tj ET\n"
+def _text(x: float, y: float, size: float, color: str, text: str, font: str = "F1") -> str:
+    return f"{color} rg BT /{font} {size} Tf {x} {y} Td ({text}) Tj ET\n"
 
 
 def _line(x0: float, y0: float, x1: float, y1: float) -> str:
@@ -30,6 +31,10 @@ def _line(x0: float, y0: float, x1: float, y1: float) -> str:
 def content_stream() -> str:
     s = ""
     s += _text(200, 690, 9, DARK, "YOGA ANATOMY")  # running head (top < 48)
+    # Pose header block (Phase 2 chunker): top = 720 - y - size
+    s += _text(210, 642, 18, DARK, "Fixturasana")  # Sanskrit name, top 60
+    s += _text(225, 627, 12, DARK, "Fixture Pose", font="F2")  # English name (bold), top 81
+    s += _text(210, 611, 11, DARK, "fix-TUR-AHS-anna")  # pronunciation, top 98
     s += "q 200 0 0 300 150 300 cm /Im1 Do Q\n"  # image: x 150..350, top 120..420
     # Label 1, right of the image, leader from inside the image to the label
     s += _text(362, 497, 9, DARK, "Psoas major")
@@ -44,6 +49,8 @@ def content_stream() -> str:
     s += _text(150, 288, 9, TEAL, "A fixture caption under the drawing.")  # caption
     s += _text(60, 240, 14, BLUE, "Working")  # section heading
     s += _text(75, 220, 11, DARK, "Body text that must survive parsing.")
+    s += _text(60, 190, 14, BLUE, "Cautions", font="F2")
+    s += _text(60, 170, 11, DARK, "People with vertigo should practice near a wall.")
     s += _text(60, 25, 10, DARK, "46")  # page number: top = 720 - 25 - 10 = 685 (> 672), as in the book
     return s
 
@@ -56,12 +63,13 @@ def build_fixture_pdf() -> bytes:
         b"<< /Type /Catalog /Pages 2 0 R >>",
         b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
         b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 504 720] "
-        b"/Resources << /Font << /F1 4 0 R >> /XObject << /Im1 5 0 R >> >> /Contents 6 0 R >>",
+        b"/Resources << /Font << /F1 4 0 R /F2 7 0 R >> /XObject << /Im1 5 0 R >> >> /Contents 6 0 R >>",
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
         b"<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB "
         b"/BitsPerComponent 8 /Length " + str(len(pixels)).encode() + b" >>\nstream\n"
         + pixels + b"\nendstream",
         b"<< /Length " + str(len(content)).encode() + b" >>\nstream\n" + content + b"\nendstream",
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
     ]
     out = bytearray(b"%PDF-1.4\n")
     offsets = []
