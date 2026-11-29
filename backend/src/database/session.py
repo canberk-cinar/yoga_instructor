@@ -27,8 +27,8 @@ def build_sessionmaker(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
 async def session_scope(
     sessionmaker: async_sessionmaker[AsyncSession],
 ) -> AsyncIterator[AsyncSession]:
-    """İstek başına bir oturum. Commit service katmanının sorumluluğundadır;
-    burada yalnızca hata durumunda rollback yapılır."""
+    """One session per request. Committing is the service layer's responsibility;
+    this only rolls back on error."""
     async with sessionmaker() as session:
         try:
             yield session

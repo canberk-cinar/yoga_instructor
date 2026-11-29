@@ -223,7 +223,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Claude
-.claude
+.claude/*
+!.claude/skills/
 
 # Project: copyrighted sources and generated files stay out of git
 backend/data/
@@ -232,3 +233,6 @@ backend/storage/
 
 # Design document (local only)
 /plan.md
+
+# Raw test-run logs (summaries live in backend/docs/test-reports/*.md)
+backend/docs/test-reports/raw/

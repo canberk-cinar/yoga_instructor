@@ -10,7 +10,7 @@ from src.database.models.enums import DocStatus, PostureGroup
 
 
 class Document(Base):
-    """Kaynaktaki tek bir dosya (ör. data/1_Ayakta/046_Vrksasana_Tree_Pose.pdf)."""
+    """A single source file (e.g. data/1_Ayakta/046_Vrksasana_Tree_Pose.pdf)."""
 
     __tablename__ = "documents"
     __table_args__ = (
@@ -21,7 +21,7 @@ class Document(Base):
         UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
     )
     source_id: Mapped[str] = mapped_column(ForeignKey("sources.source_id"), index=True)
-    file_path: Mapped[str] = mapped_column(Text)  # data_dir'e göre göreli
+    file_path: Mapped[str] = mapped_column(Text)  # relative to data_dir
     title: Mapped[str | None] = mapped_column(Text)
     posture_group: Mapped[PostureGroup | None] = mapped_column(
         Enum(PostureGroup, name="posture_group_t")

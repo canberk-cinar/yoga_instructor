@@ -35,7 +35,7 @@ class Chunk(Base):
         Index("ix_chunks_filter", "collection", "posture_group", "is_active"),
     )
 
-    chunk_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)  # uuid5
+    chunk_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)  # deterministic uuid5
     document_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("documents.document_id", ondelete="CASCADE"), index=True
     )
@@ -45,7 +45,7 @@ class Chunk(Base):
     chunk_level: Mapped[int] = mapped_column(SmallInteger, server_default="1")
     ordinal: Mapped[int] = mapped_column(Integer)
 
-    # Denormalize filtre/atıf alanları
+    # Denormalized filter/citation fields
     source_id: Mapped[str] = mapped_column(Text)
     collection: Mapped[Collection] = mapped_column(Enum(Collection, name="collection_t"))
     posture_group: Mapped[PostureGroup | None] = mapped_column(
@@ -56,7 +56,7 @@ class Chunk(Base):
     variation: Mapped[str | None] = mapped_column(Text)
     section: Mapped[str | None] = mapped_column(Text)  # "Working", "Cautions", ...
     section_path: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
-    page_start: Mapped[int | None] = mapped_column(Integer)  # kitap sayfası
+    page_start: Mapped[int | None] = mapped_column(Integer)  # book page number
     page_end: Mapped[int | None] = mapped_column(Integer)
     language: Mapped[str] = mapped_column(Text, server_default="en")
 

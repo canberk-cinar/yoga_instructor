@@ -1,4 +1,4 @@
-"""Tüm modeller burada import edilir; Alembic autogenerate metadata'yı buradan görür."""
+"""All models are imported here so Alembic autogenerate sees the full metadata."""
 
 from src.database.models.asset import Asset, ChunkAsset
 from src.database.models.chunk import Chunk

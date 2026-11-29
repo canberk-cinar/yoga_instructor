@@ -17,11 +17,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.engine = engine
     app.state.sessionmaker = build_sessionmaker(engine)
 
-    # Embedding fazında: settings.embedding_enabled ise model burada BİR KEZ yüklenir
-    # ve app.state.embedder'a konur (uvicorn --workers 1).
-    log.info("Uygulama başladı (env=%s)", settings.env)
+    # Embedding phase: if settings.embedding_enabled, the model is loaded ONCE here
+    # and stored on app.state.embedder (run uvicorn with --workers 1).
+    log.info("Application started (env=%s)", settings.env)
     try:
         yield
     finally:
         await engine.dispose()
-        log.info("Veritabanı bağlantıları kapatıldı")
+        log.info("Database connections closed")

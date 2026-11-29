@@ -1,5 +1,5 @@
-"""Çalıştırma: uvicorn main:app --workers 1
-(Embedding modeli worker başına yüklenir; birden fazla worker RAM'i ikiye katlar.)"""
+"""Run: uvicorn main:app --workers 1
+(The embedding model is loaded per worker; more workers multiply RAM usage.)"""
 
 from src.app import create_app
 

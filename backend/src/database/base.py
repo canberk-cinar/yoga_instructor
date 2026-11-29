@@ -1,7 +1,7 @@
 from sqlalchemy import MetaData
 from sqlalchemy.orm import DeclarativeBase
 
-# Alembic autogenerate'in kararlı index/constraint adları üretmesi için
+# Stable index/constraint names so Alembic autogenerate produces deterministic diffs
 NAMING_CONVENTION = {
     "ix": "ix_%(column_0_label)s",
     "uq": "uq_%(table_name)s_%(column_0_name)s",

@@ -1,7 +1,7 @@
 """initial schema: sources, documents, chunks, assets, chunk_assets
 
-pgvector ve chunk_embeddings bu migration'da YOK: embedding fazında ayrı bir
-migration ile eklenir (pgvector sistemde kurulu olmalı).
+pgvector and chunk_embeddings are NOT part of this migration: they are added by a
+separate migration in the embedding phase (requires pgvector installed on the system).
 
 Revision ID: f17684f0fa2f
 Revises: 
@@ -23,7 +23,7 @@ depends_on: Union[str, Sequence[str], None] = None
 
 def upgrade() -> None:
     """Upgrade schema."""
-    # PG13+ "trusted" eklentiler: DB sahibi superuser olmadan kurabilir
+    # PG13+ "trusted" extensions: the DB owner can create them without superuser
     op.execute("CREATE EXTENSION IF NOT EXISTS pg_trgm")
     op.execute("CREATE EXTENSION IF NOT EXISTS unaccent")
 
@@ -153,8 +153,8 @@ def downgrade() -> None:
     op.drop_table('sources')
     # ### end Alembic commands ###
 
-    # drop_table enum tiplerini silmez
+    # drop_table does not drop enum types
     for enum_name in ("chunk_asset_role_t", "asset_kind_t", "doc_status_t",
                       "posture_group_t", "collection_t"):
         op.execute(f"DROP TYPE IF EXISTS {enum_name}")
-    # Eklentiler bilinçli olarak bırakılır (başka şemalar kullanıyor olabilir)
+    # Extensions are intentionally left in place (other schemas may use them)

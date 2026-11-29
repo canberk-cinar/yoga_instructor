@@ -18,21 +18,21 @@ class Settings(BaseSettings):
     env: Literal["dev", "test", "prod"] = "dev"
     log_level: str = "INFO"
 
-    # Veritabanı
+    # Database
     database_url: str  # postgresql+asyncpg://user:pass@localhost:5432/yoga
     db_pool_size: int = 5
     db_max_overflow: int = 5
     db_echo: bool = False
 
-    # Dosyalar
+    # Files
     data_dir: Path = BACKEND_DIR / "data"
     storage_dir: Path = BACKEND_DIR / "storage"
     figure_dpi: int = 300
 
-    # Faz 1: basit admin token; kullanıcı auth'u agent fazında
+    # Phase 1: simple admin token; real user auth comes with the agent phase
     admin_token: SecretStr
 
-    # Embedding — Faz 1'de kapalı
+    # Embedding — disabled until Phase 5
     embedding_enabled: bool = False
     embedding_model: str = "BAAI/bge-m3"
     embedding_model_tag: str = "bge-m3@v1"

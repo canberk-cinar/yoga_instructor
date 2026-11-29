@@ -24,4 +24,4 @@ async def require_admin(
 ) -> None:
     expected = settings.admin_token.get_secret_value()
     if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Geçersiz veya eksik admin token")
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing or invalid admin token")

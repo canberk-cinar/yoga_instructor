@@ -1,5 +1,5 @@
-"""Entegrasyon testleri yoga_test veritabanını kullanır.
-Oturum başında şema sıfırdan migrate edilir (alembic downgrade base → upgrade head)."""
+"""Integration tests use the yoga_test database.
+The schema is rebuilt at session start (alembic downgrade base → upgrade head)."""
 
 import os
 from collections.abc import AsyncIterator
@@ -13,15 +13,15 @@ from src.config import BACKEND_DIR, get_settings
 
 
 def _test_db_url() -> str:
-    from dotenv import dotenv_values  # pydantic-settings bağımlılığı
+    from dotenv import dotenv_values  # dependency of pydantic-settings
 
     url = os.environ.get("YOGA_TEST_DATABASE_URL") or dotenv_values(BACKEND_DIR / ".env").get(
         "YOGA_TEST_DATABASE_URL"
     )
     if not url:
-        pytest.exit("YOGA_TEST_DATABASE_URL tanımlı değil (.env)", returncode=2)
+        pytest.exit("YOGA_TEST_DATABASE_URL is not set (.env)", returncode=2)
     if url == get_settings().database_url:
-        pytest.exit("Test DB'si geliştirme DB'siyle aynı olamaz", returncode=2)
+        pytest.exit("Test database must differ from the development database", returncode=2)
     return url
 
 

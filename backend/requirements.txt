@@ -6,13 +6,17 @@ uvicorn[standard]==0.55.0
 pydantic==2.14.4
 pydantic-settings==2.16.3
 
-# Veritabanı
+# Database
 sqlalchemy[asyncio]==2.1.9
 asyncpg==0.32.0
 alembic==1.20.1
 pgvector==0.5.1
 
-# Ingestion / ML
+# Ingestion
+pdfplumber==0.11.11   # words, fonts, colours, lines, rects with coordinates (MIT)
+pypdfium2==5.15.2     # page-region rendering (Apache-2.0/BSD)
+
+# ML / evaluation (src/eval)
 torch
 torchvision
 docling

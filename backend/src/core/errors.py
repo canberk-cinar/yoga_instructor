@@ -1,6 +1,6 @@
-"""Domain hataları HTTP bilmez; burada tek yerde HTTP'ye eşlenir.
+"""Domain errors know nothing about HTTP; they are mapped to HTTP here, in one place.
 
-Tüm hata yanıtları: {"error": {"code": "...", "message": "..."}}
+All error responses: {"error": {"code": "...", "message": "..."}}
 """
 
 from fastapi import FastAPI, Request, status
@@ -46,4 +46,4 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:
-        return _error(422, "validation_error", "Geçersiz istek", exc.errors())
+        return _error(422, "validation_error", "Invalid request", exc.errors())

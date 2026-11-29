@@ -4,7 +4,7 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 
-import src.database.models  # noqa: F401  (tüm modelleri metadata'ya kaydeder)
+import src.database.models  # noqa: F401  (registers all models on the metadata)
 from src.config import get_settings
 from src.database.base import Base
 
@@ -16,7 +16,7 @@ target_metadata = Base.metadata
 
 
 def _database_url() -> str:
-    # Testler -x db_url=... ile farklı veritabanı verebilir
+    # Tests can point to another database with -x db_url=...
     return context.get_x_argument(as_dictionary=True).get("db_url") or get_settings().database_url
 
 

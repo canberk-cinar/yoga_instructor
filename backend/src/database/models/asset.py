@@ -22,12 +22,12 @@ from src.database.models.enums import AssetKind, ChunkAssetRole
 
 
 class Asset(Base):
-    """Figür metadata'sı. Dosyanın kendisi diskte: settings.storage_dir / storage_path."""
+    """Figure metadata. The file itself lives on disk at settings.storage_dir / storage_path."""
 
     __tablename__ = "assets"
     __table_args__ = (
         UniqueConstraint("kind", "sha256"),
-        # Halka açık ürün: kaynak figürler kullanıcıya asla gösterilmez
+        # Public product: source figures must never be shown to end users
         CheckConstraint(
             "kind <> 'source_figure' OR user_visible = false", name="source_not_visible"
         ),
@@ -45,16 +45,16 @@ class Asset(Base):
     document_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("documents.document_id", ondelete="CASCADE"), index=True
     )
-    page: Mapped[int | None] = mapped_column(Integer)  # kitap sayfası
+    page: Mapped[int | None] = mapped_column(Integer)  # book page number
     bbox: Mapped[dict[str, Any] | None] = mapped_column(JSONB)  # {x0, y0, x1, y1} PDF pt
-    storage_path: Mapped[str] = mapped_column(Text)  # storage_dir'e göre göreli
+    storage_path: Mapped[str] = mapped_column(Text)  # relative to storage_dir
     mime: Mapped[str] = mapped_column(Text, server_default="image/png")
     sha256: Mapped[str] = mapped_column(Text)
     width: Mapped[int | None] = mapped_column(Integer)
     height: Mapped[int | None] = mapped_column(Integer)
     dpi: Mapped[int | None] = mapped_column(Integer)
 
-    labels: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")  # kas etiketleri
+    labels: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")  # muscle labels from the figure
     caption: Mapped[str | None] = mapped_column(Text)
     figure_class: Mapped[str | None] = mapped_column(Text)
     asana_sanskrit: Mapped[str | None] = mapped_column(Text, index=True)

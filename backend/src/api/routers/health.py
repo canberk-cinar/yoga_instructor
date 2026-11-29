@@ -6,7 +6,7 @@ from src.api.schemas.health import HealthResponse, ReadinessResponse
 
 router = APIRouter(prefix="/health", tags=["health"])
 
-# Faz 1'de zorunlu olanlar; "vector" embedding fazında zorunlu hale gelir
+# Required now; "vector" becomes required in the embedding phase
 REQUIRED_EXTENSIONS = ("pg_trgm", "unaccent")
 OPTIONAL_EXTENSIONS = ("vector",)
 

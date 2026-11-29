@@ -1,103 +1,103 @@
-# Backend Mimarisi — FastAPI + PostgreSQL (pgvector)
+# Backend Architecture — FastAPI + PostgreSQL (pgvector)
 
-> **Durum:** v1 — iskelet kuruldu (bkz. `plan.md` Faz 0) · **Tarih:** 2026-11-30 · **Kapsam:** API iskeleti, veritabanı katmanı, ingestion'ın backend'e bağlanması, embedding servisi için ayrılmış yer.
-> `../plan.md` (tasarım dokümanı) ile ilişkisi: Buradaki tablolar `../plan.md §4.2` şemasının **Faz 0–1 alt kümesidir**. Glossary, güvenlik kuralları, çeviri, bellek ve agent (LangGraph) bu dokümanın kapsamı dışındadır, sonra aynı iskelete eklenir.
+> **Status:** v1 — skeleton in place (see `plan.md`, Phase 0) · **Date:** 2026-11-30 · **Scope:** API skeleton, database layer, wiring ingestion into the backend, the slot reserved for the embedding service.
+> Relation to `../plan.md` (design document): the tables here are the **Phase 0–1 subset** of the schema in `../plan.md §4.2`. Glossary, safety rules, translation, memory and the agent (LangGraph) are out of scope for this document and will be added on top of the same skeleton later.
 
 ---
 
-## 1. Kısıtlar (tasarımı belirleyen gerçekler)
+## 1. Constraints (the facts that shape the design)
 
-| Kısıt | Değer | Tasarıma etkisi |
+| Constraint | Value | Effect on design |
 |---|---|---|
-| CPU | i5-8265U, 4 çekirdek / 8 thread | Ağır işler (ingestion, embedding) API sürecinin dışında ya da threadpool'da |
-| RAM | 7.6 GB, çalışma anında ~2.8 GB boş | **Tek uvicorn worker** (her worker modeli ayrı yükler). Postgres ayarları küçük tutulur |
-| GPU | MX250, 2 GB | Kullanılmıyor, her şey CPU |
-| Postgres | Yerel kurulum, 18.7, çalışıyor | Docker kapalı, **native Postgres** kullanılır. DB'ler: `yoga`, `yoga_test` (sahip: `yoga`). `pgvector` **kurulu değil** (`sudo pacman -S pgvector`) → `chunk_embeddings` Faz 5'teki ayrı migration'la gelir |
-| Korpus | 72 PDF, 204 sayfa, ~260 figür | Tek düğüm yeterli, tüm veri birkaç yüz MB'ı geçmez |
+| CPU | i5-8265U, 4 cores / 8 threads | Heavy work (ingestion, embedding) runs outside the API process or in a threadpool |
+| RAM | 7.6 GB, ~2.8 GB free at runtime | **Single uvicorn worker** (each worker loads its own model copy). Postgres settings kept small |
+| GPU | MX250, 2 GB | Not used; everything runs on CPU |
+| Postgres | Local install, 18.7, running | Docker is off, so **native Postgres** is used. Databases: `yoga`, `yoga_test` (owner: `yoga`). `pgvector` is **not installed** (`sudo pacman -S pgvector`), so `chunk_embeddings` arrives with a separate migration in Phase 5 |
+| Corpus | 72 PDFs, 204 pages, ~260 figures | A single node is plenty; all data stays within a few hundred MB |
 
 ---
 
-## 2. Katmanlı mimari
+## 2. Layered architecture
 
 ```mermaid
 flowchart TB
-    subgraph Client["İstemci"]
-        C["Web UI / curl / test"]
+    subgraph Client["Client"]
+        C["Web UI / curl / tests"]
     end
 
-    subgraph API["FastAPI süreci (uvicorn, 1 worker)"]
-        R["api/routers<br/>HTTP, doğrulama, DTO"]
-        S["services<br/>iş mantığı"]
-        RP["repositories<br/>SQL sorguları"]
-        EP["embeddings<br/>EmbeddingProvider (sonra)"]
+    subgraph API["FastAPI process (uvicorn, 1 worker)"]
+        R["api/routers<br/>HTTP, validation, DTOs"]
+        S["services<br/>business logic"]
+        RP["repositories<br/>SQL queries"]
+        EP["embeddings<br/>EmbeddingProvider (later)"]
     end
 
-    subgraph CLI["CLI süreçleri (API'den bağımsız)"]
-        ING["ingestion<br/>PDF → chunk + figür"]
-        EMB["embed backfill (sonra)"]
+    subgraph CLI["CLI processes (independent of the API)"]
+        ING["ingestion<br/>PDF → chunks + figures"]
+        EMB["embedding backfill (later)"]
     end
 
-    subgraph Storage["Depolama"]
+    subgraph Storage["Storage"]
         PG[("PostgreSQL 18<br/>+ pgvector, pg_trgm, unaccent")]
-        FS[("storage/assets/<br/>figür PNG'leri")]
+        FS[("storage/assets/<br/>figure PNGs")]
     end
 
     C --> R --> S --> RP --> PG
-    S -. sorgu embedding .-> EP
+    S -. query embedding .-> EP
     ING --> PG
     ING --> FS
     EMB --> EP
     EMB --> PG
-    R -. dosya servisi (admin) .-> FS
+    R -. file serving (admin) .-> FS
 ```
 
-**Katman kuralları:**
+**Layer rules:**
 
-| Katman | Sorumluluk | Yapmaz |
+| Layer | Responsibility | Does not |
 |---|---|---|
-| `api/routers` | Endpoint, Pydantic DTO, auth bağımlılıkları, HTTP hata kodları | SQL yazmaz, ORM nesnesi döndürmez |
-| `services` | İş akışı, birden fazla repository'yi birleştirme, transaction sınırı | HTTP bilmez (`Request`, `HTTPException` yok) |
-| `repositories` | Tek tabloya/agregaya ait sorgular (ORM + ham SQL) | İş kuralı içermez |
-| `database/models` | SQLAlchemy ORM tanımları | Mantık içermez |
-| `ingestion`, `embeddings` | Ağır, CPU'ya bağlı işler | API isteği içinde senkron çalışmaz |
+| `api/routers` | Endpoints, Pydantic DTOs, auth dependencies, HTTP status codes | Write SQL or return ORM objects |
+| `services` | Workflow, combining repositories, transaction boundaries | Know about HTTP (no `Request`, no `HTTPException`) |
+| `repositories` | Queries for one table/aggregate (ORM + raw SQL) | Contain business rules |
+| `database/models` | SQLAlchemy ORM definitions | Contain logic |
+| `ingestion`, `embeddings` | Heavy, CPU-bound work | Run synchronously inside an API request |
 
-**Neden ingestion HTTP değil CLI:** 204 sayfalık Docling çalıştırması dakikalar sürer ve RAM ister. API sürecinde yapılırsa tek worker'ı bloke eder. Tek seferlik, tekrarlanabilir bir komut (`--dry-run` destekli) daha güvenlidir. İleride gerekirse `POST /admin/ingest` sadece arka planda bir işi tetikleyen ince bir sarmalayıcı olur.
+**Why ingestion is a CLI, not an HTTP endpoint:** parsing and rendering 204 pages is CPU-heavy (~26 s and ~280 MB peak RAM for the whole corpus, measured). Inside the API process it would block the single worker. A one-off, repeatable command (with `--dry-run`) is safer. If needed later, `POST /admin/ingest` becomes a thin wrapper that only triggers a background job.
 
 ---
 
-## 3. Klasör yapısı
+## 3. Folder layout
 
-Mevcut `backend/src/` düzeni korunur (`../plan.md §11`'deki `src/yoga_instructor/` paket adı yerine). Yeni olanlar `+` ile işaretli.
+The existing `backend/src/` layout is kept (instead of the `src/yoga_instructor/` package name in `../plan.md §11`). New items are marked with `+`.
 
 ```
 backend/
-├── main.py                      # uvicorn giriş noktası: from src.app import create_app
+├── main.py                      # uvicorn entry point: from src.app import create_app
 ├── requirements.txt
-├── .env / .env.example        + # .env git'e girmez
-├── alembic.ini                + 
+├── .env / .env.example        + # .env is not committed
+├── alembic.ini                +
 ├── migrations/                + # Alembic (async env.py)
 │   └── versions/
-├── data/                        # kaynak PDF'ler — GIT'E GİRMEMELİ (telif)
-├── out/                         # Docling ara çıktıları — git'e girmemeli
-├── storage/                   + # üretilen dosyalar — git'e girmez
+├── data/                        # source PDFs — NOT COMMITTED (copyright)
+├── out/                         # intermediate output (out/parse/: Phase 1 JSON + PNGs) — not committed
+├── storage/                   + # generated files — not committed
 │   └── assets/<sha256[:2]>/<sha256>.png
 ├── src/
-│   ├── app.py                 + # create_app(): router kaydı, lifespan, middleware
+│   ├── app.py                 + # create_app(): routers, lifespan, middleware
 │   ├── config.py                # Settings (pydantic-settings)
 │   ├── core/                  +
 │   │   ├── logging.py
-│   │   ├── errors.py            # domain hataları → HTTP eşlemesi
-│   │   └── lifespan.py          # DB engine aç/kapat, (sonra) embedding modeli yükle
+│   │   ├── errors.py            # domain errors → HTTP mapping
+│   │   └── lifespan.py          # open/close DB engine, (later) load embedding model
 │   ├── database/
 │   │   ├── base.py            + # DeclarativeBase + naming convention
-│   │   ├── session.py         + # async engine, async_sessionmaker, get_session()
+│   │   ├── session.py         + # async engine, async_sessionmaker, session_scope()
 │   │   └── models/
 │   │       ├── source.py      +
 │   │       ├── document.py    +
 │   │       ├── chunk.py       +
 │   │       ├── asset.py       + # assets + chunk_assets
-│   │       ├── enums.py         # collection, posture_group, doc_status, asset_kind
-│       └── (embedding.py)   # chunk_embeddings — Faz 5'te, pgvector kurulunca
+│   │       ├── enums.py       + # collection, posture_group, doc_status, asset_kind
+│   │       └── (embedding.py)   # chunk_embeddings — Phase 5, once pgvector is installed
 │   ├── repositories/          +
 │   │   ├── chunk_repo.py
 │   │   ├── document_repo.py
@@ -105,10 +105,10 @@ backend/
 │   ├── services/              +
 │   │   ├── chunk_service.py
 │   │   ├── asset_service.py
-│   │   └── search_service.py    # şimdi: FTS. Sonra: vektör + hibrit (RRF)
+│   │   └── search_service.py    # now: FTS. Later: vector + hybrid (RRF)
 │   ├── api/                   +
 │   │   ├── deps.py              # get_session, get_settings, require_admin
-│   │   ├── schemas/             # Pydantic DTO'lar (ORM'den ayrı)
+│   │   ├── schemas/             # Pydantic DTOs (separate from ORM)
 │   │   └── routers/
 │   │       ├── health.py
 │   │       ├── documents.py
@@ -116,39 +116,42 @@ backend/
 │   │       ├── assets.py
 │   │       └── search.py
 │   ├── ingestion/             +
-│   │   ├── cli.py               # python -m src.ingestion.cli ingest data/ --dry-run
-│   │   ├── parse.py             # Docling + pdfplumber (kelime/çizgi bbox)
-│   │   ├── figures.py           # figür bölgesi + pypdfium2 300 DPI kırpım + etiketler
-│   │   ├── chunkers/
-│   │   │   ├── pose.py          # poz sayfaları: başlık tabanlı bölüm chunk'ları
-│   │   │   └── prose.py         # giriş / bölüm girişleri
-│   │   ├── manifest.py          # klasör → collection, kaynak bilgisi
-│   │   └── writer.py            # idempotent DB yazımı (upsert, sha256)
-│   ├── embeddings/            + # ŞİMDİLİK SADECE ARAYÜZ (§7)
+│   │   ├── cli.py               # python -m src.ingestion.cli parse data/   (Phase 2: ingest)
+│   │   ├── manifest.py          # folder → posture_group, file name → book page
+│   │   ├── geometry.py          # BBox math (top-left origin, PDF points)
+│   │   ├── layout.py            # pdfplumber page → text lines/roles, images, frames, segments
+│   │   ├── figures.py           # figure region, label grouping, caption blocks
+│   │   ├── render.py            # pypdfium2 300 DPI region render + masking, content-addressed PNG
+│   │   ├── pipeline.py          # PDF → ParsedDocument (JSON), no DB access
+│   │   ├── chunkers/            # Phase 2
+│   │   │   ├── pose.py          # pose pages: heading-based section chunks
+│   │   │   └── prose.py         # introduction / chapter intros
+│   │   └── writer.py            # Phase 2: idempotent DB writes (upsert, sha256)
+│   ├── embeddings/            + # INTERFACE ONLY FOR NOW (§7)
 │   │   ├── base.py              # EmbeddingProvider Protocol
 │   │   └── registry.py
-│   └── eval/                    # mevcut (text_embedding.py, image_embedding.py)
+│   └── eval/                    # existing (text_embedding.py, image_embedding.py)
 └── tests/                     +
     ├── unit/
-    └── integration/             # gerçek Postgres'e karşı (ayrı test DB'si)
+    └── integration/             # against a real Postgres (separate test DB)
 ```
 
 ---
 
-## 4. Veritabanı katmanı
+## 4. Database layer
 
-### 4.1 Teknik seçimler
+### 4.1 Technical choices
 
-| Konu | Seçim | Gerekçe |
+| Topic | Choice | Rationale |
 |---|---|---|
-| Sürücü | **SQLAlchemy 2.x async + asyncpg** | FastAPI async ile doğal; asyncpg en hızlı Postgres sürücüsü |
-| Oturum | İstek başına `AsyncSession` (`Depends(get_session)`), `expire_on_commit=False` | Transaction sınırı service katmanında |
-| Migration | **Alembic** (async `env.py`, autogenerate + elle gözden geçirme) | Şema değişikliği izlenebilir; pgvector/FTS/partial index'ler elle yazılır |
-| Vektör tipi | `pgvector` Python paketi (`Vector(1024)`) | ORM'de doğrudan sütun tipi |
-| Bağlantı havuzu | `pool_size=5, max_overflow=5` | Tek worker için fazlası gereksiz |
-| Ham SQL | Hibrit arama gibi karmaşık sorgular `text()` ile repository içinde | ORM'le ifade etmek zor ve okunaksız |
+| Driver | **SQLAlchemy 2.x async + asyncpg** | Natural fit for async FastAPI; asyncpg is the fastest Postgres driver |
+| Session | One `AsyncSession` per request (`Depends(get_session)`), `expire_on_commit=False` | Transaction boundary lives in the service layer |
+| Migrations | **Alembic** (async `env.py`, autogenerate + manual review) | Traceable schema changes; pgvector/FTS/partial indexes written by hand |
+| Vector type | `pgvector` Python package (`Vector(1024)`) | Usable directly as an ORM column type |
+| Connection pool | `pool_size=5, max_overflow=5` | More is pointless with a single worker |
+| Raw SQL | Complex queries such as hybrid search use `text()` inside repositories | Hard and unreadable to express with the ORM |
 
-### 4.2 Faz 1 tabloları (plan §4.2'nin alt kümesi)
+### 4.2 Phase 1 tables (subset of `../plan.md §4.2`)
 
 ```mermaid
 erDiagram
@@ -177,10 +180,11 @@ erDiagram
         doc_status_t status
     }
     chunks {
-        uuid chunk_id PK "deterministik"
+        uuid chunk_id PK "deterministic"
         uuid document_id FK
         uuid parent_chunk_id FK
-        text collection "1_Ayakta → standing"
+        text collection
+        posture_group_t posture_group "1_Ayakta → standing"
         text asana_sanskrit
         text asana_en
         text section "Working, Cautions, ..."
@@ -219,111 +223,113 @@ erDiagram
     }
 ```
 
-**../plan.md'den bilinçli sapmalar (karar senin):**
+`chunk_embeddings` is shown for completeness; it is created in Phase 5.
 
-| Konu | ../plan.md | Bu taslak | Neden |
+**Deliberate deviations from `../plan.md`:**
+
+| Topic | ../plan.md | This design | Why |
 |---|---|---|---|
-| Görsel saklama | `assets.content BYTEA` | Diskte dosya + DB'de `storage_path` ve `sha256` | DB yedeği hafif kalır. Dosya servisi ve önizleme kolaylaşır. Ölçek küçük olduğu için BYTEA da çalışır, bu bir tercih |
-| Figür etiketleri | Yok | `assets.labels TEXT[]` (GIN index) | PDF'teki vektör kas etiketleri kesin veri. Glossary/kas eşlemesine doğrudan girdi olur |
-| Poz alanları | `asana_name TEXT[]` (glossary FK) | Faz 1'de düz `asana_sanskrit`, `asana_en` | Glossary tablosu henüz yok. Glossary gelince `asana_name[]`'e taşınır |
-| Collection | `practice / health_evidence / anatomy / classical` | Bu korpus tek kaynak olduğu için `collection` + `posture_group` (`standing`, `seated`, `kneeling`, `supine`, `prone`, `arm_support`) | Klasör yapın zaten bu ayrımı veriyor; filtre olarak çok değerli |
+| Image storage | `assets.content BYTEA` | File on disk + `storage_path` and `sha256` in the DB | Keeps DB backups light; file serving and previews are simpler. BYTEA would also work at this scale; this is a preference |
+| Figure labels | None | `assets.labels TEXT[]` (GIN index) | The vector muscle labels in the PDF are exact data and feed glossary/muscle mapping directly |
+| Pose fields | `asana_name TEXT[]` (glossary FK) | Plain `asana_sanskrit`, `asana_en` in Phase 1 | The glossary table does not exist yet; migrate to `asana_name[]` when it does |
+| Collection | `practice / health_evidence / anatomy / classical` | `collection` + `posture_group` (`standing`, `seated`, `kneeling`, `supine`, `prone`, `arm_support`) | The folder layout already provides this split, and it is a very useful filter |
 
-### 4.3 Kimlik ve idempotentlik
+### 4.3 Identity and idempotency
 
-- `chunk_id = uuid5(NAMESPACE, f"{source_id}|{file_path}|{section_path}|{content_sha256}")`. Aynı içerik → aynı ID. Yeniden ingestion çakışma yerine upsert yapar.
-- `assets` `sha256` ile tekilleştirilir. Aynı kırpım ikinci kez diske yazılmaz.
-- `documents` `(source_id, content_sha256, pipeline_version)` benzersizdir. Chunker değişince `pipeline_version` artar, eski kayıtlar `superseded` olur.
+- `chunk_id = uuid5(NAMESPACE, f"{source_id}|{file_path}|{section_path}|{content_sha256}")`. Same content → same ID, so re-ingestion upserts instead of conflicting.
+- `assets` are deduplicated by `sha256`; the same crop is never written to disk twice.
+- `documents` are unique on `(source_id, file_path, content_sha256, pipeline_version)`. When the chunker changes, `pipeline_version` is bumped and old rows become `superseded`.
 
-### 4.4 Bu makine için Postgres ayarları (`postgresql.conf`)
+### 4.4 Postgres settings for this machine (`postgresql.conf`)
 
 ```
 shared_buffers = 512MB
 effective_cache_size = 2GB
 work_mem = 16MB
-maintenance_work_mem = 256MB     # HNSW build için; build sırasında geçici artırılabilir
+maintenance_work_mem = 256MB     # for HNSW builds; can be raised temporarily during a build
 max_connections = 30
 ```
 
-Birkaç bin chunk × 1024 boyut ≈ 10–20 MB vektör + HNSW indeksi. Bellek sorunu değil.
+A few thousand chunks × 1024 dimensions ≈ 10–20 MB of vectors plus the HNSW index. Memory is not a concern.
 
 ---
 
-## 5. Yapılandırma (`src/config.py`)
+## 5. Configuration (`src/config.py`)
 
 ```python
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_prefix="YOGA_")
+    model_config = SettingsConfigDict(env_file=BACKEND_DIR / ".env", env_prefix="YOGA_")
 
     env: Literal["dev", "test", "prod"] = "dev"
-    database_url: PostgresDsn            # postgresql+asyncpg://user:pass@localhost:5432/yoga
+    database_url: str                    # postgresql+asyncpg://user:pass@localhost:5432/yoga
     db_pool_size: int = 5
     db_echo: bool = False
 
-    data_dir: Path = Path("data")
-    storage_dir: Path = Path("storage")
+    data_dir: Path
+    storage_dir: Path
     figure_dpi: int = 300
 
-    admin_token: SecretStr               # Faz 1: basit token; sonra gerçek auth
+    admin_token: SecretStr               # Phase 1: simple token; real auth later
 
-    # Embedding — Faz 1'de kapalı
+    # Embedding — disabled until Phase 5
     embedding_enabled: bool = False
     embedding_model: str = "BAAI/bge-m3"
-    embedding_model_tag: str = "bge-m3@v1"   # chunk_embeddings.model değeri
+    embedding_model_tag: str = "bge-m3@v1"   # value stored in chunk_embeddings.model
     embedding_dim: int = 1024
-    embedding_batch_size: int = 8            # 7.6 GB RAM için küçük
+    embedding_batch_size: int = 8            # small, for 7.6 GB RAM
 ```
 
-`get_settings()` `lru_cache` ile tek örnek döner, testlerde `app.dependency_overrides` ile değiştirilir.
+`get_settings()` returns a single instance via `lru_cache`; tests override it via environment variables or `app.dependency_overrides`.
 
 ---
 
-## 6. API yüzeyi (v1)
+## 6. API surface (v1)
 
-Tüm endpoint'ler `/api/v1` altında.
+All endpoints live under `/api/v1`.
 
-| Metot | Yol | Açıklama | Erişim |
+| Method | Path | Description | Access |
 |---|---|---|---|
-| GET | `/health` | Uygulama ayakta mı | açık |
-| GET | `/health/ready` | DB bağlantısı + `vector` eklentisi var mı | açık |
-| GET | `/documents` | Ingest edilmiş dokümanlar, chunk/figür sayıları | admin |
-| GET | `/documents/{id}` | Doküman detayı | admin |
-| GET | `/chunks` | Filtreli liste: `posture_group`, `asana`, `section`, `safety_critical`, sayfalama | admin |
-| GET | `/chunks/{id}` | Chunk + bağlı figürler (metadata) | admin |
-| GET | `/assets/{id}` | Figür metadata (etiketler, sayfa, bbox) | admin |
-| GET | `/assets/{id}/file` | PNG dosyası (`FileResponse`) | **admin** — `user_visible=false` kaynak figürler son kullanıcıya gitmez |
-| POST | `/search` | `{query, filters, top_k, mode}`. Faz 1: `mode="lexical"` (FTS). Embedding gelince `semantic` ve `hybrid` | admin (şimdilik) |
+| GET | `/health` | Is the app up | public |
+| GET | `/health/ready` | DB connection, required extensions, migration revision | public |
+| GET | `/documents` | Ingested documents with chunk/figure counts | admin |
+| GET | `/documents/{id}` | Document details | admin |
+| GET | `/chunks` | Filtered list: `posture_group`, `asana`, `section`, `safety_critical`, pagination | admin |
+| GET | `/chunks/{id}` | Chunk + linked figures (metadata) | admin |
+| GET | `/assets/{id}` | Figure metadata (labels, page, bbox) | admin |
+| GET | `/assets/{id}/file` | PNG file (`FileResponse`) | **admin** — `user_visible=false` source figures never reach end users |
+| POST | `/search` | `{query, filters, top_k, mode}`. Phase 3: `mode="lexical"` (FTS). With embeddings: `semantic` and `hybrid` | admin (for now) |
 
-**Hata sözleşmesi:** tüm hatalar `{"error": {"code": "...", "message": "..."}}` biçiminde döner. Domain hataları (`NotFound`, `Conflict`) `core/errors.py`'de HTTP koduna eşlenir.
+**Error contract:** every error is returned as `{"error": {"code": "...", "message": "..."}}`. Domain errors (`NotFoundError`, `ConflictError`) are mapped to HTTP codes in `core/errors.py`.
 
-### 6.1 İstek akışı örneği: `POST /search` (lexical)
+### 6.1 Request flow example: `POST /search` (lexical)
 
 ```mermaid
 sequenceDiagram
-    participant C as İstemci
+    participant C as Client
     participant R as routers/search.py
     participant S as SearchService
     participant RP as ChunkRepository
     participant PG as PostgreSQL
 
     C->>R: POST /api/v1/search {query, filters, mode:"lexical"}
-    R->>R: SearchRequest DTO doğrulama
+    R->>R: validate SearchRequest DTO
     R->>S: search(req, session)
     S->>RP: fts_search(query, filters, top_k)
-    RP->>PG: websearch_to_tsquery + ts_rank_cd + WHERE filtreleri
-    PG-->>RP: satırlar
-    RP-->>S: ChunkHit listesi
-    S->>RP: bağlı asset id'leri (chunk_assets)
+    RP->>PG: websearch_to_tsquery + ts_rank_cd + WHERE filters
+    PG-->>RP: rows
+    RP-->>S: list of ChunkHit
+    S->>RP: linked asset ids (chunk_assets)
     S-->>R: SearchResult
     R-->>C: 200 {hits:[{chunk_id, asana, section, snippet, score, asset_ids}]}
 ```
 
 ---
 
-## 7. Embedding servisi için ayrılan yer (sonraki adım)
+## 7. Slot reserved for the embedding service (next step)
 
-Bu fazda **kod yazılmaz**, yalnızca sözleşme ve takılacağı yerler belirlenir.
+**No code in this phase**; only the contract and the places it plugs into.
 
-### 7.1 Arayüz
+### 7.1 Interface
 
 ```python
 class EmbeddingProvider(Protocol):
@@ -334,74 +340,67 @@ class EmbeddingProvider(Protocol):
     def embed_query(self, text: str) -> list[float]: ...
 ```
 
-- Senkron arayüz: model CPU'ya bağlı. API'de `run_in_threadpool` ile çağrılır, event loop bloke olmaz.
-- `registry.get_provider(settings)` modeli **bir kez**, `lifespan` içinde ve `embedding_enabled=True` ise yükler.
+- Synchronous interface, because the model is CPU-bound. The API calls it via `run_in_threadpool` so the event loop is not blocked.
+- `registry.get_provider(settings)` loads the model **once**, inside `lifespan`, when `embedding_enabled=True`.
 
-### 7.2 İki kullanım yolu
+### 7.2 Two usage paths
 
-| Yol | Nerede | Ne yapar |
+| Path | Where | What it does |
 |---|---|---|
-| Doküman embedding (toplu) | CLI: `python -m src.embeddings.cli backfill --model bge-m3@v1` | `chunk_embeddings`'te karşılığı olmayan chunk'ları 8'li batch'lerle embed eder ve yazar. Kaldığı yerden devam eder |
-| Sorgu embedding (tekil) | API: `SearchService` | `mode="semantic" / "hybrid"` için sorguyu embed eder, pgvector `<=>` ile arar, hibritte FTS ile RRF birleştirir |
+| Document embedding (bulk) | CLI: `python -m src.embeddings.cli backfill --model bge-m3@v1` | Embeds chunks without a row in `chunk_embeddings` in batches of 8 and writes them. Resumable |
+| Query embedding (single) | API: `SearchService` | Embeds the query for `mode="semantic" / "hybrid"`, searches with pgvector `<=>`, merges with FTS via RRF in hybrid mode |
 
-### 7.3 Bu makinede bellek bütçesi (dikkat)
+### 7.3 Memory budget on this machine (watch out)
 
-| Bileşen | Yaklaşık RAM |
+| Component | Approx. RAM |
 |---|---|
-| bge-m3, fp32 (568M parametre) | ~2.3 GB |
+| bge-m3, fp32 (568M parameters) | ~2.3 GB |
 | bge-m3, ONNX int8 | ~0.6–0.8 GB |
 | FastAPI + SQLAlchemy | ~150 MB |
-| Postgres (yukarıdaki ayarlarla) | ~0.6–1 GB |
+| Postgres (settings above) | ~0.6–1 GB |
 
-Şu anki ~2.8 GB boş RAM ile fp32 bge-m3 **sınırda**. Seçenekler (embedding fazında `eval/text_embedding.py` benchmark'ıyla karar verilir):
-1. ONNX/int8 quantize model. Recall kaybı ölçülmeli.
-2. Daha küçük model (ör. Qwen3-Embedding-0.6B fp16).
-3. Embedding'i ayrı bir süreç olarak çalıştırma (API'yle aynı arayüz, HTTP üzerinden). Ancak tek makinede toplam RAM'i azaltmaz, sadece izole eder.
+With ~2.8 GB currently free, fp32 bge-m3 is **borderline**. Options (decided in the embedding phase with the `eval/text_embedding.py` benchmark):
+1. ONNX/int8 quantized model. Recall loss must be measured.
+2. A smaller model (e.g. Qwen3-Embedding-0.6B fp16).
+3. Running embedding as a separate process (same interface, over HTTP). This isolates it but does not reduce total RAM on a single machine.
 
-**Kesin kural:** uvicorn `--workers 1`. İki worker iki model kopyası demektir.
+**Hard rule:** uvicorn `--workers 1`. Two workers means two model copies.
 
 ---
 
-## 8. Bağımlılıklar
+## 8. Dependencies
 
-`requirements.txt`'e eklenecekler:
+Installed in Phase 0 (`requirements.txt`):
 
 ```
 uvicorn[standard]
+sqlalchemy[asyncio]   # greenlet is required for async
 asyncpg
 alembic
-pgvector              # SQLAlchemy Vector tipi
-pdfplumber            # kelime/çizgi bbox (MIT)
-pypdfium2             # figür kırpım render (Docling ile zaten geliyor)
-# test
+pgvector              # SQLAlchemy Vector type
 pytest
 pytest-asyncio
-httpx                 # FastAPI test client (async)
+httpx                 # async FastAPI test client
 ```
 
-Sistem: `sudo pacman -S pgvector`, sonra DB'de `CREATE EXTENSION vector;` (ilk Alembic migration'ında).
+Added in Phase 1: `pdfplumber` (words, colours, vector objects; MIT) and `pypdfium2` pinned explicitly (rendering; Apache-2.0/BSD).
+
+System: `sudo pacman -S pgvector`, then `CREATE EXTENSION vector;` (in the Phase 5 migration).
 
 ---
 
-## 9. Uygulama sırası
+## 9. Implementation order
 
-1. **Altyapı:** `.gitignore`'a `backend/data/`, `backend/out/`, `backend/storage/` ekle. pgvector'u kur, `yoga` DB'sini ve kullanıcısını oluştur. `.env.example` yaz.
-2. **İskelet:** `app.py`, `lifespan`, `session.py`, `/health` ve `/health/ready` çalışır hale gelir.
-3. **Şema:** ORM modelleri + ilk Alembic migration (eklentiler, enum'lar, FTS generated column, GIN index'ler).
-4. **Ingestion (dry-run):** Vrksasana + Tadasana → JSON + figür PNG'leri. Göz ile kontrol.
-5. **Ingestion (yazma):** 72 PDF → DB + `storage/assets/`. Ingestion raporu (chunk sayısı, figür sayısı, etiket sayısı).
-6. **Okuma API'si:** `/documents`, `/chunks`, `/assets`, `/search` (lexical).
-7. **Testler:** repository'ler için entegrasyon testi (test DB'si), API için httpx testleri.
-8. **→ Embedding fazı:** model benchmark'ı → provider → backfill CLI → HNSW index migration'ı → `semantic`/`hybrid` arama.
+See `plan.md` for the detailed, phase-by-phase plan with exit criteria.
 
 ---
 
-## 10. Açık sorular (senin kararın)
+## 10. Open questions
 
-| # | Soru | Varsayılan önerim |
+| # | Question | Default recommendation |
 |---|---|---|
-| A1 | Görseller diskte mi, BYTEA'da mı? | Disk + `storage_path` |
-| A2 | `src/` mi kalsın, `src/yoga_instructor/` paketi mi? | Mevcut `src/` kalsın; paketleme gerekince taşınır |
-| A3 | Docker'a geçilecek mi, native Postgres mi? | Şimdilik native (Docker daemon kapalı, RAM kısıtlı) |
-| A4 | Faz 1'de auth? | Basit `X-Admin-Token` başlığı; kullanıcı auth'u agent fazında |
-| A5 | `posture_group` enum mu, serbest metin mi? | Enum (6 değer, klasörlerden) |
+| A1 | Images on disk or in BYTEA? | Disk + `storage_path` (implemented) |
+| A2 | Keep `src/` or move to a `src/yoga_instructor/` package? | Keep `src/`; move when packaging is needed (implemented) |
+| A3 | Docker or native Postgres? | Native for now (Docker daemon off, limited RAM) (implemented) |
+| A4 | Auth in Phase 1? | Simple `X-Admin-Token` header; user auth in the agent phase (implemented) |
+| A5 | `posture_group` enum or free text? | Enum (6 values, from folders) (implemented) |

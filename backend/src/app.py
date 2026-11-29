@@ -17,5 +17,5 @@ def create_app() -> FastAPI:
     register_exception_handlers(app)
 
     app.include_router(health.router, prefix=API_PREFIX)
-    # Faz 3: documents, chunks, assets, search router'ları buraya eklenir
+    # Phase 3: documents, chunks, assets and search routers are registered here
     return app
