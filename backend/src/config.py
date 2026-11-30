@@ -46,6 +46,17 @@ class Settings(BaseSettings):
     # Glossary query bridge (Turkish pose names -> English/Sanskrit), loaded at startup
     glossary_enabled: bool = True
 
+    # LLM (Phase 8). Disabled by default; "fake" runs the answer pipeline without an API key.
+    llm_enabled: bool = False
+    llm_provider: Literal["anthropic", "fake"] = "anthropic"
+    llm_strong_model: str = "claude-opus-5-5"
+    llm_fast_model: str = "claude-haiku-5-5"
+    llm_fallback_model: str | None = "claude-sonnet-5-5"  # used once after transient errors
+    llm_timeout_s: float = 60.0
+    llm_max_retries: int = 2  # SDK retries with backoff (429, 5xx, connection, timeout)
+    # Optional: without it the SDK falls back to ANTHROPIC_API_KEY / `ant auth` profiles.
+    anthropic_api_key: SecretStr | None = None
+
 
 @lru_cache
 def get_settings() -> Settings:

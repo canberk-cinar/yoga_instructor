@@ -6,6 +6,9 @@ uvicorn[standard]==0.55.0
 pydantic==2.14.4
 pydantic-settings==2.16.3
 
+# LLM
+anthropic==2.14.0
+
 # Database
 sqlalchemy[asyncio]==2.1.9
 asyncpg==0.32.0

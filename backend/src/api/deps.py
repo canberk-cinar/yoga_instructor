@@ -9,6 +9,7 @@ from src.config import Settings, get_settings
 from src.database.session import session_scope
 from src.embeddings.base import EmbeddingProvider
 from src.glossary.bridge import QueryBridge
+from src.llm.base import LLMProvider
 
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
@@ -33,6 +34,13 @@ def get_bridge(request: Request) -> QueryBridge | None:
 
 
 BridgeDep = Annotated[QueryBridge | None, Depends(get_bridge)]
+
+
+def get_llm_provider(request: Request) -> LLMProvider | None:
+    return getattr(request.app.state, "llm", None)
+
+
+LLMDep = Annotated[LLMProvider | None, Depends(get_llm_provider)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 

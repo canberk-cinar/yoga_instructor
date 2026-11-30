@@ -7,6 +7,7 @@ from fastapi import FastAPI
 
 from src.config import get_settings
 from src.database.session import build_engine, build_sessionmaker
+from src.llm.base import Tier
 
 log = logging.getLogger(__name__)
 
@@ -36,6 +37,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # An empty table (glossary not loaded yet) simply means no expansion.
         app.state.bridge = QueryBridge(terms) if terms else None
         log.info("Glossary bridge: %d terms", len(terms))
+    app.state.llm = None
+    if settings.llm_enabled:
+        from src.llm.registry import get_llm
+
+        app.state.llm = get_llm(settings)  # no network call here; credentials are checked on first use
+        log.info("LLM provider: %s (strong=%s)", app.state.llm.name, app.state.llm.model_for(Tier.strong))
     log.info("Application started (env=%s)", settings.env)
     try:
         yield

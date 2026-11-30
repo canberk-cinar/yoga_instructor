@@ -1,0 +1,1771 @@
+{
+  "date": "2026-11-30",
+  "gold": "gold_v0.jsonl",
+  "provider": "fake",
+  "strong_model": "fake-strong",
+  "n_sources": 8,
+  "overall": {
+    "n": 72,
+    "context_has_gold": 0.9861,
+    "answered": 1.0,
+    "gold_cited": 0.9167,
+    "citation_validity": 1.0
+  },
+  "by_lang": {
+    "en": {
+      "n": 42,
+      "context_has_gold": 0.9762,
+      "answered": 1.0,
+      "gold_cited": 0.9048,
+      "citation_validity": 1.0
+    },
+    "tr": {
+      "n": 30,
+      "context_has_gold": 1.0,
+      "answered": 1.0,
+      "gold_cited": 0.9333,
+      "citation_validity": 1.0
+    }
+  },
+  "abstain_reasons": {},
+  "tokens": {
+    "in": 114424,
+    "out": 0,
+    "cache_read": 0
+  },
+  "latency_ms": {
+    "p50": 466.6,
+    "p95": 880.8,
+    "max": 4288.7
+  },
+  "per_query": [
+    {
+      "id": "q001",
+      "lang": "en",
+      "type": "anatomy",
+      "query": "Which muscles work in garudasana, the eagle pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Arm position: Infraspinatus (both working and lengthening), serratus anterior, pectoralis major and minor, coracobrachialis, pronator teres and pronator quadratus.",
+        "Mild spinal flexion; scapula abduction, upward and lateral rotation, elevation; glenohumeral external rotation; elbow flexion; forearm pronation; neutral wrist extension; pelvis anterior tilt, counternutation; hip flexion, internal rotation, adduction; knee flexion, internal rotation; ankle dorsifle"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1409,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 4288.7
+    },
+    {
+      "id": "q002",
+      "lang": "en",
+      "type": "anatomy",
+      "query": "What muscles are working in bridge pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Spine: Psoas minor, rectus abdominis, obliques, anterior rib cage muscles.",
+        "Spine: Spinal extensors, especially in the mid- and lower thoracic; psoas minor and abdominal muscles, eccentrically, to prevent overextension in the lumbar spine."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1487,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 296.6
+    },
+    {
+      "id": "q003",
+      "lang": "en",
+      "type": "anatomy",
+      "query": "Which spinal extensors work concentrically in cobra pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "Spine: The entire spinal extensor group—intertransversarii, interspinalis, rotatores, multifidi, spinalis, semispinalis, splenius capitis and cervicis, longissimus, iliocostalis—work concentrically to create extension.",
+        "It is important to find the deeper intrinsic back muscles to do the action of spinal extension in this pose."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1441,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 457.9
+    },
+    {
+      "id": "q004",
+      "lang": "en",
+      "type": "anatomy",
+      "query": "Which muscles are lengthened in tree pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Latissimus dorsi, teres major, long head triceps.",
+        "Infraspinatus, teres minor, deltoids, supraspinatus, long head biceps, serratus anterior (supported by the upper fibers of the trapezius), triceps with anconeus to extend elbows."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 683,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 493.0
+    },
+    {
+      "id": "q005",
+      "lang": "en",
+      "type": "anatomy",
+      "query": "What do the iliacus and psoas major do in the lifted leg of vrksasana?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Lifted leg: Iliacus and psoas major, all external rotators and extensors—gluteus maximus, posterior fibers of gluteus medius and minimus, piriformis, adductor magnus (extensor portion), obturator internus and externus, gemelli, quadratus femoris.",
+        "Infraspinatus, teres minor, deltoids, supraspinatus, long head biceps, serratus anterior (supported by the upper fibers of the trapezius), triceps with anconeus to extend elbows."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 676,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 526.4
+    },
+    {
+      "id": "q006",
+      "lang": "en",
+      "type": "anatomy",
+      "query": "What are the joint actions of warrior II?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Spine in neutral extension; head rotated on axis; scapula upward rotation; upper arm abduction, external rotation; forearm pronation (opposing spirals in arms).",
+        "Spinal extension; shoulder flexion, slight abduction of scapulae."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 683,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 370.7
+    },
+    {
+      "id": "q007",
+      "lang": "en",
+      "type": "classification",
+      "query": "Is hanumanasana an advanced pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Advanced seated split",
+        "Arms: Serratus anterior to wrap scapula; anterior deltoid to flex arm; infraspinatus and teres minor to externally rotate at the glenohumeral joint; biceps long head to flex the arm; triceps to extend the elbow; coracobrachialis and pectoralis major to flex and adduct the arm."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1434,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 292.3
+    },
+    {
+      "id": "q008",
+      "lang": "en",
+      "type": "classification",
+      "query": "What level is boat pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Navasana (Boat Pose)\nPronunciation: nah-VAHS-anna\nEtymology: nava = boat",
+        "Basic seated balance—abdominal strengthener"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 714,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 216.2
+    },
+    {
+      "id": "q009",
+      "lang": "en",
+      "type": "classification",
+      "query": "What type of pose is downward-facing dog?",
+      "context_has_gold": false,
+      "answered": true,
+      "gold_cited": false,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "From the perspective of the breath, downward-facing dog is an inversion with the spine in axial extension.",
+        "Adho Mukha Svanasana (Downward-Facing Dog Pose)\nPronunciation: AH-doh MOO-kah shvah-NAHS-anna\nEtymology: adho mukha = having the face downward; shvana = dog"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1489,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 185.3
+    },
+    {
+      "id": "q010",
+      "lang": "en",
+      "type": "classification",
+      "query": "Is half lord of the fishes a basic twisting pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": false,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "All parts of the torso can contribute to this twist—both right and left sides of the front and both right and left sides of the back, at different layers of muscle.",
+        "Spinal rotation toward raised (top) leg, neutral extension."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1537,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 298.4
+    },
+    {
+      "id": "q011",
+      "lang": "en",
+      "type": "breathing",
+      "query": "How should you breathe in boat pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "To maintain the stability and balance of this pose, the breath must be very restrained and focused.",
+        "Navasana (Boat Pose)\nPronunciation: nah-VAHS-anna\nEtymology: nava = boat"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1165,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 307.5
+    },
+    {
+      "id": "q012",
+      "lang": "en",
+      "type": "breathing",
+      "query": "How does child's pose restrict the movement of the breath?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "With the hips fully flexed, or adducted, and the front of the torso resting on the anterior surface of the thighs, the movement of the breath in the abdomen and anterior rib cage is greatly restricted.",
+        "Variations include widening the knees (hip abduction), which can create more neutral extension in the spine and make room for the belly; extending the arms overhead; clasping the heels with the hands; crossing the arms under the forehead; and turning the head to one side."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 786,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 460.1
+    },
+    {
+      "id": "q013",
+      "lang": "en",
+      "type": "breathing",
+      "query": "Breathing and conscious relaxation in corpse pose",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "A deep state of conscious relaxation is quite different from sleep, which is a common experience in this pose.",
+        "Depending on the perspective, either very easy or very advanced"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 703,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 419.5
+    },
+    {
+      "id": "q014",
+      "lang": "en",
+      "type": "safety",
+      "query": "Which poses should people with vertigo be careful with?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "People with inner ear or balance disorders (benign positional vertigo, Ménière’s disease) should practice standing balances near a wall for extra security and support.",
+        "People with back injury, osteoporosis, or both should approach deep forward bending very cautiously and gradually."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1221,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 389.0
+    },
+    {
+      "id": "q015",
+      "lang": "en",
+      "type": "safety",
+      "query": "Is prolonged standing safe with low blood pressure?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "People with headache, insomnia, and low blood pressure should exercise caution when performing prolonged standing poses.",
+        "People with back injury, osteoporosis, or both should approach deep forward bending very cautiously and gradually."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1475,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 337.3
+    },
+    {
+      "id": "q016",
+      "lang": "en",
+      "type": "safety",
+      "query": "What precautions apply to deep forward bending with osteoporosis?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "People with back injury, osteoporosis, or both should approach deep forward bending very cautiously and gradually.",
+        "In this pose, gravity should do the work."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1424,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 490.9
+    },
+    {
+      "id": "q017",
+      "lang": "en",
+      "type": "safety",
+      "query": "Why do meniscus tears happen in head-to-knee pose?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "The asymmetry of this pose makes it very revealing about the “sidedness” exhibited in the back muscles.",
+        "Janu Sirsasana (Head-to-Knee Pose)\nPronunciation: JAH-new shear-SHAHS-anna\nEtymology: janu = knee; shiras = to touch with the head"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1514,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 892.4
+    },
+    {
+      "id": "q018",
+      "lang": "en",
+      "type": "safety",
+      "query": "Which plow pose variations are risky?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "There are many variations of this pose, some of which have a reputation for being more risky than others.",
+        "Halasana (Plow Pose)\nPronunciation: hah-LAHS-anna\nEtymology: hala = plow"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1482,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 466.6
+    },
+    {
+      "id": "q019",
+      "lang": "en",
+      "type": "safety",
+      "query": "How does headstand reveal spinal asymmetry and scoliosis?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "Spine: Many people have asymmetries and slight rotations in their spines, which become more apparent in this pose.",
+        "Spine: The intrinsic muscles of the spine (intertransversarii, interspinalis, rotatores, multifidi, spinalis, semispinalis, splenius capitis and cervicis, longissimus, and iliocostalis) are all active to lift up into headstand, and to prevent falling down forward."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2969,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 656.9
+    },
+    {
+      "id": "q020",
+      "lang": "en",
+      "type": "etymology",
+      "query": "What does vrksasana mean?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Latissimus dorsi, teres major, long head triceps.",
+        "Vrksasana (Tree Pose)\nPronunciation: vrik-SHAHS-anna\nEtymology: vrksa = tree"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 667,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 401.3
+    },
+    {
+      "id": "q021",
+      "lang": "en",
+      "type": "etymology",
+      "query": "How do you pronounce trikonasana?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Trikonasana (Triangle Pose)\nPronunciation: trik-cone-AHS-anna\nEtymology: tri = three; kona = angle",
+        "Spine neutral extension, slight rotation (but not much lateral extension); head axial rotation; upper limbs abduction, external rotation."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 741,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 570.4
+    },
+    {
+      "id": "q022",
+      "lang": "en",
+      "type": "etymology",
+      "query": "What does the name utkatasana mean?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": false,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Latissimus dorsi, rhomboids, gluteus maximus, soleus.",
+        "Shoulder flexion, elbow extension, forearm supination, axial extension in spine, hip and knee flexion, ankle dorsiflexion."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 567,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 456.0
+    },
+    {
+      "id": "q023",
+      "lang": "en",
+      "type": "etymology",
+      "query": "What does simhasana mean?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Simhasana (Lion Pose)\nPronunciation: sim-HAHS-annah\nEtymology: simha = lion",
+        "The lengthening activation of the tongue lifts the hyoid bone; activates the digestive system; and activates the hyoid muscles, sternum, rectus abdominis, pubic bone, and pelvic floor."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 879,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 395.1
+    },
+    {
+      "id": "q024",
+      "lang": "en",
+      "type": "concept",
+      "query": "What is the role of the diaphragm in breathing?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Just about every anatomy book describes the diaphragm as the principal muscle of breathing.",
+        "Although there is universal agreement that the diaphragm is the principal muscle of breathing, there are various, sometimes conflicting ways of categorizing the other muscles that participate in breathing."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2956,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 634.4
+    },
+    {
+      "id": "q025",
+      "lang": "en",
+      "type": "concept",
+      "query": "Where does the diaphragm originate?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The lower edges of the diaphragm’s circumference originate from three distinct regions: the bottom of the sternum, the base of the rib cage, and the front of the lower spine (see figure 1.7).",
+        "The diaphragm divides the torso into the thoracic and abdominal cavities."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3051,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 424.9
+    },
+    {
+      "id": "q026",
+      "lang": "en",
+      "type": "concept",
+      "query": "What are the three diaphragms?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": false,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The central tendon of the diaphragm is a point of anchorage for the connective tissue that surrounds the thoracic and abdominal organs.",
+        "The lower edges of the diaphragm’s circumference originate from three distinct regions: the bottom of the sternum, the base of the rib cage, and the front of the lower spine (see figure 1.7)."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3037,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 413.0
+    },
+    {
+      "id": "q027",
+      "lang": "en",
+      "type": "concept",
+      "query": "What are the bandhas?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "All three diaphragms (pelvic, respiratory, and vocal) plus ujjayi come together in yoga movements that are coordinated with inhaling and exhaling.",
+        "Setu Bandhasana (Bridge Pose)\nPronunciation: SET-too BAHN-dahs-anna\nEtymology: setu = dam, dike, or bridge; bandha = lock; setubandha = the forming of a causeway or bridge, a dam, or bridge"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1648,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 290.2
+    },
+    {
+      "id": "q028",
+      "lang": "en",
+      "type": "concept",
+      "query": "What are the primary and secondary curves of the spine?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The most basic movement of the spine is the one that emphasizes its primary curve: flexion.",
+        "The central nervous system, with its complex sensory and motor functions, allows for an enormous amount of flexibility in a vertebrate’s survival activities."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3685,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 676.5
+    },
+    {
+      "id": "q029",
+      "lang": "en",
+      "type": "concept",
+      "query": "What is intrinsic equilibrium of the spine?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "If you were to remove all the muscles that attach to the spine, it still would not collapse.",
+        "The recoiling of these ligaments out of their stretched state adds to the other forces of intrinsic equilibrium, which combine to return the spine to neutral."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3699,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 499.9
+    },
+    {
+      "id": "q030",
+      "lang": "en",
+      "type": "concept",
+      "query": "What are the four possible movements of the spine?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "There are generally thought to be four possible movements of the spine: flexion, extension, axial rotation (twisting), and lateral flexion (side bending).",
+        "So, the body can indeed be twisting in space, but a careful observation of the spine may tell where exactly the twisting is (or is not) coming from."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3313,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 459.7
+    },
+    {
+      "id": "q031",
+      "lang": "en",
+      "type": "concept",
+      "query": "What is axial extension?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Axial extension, the fifth spinal movement, is defined as a simultaneous reduction of both the primary and secondary curves of the spine (see figure 2.21).",
+        "Maintaining axial extension (which minimizes breathing shape change) while engaging the largest, most oxygen-hungry muscles of the body presents a challenge that requires efficiency of effort and breath."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2199,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 206.7
+    },
+    {
+      "id": "q032",
+      "lang": "en",
+      "type": "concept",
+      "query": "What types of muscle contractions are used in the working and lengthening sections?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "In the “Working and Lengthening” sections in the next chapters, four types of muscle contractions are referred to: Concentric —The length of the muscle decreases during a contraction.",
+        "Spine: Spinal extensors (if releasing into pose), latissimus dorsi."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1649,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 647.0
+    },
+    {
+      "id": "q033",
+      "lang": "en",
+      "type": "concept",
+      "query": "What do sthira and sukha mean?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The yogic terms that reflect these polarities are sthira and sukha .",
+        "The pathways must be clear of obstructing forces in order for prana and apana to have a healthy relationship."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2766,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 261.0
+    },
+    {
+      "id": "q034",
+      "lang": "en",
+      "type": "concept",
+      "query": "What are prana and apana?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The body’s pathways for nutrients and waste are not as simple as those of a cell, but they are not so complex that you can’t grasp the concepts as easily.",
+        "The yogic terms that reflect these polarities are sthira and sukha ."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2570,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 249.5
+    },
+    {
+      "id": "q035",
+      "lang": "en",
+      "type": "concept",
+      "query": "How are volume and pressure related in breathing?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Volume and pressure are inversely related: When volume increases, pressure decreases, and when volume decreases, pressure increases.",
+        "Any increase of volume in the abdominal cavity will produce a corresponding decrease in the volume of the thoracic cavity."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3062,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 391.7
+    },
+    {
+      "id": "q036",
+      "lang": "en",
+      "type": "concept",
+      "query": "Why are the poses arranged by starting position?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The poses in this book are arranged by their starting position.",
+        "Supine means lying in a faceup position."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3000,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 274.9
+    },
+    {
+      "id": "q037",
+      "lang": "en",
+      "type": "concept",
+      "query": "Which seated pose is called the lotus posture?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Lotus Posture pod-MAHS-anna padma = lotus Advanced seated pose",
+        "Supine means lying in a faceup position."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1775,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 486.3
+    },
+    {
+      "id": "q038",
+      "lang": "en",
+      "type": "concept",
+      "query": "What is mulabandhasana?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Pose of the Root Lock moola-ban-DHAS-anna mula = root, foundation, bottom bandha = binding, tying, a bond Very advanced seated axial extension Pose used for pranayama",
+        "This pose offers an opportunity to powerfully lengthen all three curves of the spine (axial extension)."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 633,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 472.9
+    },
+    {
+      "id": "q039",
+      "lang": "en",
+      "type": "concept",
+      "query": "What is the difference between prone and supine poses?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Supine means lying in a faceup position.",
+        "Prone means lying in a facedown position."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1884,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 411.7
+    },
+    {
+      "id": "q040",
+      "lang": "en",
+      "type": "concept",
+      "query": "What are the accessory muscles of respiration?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Chest, neck, and back muscles can expand the rib cage (see figures 1.15 and 1.16), but they are far more inefficient than the diaphragm and external intercostals at doing this.",
+        "Although there is universal agreement that the diaphragm is the principal muscle of breathing, there are various, sometimes conflicting ways of categorizing the other muscles that participate in breathing."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2994,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 297.7
+    },
+    {
+      "id": "q041",
+      "lang": "en",
+      "type": "concept",
+      "query": "What does the glottis do in the vocal diaphragm?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The gateway to the respiratory passages is the glottis, shown in figure 1.19, which is not a structure but a space between the vocal folds (cords).",
+        "Along with the respiratory diaphragm, breathing involves the coordinated action of the pelvic and vocal diaphragms."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3469,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 475.8
+    },
+    {
+      "id": "q042",
+      "lang": "en",
+      "type": "concept",
+      "query": "How were the drawings in this book made?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The asana images in this book are based on photographs of various models that were taken during several sessions.",
+        "Deciding which anatomical details of yoga poses to depict is quite a challenge."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1403,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 292.1
+    },
+    {
+      "id": "q043",
+      "lang": "tr",
+      "type": "anatomy",
+      "query": "Ağaç duruşunda hangi kaslar çalışır?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Infraspinatus, teres minor, deltoids, supraspinatus, long head biceps, serratus anterior (supported by the upper fibers of the trapezius), triceps with anconeus to extend elbows.",
+        "Lifted leg: Iliacus and psoas major, all external rotators and extensors—gluteus maximus, posterior fibers of gluteus medius and minimus, piriformis, adductor magnus (extensor portion), obturator internus and externus, gemelli, quadratus femoris."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 933,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 528.7
+    },
+    {
+      "id": "q044",
+      "lang": "tr",
+      "type": "anatomy",
+      "query": "Vrksasana'da hangi kaslar uzar?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Latissimus dorsi, teres major, long head triceps.",
+        "Infraspinatus, teres minor, deltoids, supraspinatus, long head biceps, serratus anterior (supported by the upper fibers of the trapezius), triceps with anconeus to extend elbows."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 566,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 658.5
+    },
+    {
+      "id": "q045",
+      "lang": "tr",
+      "type": "anatomy",
+      "query": "Garudasana'da hangi kaslar çalışıyor?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Arm position: Infraspinatus (both working and lengthening), serratus anterior, pectoralis major and minor, coracobrachialis, pronator teres and pronator quadratus.",
+        "Mild spinal flexion; scapula abduction, upward and lateral rotation, elevation; glenohumeral external rotation; elbow flexion; forearm pronation; neutral wrist extension; pelvis anterior tilt, counternutation; hip flexion, internal rotation, adduction; knee flexion, internal rotation; ankle dorsifle"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1524,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 618.5
+    },
+    {
+      "id": "q046",
+      "lang": "tr",
+      "type": "anatomy",
+      "query": "Köprü duruşunda hangi kaslar kullanılır?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Spine: Psoas minor, rectus abdominis, obliques, anterior rib cage muscles.",
+        "Spine: Spinal extensors, especially in the mid- and lower thoracic; psoas minor and abdominal muscles, eccentrically, to prevent overextension in the lumbar spine."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1300,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 597.8
+    },
+    {
+      "id": "q047",
+      "lang": "tr",
+      "type": "anatomy",
+      "query": "Kobra pozunda omurga kasları nasıl çalışır?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Spine: The entire spinal extensor group—intertransversarii, interspinalis, rotatores, multifidi, spinalis, semispinalis, splenius capitis and cervicis, longissimus, iliocostalis—work concentrically to create extension.",
+        "Spine extension; sacrum counternutation; hip extension, internal rotation, adduction; knee extension; ankle plantarflexion; scapula neutral (possibly upward rotation); glenohumeral joint external rotation; elbow extension; forearm pronation."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1282,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 666.4
+    },
+    {
+      "id": "q048",
+      "lang": "tr",
+      "type": "breathing",
+      "query": "Tekne pozunda nefes nasıl olmalı?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "To maintain the stability and balance of this pose, the breath must be very restrained and focused.",
+        "Navasana (Boat Pose)\nPronunciation: nah-VAHS-anna\nEtymology: nava = boat"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 536,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 521.6
+    },
+    {
+      "id": "q049",
+      "lang": "tr",
+      "type": "breathing",
+      "query": "Balasana'da nefes hareketi neden kısıtlanır?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "With the hips fully flexed, or adducted, and the front of the torso resting on the anterior surface of the thighs, the movement of the breath in the abdomen and anterior rib cage is greatly restricted.",
+        "Balasana (Child’s Pose, Embryo Pose)\nPronunciation: BAH-las-anna\nEtymology: bala = young, childish, not fully grown or developed"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 721,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 727.8
+    },
+    {
+      "id": "q050",
+      "lang": "tr",
+      "type": "breathing",
+      "query": "Şavasana'da nefes ve bilinçli gevşeme",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "A deep state of conscious relaxation is quite different from sleep, which is a common experience in this pose.",
+        "Savasana (Corpse Pose)\nPronunciation: shah-VAHS-anna\nEtymology: sava = corpse"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 519,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 624.4
+    },
+    {
+      "id": "q051",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Denge bozukluğu olanlar ayakta denge pozlarında nelere dikkat etmeli?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "People with headache, insomnia, and low blood pressure should exercise caution when performing prolonged standing poses.",
+        "People with inner ear or balance disorders (benign positional vertigo, Ménière’s disease) should practice standing balances near a wall for extra security and support."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 790,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 666.2
+    },
+    {
+      "id": "q052",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Vertigo olan biri ağaç duruşunu nasıl yapmalı?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "People with inner ear or balance disorders (benign positional vertigo, Ménière’s disease) should practice standing balances near a wall for extra security and support.",
+        "Intermediate asymmetrical standing balance pose"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 511,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 628.1
+    },
+    {
+      "id": "q053",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Düşük tansiyonu olanlar uzun süre ayakta durabilir mi?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "People with headache, insomnia, and low blood pressure should exercise caution when performing prolonged standing poses.",
+        "People with back injury, osteoporosis, or both should approach deep forward bending very cautiously and gradually."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1630,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 459.3
+    },
+    {
+      "id": "q054",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Osteoporozu olanlar öne eğilme pozlarında nelere dikkat etmeli?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "People with back injury, osteoporosis, or both should approach deep forward bending very cautiously and gradually.",
+        "Tightness in hamstrings, spinal muscles, gluteals."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 685,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 784.5
+    },
+    {
+      "id": "q055",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Janu sirsasana'da menisküs yırtığı riski nasıl oluşur?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "The asymmetry of this pose makes it very revealing about the “sidedness” exhibited in the back muscles.",
+        "Mild spinal flexion (moving toward extension) and mild rotation; sacrum is in nutation."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1119,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 880.8
+    },
+    {
+      "id": "q056",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Pulluk pozunun hangi varyasyonları risklidir?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "There are many variations of this pose, some of which have a reputation for being more risky than others.",
+        "Halasana (Plow Pose)\nPronunciation: hah-LAHS-anna\nEtymology: hala = plow"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1183,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 649.8
+    },
+    {
+      "id": "q057",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Baş duruşunda omurga asimetrisi ve skolyoz nasıl ortaya çıkar?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "Spine: The intrinsic muscles of the spine (intertransversarii, interspinalis, rotatores, multifidi, spinalis, semispinalis, splenius capitis and cervicis, longissimus, and iliocostalis) are all active to lift up into headstand, and to prevent falling down forward.",
+        "Spine: Many people have asymmetries and slight rotations in their spines, which become more apparent in this pose."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1787,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 1002.7
+    },
+    {
+      "id": "q058",
+      "lang": "tr",
+      "type": "classification",
+      "query": "Hanumanasana ileri seviye bir poz mu?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Advanced seated split",
+        "Hanumanasana (Monkey Pose)\nPronunciation: ha-new-mahn-AHS-anna\nEtymology: hanumat = having large jaws: a monkey-chief"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 360,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 548.0
+    },
+    {
+      "id": "q059",
+      "lang": "tr",
+      "type": "classification",
+      "query": "Tekne pozu hangi seviyede?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": false,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Basic supine backbend",
+        "Navasana (Boat Pose)\nPronunciation: nah-VAHS-anna\nEtymology: nava = boat"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 260,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 529.5
+    },
+    {
+      "id": "q060",
+      "lang": "tr",
+      "type": "classification",
+      "query": "Aşağı bakan köpek pozu ne tür bir poz?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Intermediate inverted arm support",
+        "Adho Mukha Svanasana (Downward-Facing Dog Pose)\nPronunciation: AH-doh MOO-kah shvah-NAHS-anna\nEtymology: adho mukha = having the face downward; shvana = dog"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 665,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 724.6
+    },
+    {
+      "id": "q061",
+      "lang": "tr",
+      "type": "etymology",
+      "query": "Vrksasana ne anlama geliyor?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Vrksasana (Tree Pose)\nPronunciation: vrik-SHAHS-anna\nEtymology: vrksa = tree",
+        "Latissimus dorsi, teres major, long head triceps."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 612,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 440.3
+    },
+    {
+      "id": "q062",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Diyafram nefes almada ne rol oynar?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Just about every anatomy book describes the diaphragm as the principal muscle of breathing.",
+        "Although there is universal agreement that the diaphragm is the principal muscle of breathing, there are various, sometimes conflicting ways of categorizing the other muscles that participate in breathing."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2473,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 474.8
+    },
+    {
+      "id": "q063",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Üç diyafram nedir?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": false,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The central tendon of the diaphragm is a point of anchorage for the connective tissue that surrounds the thoracic and abdominal organs.",
+        "The lower edges of the diaphragm’s circumference originate from three distinct regions: the bottom of the sternum, the base of the rib cage, and the front of the lower spine (see figure 1.7)."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3034,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 299.1
+    },
+    {
+      "id": "q064",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Bandha nedir?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Setu Bandhasana (Bridge Pose)\nPronunciation: SET-too BAHN-dahs-anna\nEtymology: setu = dam, dike, or bridge; bandha = lock; setubandha = the forming of a causeway or bridge, a dam, or bridge",
+        "All three diaphragms (pelvic, respiratory, and vocal) plus ujjayi come together in yoga movements that are coordinated with inhaling and exhaling."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1423,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 222.8
+    },
+    {
+      "id": "q065",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Omurganın birincil ve ikincil eğrilikleri nelerdir?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "In savasana, the structures that are in full, weight-bearing contact with the floor exhibit the primary curves of the body (see chapter 2).",
+        "The most basic movement of the spine is the one that emphasizes its primary curve: flexion."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 3718,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 694.0
+    },
+    {
+      "id": "q066",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Sthira ve sukha ne demek?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The body’s pathways for nutrients and waste are not as simple as those of a cell, but they are not so complex that you can’t grasp the concepts as easily.",
+        "The yogic terms that reflect these polarities are sthira and sukha ."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2924,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 232.3
+    },
+    {
+      "id": "q067",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Prana ve apana nedir?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The body’s pathways for nutrients and waste are not as simple as those of a cell, but they are not so complex that you can’t grasp the concepts as easily.",
+        "Apanasana (Apana Pose)\nPronunciation: ap-AN-ahs-anna\nEtymology: apana = the “vital air” that eliminates waste from the system"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1488,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 220.2
+    },
+    {
+      "id": "q068",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Pozlar neden başlangıç pozisyonuna göre sıralanmış?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "The poses in this book are arranged by their starting position.",
+        "Supine means lying in a faceup position."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 2113,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 273.6
+    },
+    {
+      "id": "q069",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Lotus oturuşu hangi seviyede bir poz?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Lotus Posture pod-MAHS-anna padma = lotus Advanced seated pose",
+        "Advanced seated split"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 282,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 543.2
+    },
+    {
+      "id": "q070",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Kas kasılma türleri nelerdir?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "In the “Working and Lengthening” sections in the next chapters, four types of muscle contractions are referred to: Concentric —The length of the muscle decreases during a contraction.",
+        "Although there is universal agreement that the diaphragm is the principal muscle of breathing, there are various, sometimes conflicting ways of categorizing the other muscles that participate in breathing."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1507,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 371.6
+    },
+    {
+      "id": "q071",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Yüzüstü ve sırtüstü pozlar arasındaki fark nedir?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Supine means lying in a faceup position.",
+        "Prone means lying in a facedown position."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1990,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 509.5
+    },
+    {
+      "id": "q072",
+      "lang": "tr",
+      "type": "concept",
+      "query": "Mulabandhasana nedir?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Pose of the Root Lock moola-ban-DHAS-anna mula = root, foundation, bottom bandha = binding, tying, a bond Very advanced seated axial extension Pose used for pranayama",
+        "( bhuja = arm or shoulder + anga = limb)"
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 550,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 444.1
+    }
+  ]
+}

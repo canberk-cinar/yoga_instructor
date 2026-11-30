@@ -12,8 +12,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
 
-from src.api.deps import BridgeDep, EmbedderDep, SessionDep, SettingsDep, require_admin
+from src.api.deps import BridgeDep, EmbedderDep, LLMDep, SessionDep, SettingsDep, require_admin
+from src.answers.prompt import source_id
+from src.answers.service import answer_question
 from src.api.schemas.catalog import (
+    AnswerClaimOut,
+    AnswerRequest,
+    AnswerResponse,
+    AnswerSourceOut,
+    AnswerUsageOut,
     AssetDetailOut,
     AssetOut,
     ChunkOut,
@@ -170,4 +177,46 @@ async def search(
             )
             for h in result.hits
         ],
+    )
+
+
+# --- grounded answers -------------------------------------------------------
+
+
+@router.post("/answer", response_model=AnswerResponse, tags=["answers"])
+async def answer(
+    session: SessionDep, llm: LLMDep, embedder: EmbedderDep, bridge: BridgeDep, req: AnswerRequest
+) -> AnswerResponse:
+    """Answer from retrieved chunks with claim-level citations (admin-only: no safety layer yet)."""
+    f = req.filters
+    filters = ChunkFilters(
+        posture_group=f.posture_group, asana=f.asana, section=f.section,
+        safety_critical=f.safety_critical, include_inactive=f.include_inactive,
+    )
+    v = await answer_question(
+        session, req.question, filters, llm=llm, embedder=embedder,
+        bridge=bridge if req.use_glossary else None, n_sources=req.n_sources,
+    )
+    cited = set(v.cited_chunk_ids)
+    return AnswerResponse(
+        question=v.question,
+        answerable=v.answerable,
+        abstain_reason=v.abstain_reason,
+        claims=[AnswerClaimOut(text=c.text, chunk_ids=c.chunk_ids) for c in v.claims],
+        missing_information=v.missing_information,
+        cites_safety_content=v.cites_safety_content,
+        sources=[
+            AnswerSourceOut(
+                source_id=source_id(i), chunk_id=c.chunk_id, section_path=c.section_path,
+                page_start=c.page_start, page_end=c.page_end, safety_critical=c.safety_critical,
+                cited=c.chunk_id in cited,
+            )
+            for i, c in enumerate(v.sources)
+        ],
+        expanded_query=v.expanded_query,
+        model=v.model,
+        usage=AnswerUsageOut(**{k: getattr(v.usage, k) for k in AnswerUsageOut.model_fields}),
+        dropped_citations=v.dropped_citations,
+        dropped_claims=v.dropped_claims,
+        took_ms=v.took_ms,
     )
