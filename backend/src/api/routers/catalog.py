@@ -12,7 +12,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import FileResponse
 
-from src.api.deps import EmbedderDep, SessionDep, SettingsDep, require_admin
+from src.api.deps import BridgeDep, EmbedderDep, SessionDep, SettingsDep, require_admin
 from src.api.schemas.catalog import (
     AssetDetailOut,
     AssetOut,
@@ -138,7 +138,9 @@ async def get_asset_file(session: SessionDep, settings: SettingsDep, asset_id: u
 
 
 @router.post("/search", response_model=SearchResponse, tags=["search"])
-async def search(session: SessionDep, embedder: EmbedderDep, req: SearchRequest) -> SearchResponse:
+async def search(
+    session: SessionDep, embedder: EmbedderDep, bridge: BridgeDep, req: SearchRequest
+) -> SearchResponse:
     f = req.filters
     filters = ChunkFilters(
         posture_group=f.posture_group,
@@ -148,12 +150,15 @@ async def search(session: SessionDep, embedder: EmbedderDep, req: SearchRequest)
         include_inactive=f.include_inactive,
     )
     result = await search_service.search(
-        session, req.query, filters, top_k=req.top_k, mode=req.mode, embedder=embedder
+        session, req.query, filters, top_k=req.top_k, mode=req.mode, embedder=embedder,
+        bridge=bridge if req.use_glossary else None,
     )
     return SearchResponse(
         query=result.query,
         mode=result.mode,
         took_ms=result.took_ms,
+        expanded_query=result.expanded_query,
+        matched_terms=list(result.matched_terms),
         hits=[
             SearchHitOut(
                 score=h.score,

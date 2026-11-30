@@ -39,7 +39,7 @@ from src.embeddings.base import EmbeddingProvider
 from src.eval.metrics import QueryResult, aggregate, query_metrics
 from src.repositories.chunk_repo import ChunkFilters
 from src.services.fusion import RRF_K
-from src.services.retrieval import retrieve
+from src.services.retrieval import prepare_query, retrieve
 
 GOLD_PATH = BACKEND_DIR / "eval" / "datasets" / "gold_v0.jsonl"
 REPORT_DIR = BACKEND_DIR / "eval" / "reports"
@@ -125,6 +125,8 @@ async def rank(
         raise ValueError(f"Unknown mode {mode!r}; choose from {MODES}")
     if mode in ("semantic", "hybrid") and embedder is None:
         raise ValueError(f"{mode} mode needs an embedding provider")
+    bridge = retrieval_options.pop("bridge", None)
+    query, _ = prepare_query(query, mode, bridge)
     hits = await retrieve(
         session, mode, query, filters, top_k=top_k, embedder=embedder, **retrieval_options
     )
@@ -158,7 +160,7 @@ async def evaluate(
         if missing:
             unresolved[item.id] = [list(p) for p in missing]
         t0 = time.perf_counter()
-        ranked = await rank(session, mode, item.query, filters, embedder=embedder, **retrieval_options)
+        ranked = await rank(session, mode, item.query, filters, embedder=embedder, **dict(retrieval_options))
         latencies.append((time.perf_counter() - t0) * 1000)
         m = query_metrics(ranked, grades)
         results.append(
@@ -177,7 +179,7 @@ async def evaluate(
     return {
         "mode": mode,
         "date": date.today().isoformat(),
-        "gold": GOLD_PATH.name,
+        "gold": None,  # set by the CLI
         "queries": len(items),
         "overall": aggregate(results)["all"],
         "by_lang": aggregate(results, "lang"),
@@ -216,6 +218,16 @@ async def _main(args: argparse.Namespace) -> int:
 
         embedder = get_provider(settings)
     options = {"rrf_k": args.rrf_k, "weights": tuple(args.weights)} if args.mode == "hybrid" else {}
+    if args.glossary != "off":
+        from src.glossary.bridge import QueryBridge
+        from src.repositories import glossary_repo
+
+        engine0 = build_engine(settings)
+        async with build_sessionmaker(engine0)() as session:
+            terms = await glossary_repo.load_terms(session)
+        await engine0.dispose()
+        categories = {"asanas": {"asana"}, "all": {"asana", "concept"}}[args.glossary]
+        options["bridge"] = QueryBridge(terms, categories=frozenset(categories))
     if args.rerank:
         from src.embeddings.reranker import CrossEncoderReranker
 
@@ -231,11 +243,17 @@ async def _main(args: argparse.Namespace) -> int:
         await engine.dispose()
 
     report["filters"] = json.loads(args.filters) if args.filters else {}  # as typed, for the record
+    report["gold"] = args.gold.name
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     label = f"{args.mode}-{embedder.model_tag}" if embedder else args.mode
+    if args.gold.resolve() != GOLD_PATH.resolve():  # keep reports of different sets apart
+        label = f"{args.gold.stem}_{label}"
     if args.mode == "hybrid":
         label += f"-k{args.rrf_k}-w{args.weights[0]:g}_{args.weights[1]:g}"
         report["rrf"] = {"k": args.rrf_k, "weights": {"lexical": args.weights[0], "semantic": args.weights[1]}}
+    if args.glossary != "off":
+        label += f"+gloss-{args.glossary}"
+    report["glossary"] = args.glossary
     if args.rerank:
         label += f"+rerank-{args.rerank.split('/')[-1]}-c{args.rerank_candidates}"
         report["rerank"] = {"model": args.rerank, "candidates": args.rerank_candidates}
@@ -267,6 +285,10 @@ def main(argv: list[str] | None = None) -> int:
         help="hybrid: RRF weight per leg",
     )
     p.add_argument("--rerank", help="cross-encoder model name, e.g. BAAI/bge-reranker-base")
+    p.add_argument(
+        "--glossary", choices=["off", "asanas", "all"], default="off",
+        help="query bridge: off, pose names only, or pose names + concept vocabulary",
+    )
     p.add_argument("--rerank-candidates", type=int, default=20)
     return asyncio.run(_main(p.parse_args(argv)))
 

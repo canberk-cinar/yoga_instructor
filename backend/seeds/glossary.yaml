@@ -1,0 +1,132 @@
+# Glossary v1 — pose names and query vocabulary for the Turkish -> English query bridge.
+#
+# Status: DRAFT. Turkish names are common usage chosen by the developer, not reviewed by a
+# yoga teacher; every term is loaded with review_status = pending.
+#
+# Per term:
+#   id         stable key (lowercase Sanskrit for asanas)
+#   category   asana | concept
+#   sanskrit   display name as printed in the corpus (asanas only)
+#   en         English name(s) as used in the corpus; added to the query on a match
+#   tr         Turkish canonical name
+#   aliases    extra surface forms per language (tr / en / sa)
+# The loader adds sanskrit/en/tr themselves as aliases, and for Turkish aliases ending in
+# "pozu" or "duruşu" it also adds the other form ("ağaç pozu" <-> "ağaç duruşu").
+version: 1
+terms:
+  # ---------------------------------------------------------------- standing
+  - {id: tadasana, category: asana, sanskrit: Tadasana, en: [Mountain Pose], tr: Dağ Duruşu}
+  - {id: samasthiti, category: asana, sanskrit: Samasthiti, en: [Equal Standing, Prayer Pose], tr: Dua Duruşu, aliases: {tr: [eşit duruş]}}
+  - {id: utkatasana, category: asana, sanskrit: Utkatasana, en: [Chair Pose], tr: Sandalye Pozu}
+  - {id: uttanasana, category: asana, sanskrit: Uttanasana, en: [Standing Forward Bend], tr: Ayakta Öne Eğilme}
+  - {id: utthita_hasta_padangusthasana, category: asana, sanskrit: Utthita Hasta Padangusthasana, en: [Extended Hand-Toe Pose, Standing Big Toe Hold], tr: Ayakta Ayak Başparmağı Tutuşu}
+  - {id: vrksasana, category: asana, sanskrit: Vrksasana, en: [Tree Pose], tr: Ağaç Duruşu, aliases: {sa: [vriksasana]}}
+  - {id: garudasana, category: asana, sanskrit: Garudasana, en: [Eagle Pose], tr: Kartal Pozu}
+  - {id: natarajasana, category: asana, sanskrit: Natarajasana, en: [King of the Dancers Pose], tr: Dansçı Pozu, aliases: {tr: [dansçılar kralı pozu]}}
+  - {id: virabhadrasana_i, category: asana, sanskrit: Virabhadrasana I, en: [Warrior I], tr: Savaşçı 1 Pozu, aliases: {tr: [savaşçı I pozu, birinci savaşçı pozu]}}
+  - {id: virabhadrasana_ii, category: asana, sanskrit: Virabhadrasana II, en: [Warrior II], tr: Savaşçı 2 Pozu, aliases: {tr: [savaşçı II pozu, ikinci savaşçı pozu]}}
+  - {id: virabhadrasana_iii, category: asana, sanskrit: Virabhadrasana III, en: [Warrior III], tr: Savaşçı 3 Pozu, aliases: {tr: [savaşçı III pozu, üçüncü savaşçı pozu]}}
+  - {id: utthita_parsvakonasana, category: asana, sanskrit: Utthita Parsvakonasana, en: [Extended Side Angle Pose], tr: Uzatılmış Yan Açı Pozu, aliases: {tr: [yan açı pozu]}}
+  - {id: parivrtta_baddha_parsvakonasana, category: asana, sanskrit: Parivrtta Baddha Parsvakonasana, en: [Revolved Side Angle Pose], tr: Burgulu Yan Açı Pozu}
+  - {id: trikonasana, category: asana, sanskrit: Trikonasana, en: [Triangle Pose], tr: Üçgen Duruşu}
+  - {id: utthita_trikonasana, category: asana, sanskrit: Utthita Trikonasana, en: [Extended Triangle Pose], tr: Uzatılmış Üçgen Duruşu}
+  - {id: parivrtta_trikonasana, category: asana, sanskrit: Parivrtta Trikonasana, en: [Revolved Triangle Pose], tr: Burgulu Üçgen Duruşu}
+  - {id: parsvottanasana, category: asana, sanskrit: Parsvottanasana, en: [Intense Side Stretch], tr: Yoğun Yan Esneme Pozu, aliases: {tr: [piramit pozu]}}
+  - {id: prasarita_padottanasana, category: asana, sanskrit: Prasarita Padottanasana, en: [Wide-Stance Forward Bend], tr: Geniş Bacaklı Öne Eğilme}
+  - {id: upavesasana, category: asana, sanskrit: Upavesasana, en: [Squat, Sitting-Down Pose], tr: Çömelme Pozu, aliases: {tr: [çömelme]}}
+  # ---------------------------------------------------------------- seated
+  - {id: paschimottanasana, category: asana, sanskrit: Paschimottanasana, en: [West Stretching, Seated Forward Bend], tr: Oturarak Öne Eğilme, aliases: {tr: [oturarak öne eğilme pozu]}}
+  - {id: janu_sirsasana, category: asana, sanskrit: Janu Sirsasana, en: [Head-to-Knee Pose], tr: Baş Dize Pozu, aliases: {tr: [baştan dize pozu]}}
+  - {id: parivrtta_janu_sirsasana, category: asana, sanskrit: Parivrtta Janu Sirsasana, en: [Revolved Head-to-Knee Pose], tr: Burgulu Baş Dize Pozu}
+  - {id: upavistha_konasana, category: asana, sanskrit: Upavistha Konasana, en: [Seated Wide-Angle Pose], tr: Geniş Açılı Oturuş, aliases: {tr: [geniş açılı oturma pozu]}}
+  - {id: baddha_konasana, category: asana, sanskrit: Baddha Konasana, en: [Bound Angle Pose], tr: Kelebek Pozu, aliases: {tr: [bağlı açı pozu]}}
+  - {id: supta_baddha_konasana, category: asana, sanskrit: Supta Baddha Konasana, en: [Reclining Bound Angle Pose], tr: Uzanmış Kelebek Pozu, aliases: {tr: [yatarak kelebek pozu]}}
+  - {id: ardha_matsyendrasana, category: asana, sanskrit: Ardha Matsyendrasana, en: [Half Lord of the Fishes Pose], tr: Yarım Balıkların Efendisi Pozu, aliases: {tr: [oturarak burgu]}}
+  - {id: dandasana, category: asana, sanskrit: Dandasana, en: [Staff Pose], tr: Çubuk Pozu, aliases: {tr: [asa pozu, değnek pozu]}}
+  - {id: gomukhasana, category: asana, sanskrit: Gomukhasana, en: [Cow-Faced Pose], tr: İnek Yüzü Pozu}
+  - {id: hanumanasana, category: asana, sanskrit: Hanumanasana, en: [Monkey Pose], tr: Maymun Pozu, aliases: {tr: [spagat, bacak açma]}}
+  - {id: kurmasana, category: asana, sanskrit: Kurmasana, en: [Turtle Pose], tr: Kaplumbağa Pozu}
+  - {id: supta_kurmasana, category: asana, sanskrit: Supta Kurmasana, en: [Reclining Turtle Pose], tr: Uzanmış Kaplumbağa Pozu}
+  - {id: mahamudra, category: asana, sanskrit: Mahamudra, en: [The Great Seal], tr: Büyük Mühür}
+  - {id: navasana, category: asana, sanskrit: Navasana, en: [Boat Pose], tr: Tekne Pozu, aliases: {tr: [kayık pozu]}}
+  - {id: sukhasana, category: asana, sanskrit: Sukhasana, en: [Easy Posture], tr: Kolay Oturuş, aliases: {tr: [bağdaş]}}
+  - {id: siddhasana, category: asana, sanskrit: Siddhasana, en: [Adept's Posture], tr: Usta Oturuşu}
+  - {id: svastikasana, category: asana, sanskrit: Svastikasana, en: [Auspicious Posture], tr: Uğurlu Oturuş}
+  - {id: padmasana, category: asana, sanskrit: Padmasana, en: [Lotus Posture], tr: Lotus Oturuşu, aliases: {tr: [lotus pozu, nilüfer oturuşu]}}
+  - {id: mulabandhasana, category: asana, sanskrit: Mulabandhasana, en: [Pose of the Root Lock], tr: Kök Kilidi Pozu}
+  # ---------------------------------------------------------------- kneeling
+  - {id: supta_virasana, category: asana, sanskrit: Supta Virasana, en: [Reclining Hero Pose], tr: Uzanmış Kahraman Pozu}
+  - {id: balasana, category: asana, sanskrit: Balasana, en: ["Child's Pose", Embryo Pose], tr: Çocuk Pozu}
+  - {id: ustrasana, category: asana, sanskrit: Ustrasana, en: [Camel Pose], tr: Deve Pozu}
+  - {id: eka_pada_rajakapotasana, category: asana, sanskrit: Eka Pada Rajakapotasana, en: [One-Legged Royal Pigeon Pose], tr: Güvercin Pozu, aliases: {tr: [tek bacak kral güvercin pozu]}}
+  - {id: parighasana, category: asana, sanskrit: Parighasana, en: [Gate-Latch Pose], tr: Kapı Mandalı Pozu, aliases: {tr: [kapı pozu]}}
+  - {id: simhasana, category: asana, sanskrit: Simhasana, en: [Lion Pose], tr: Aslan Pozu}
+  # ---------------------------------------------------------------- supine
+  - {id: savasana, category: asana, sanskrit: Savasana, en: [Corpse Pose], tr: Ölü Pozu, aliases: {tr: [ceset pozu, şavasana], sa: [shavasana]}}
+  - {id: dwi_pada_pitham, category: asana, sanskrit: Dwi Pada Pitham, en: [Two-Legged Table], tr: İki Ayaklı Masa Pozu}
+  - {id: apanasana, category: asana, sanskrit: Apanasana, en: [Apana Pose], tr: Dizleri Göğse Çekme Pozu, aliases: {tr: [apana pozu]}}
+  - {id: viparita_karani, category: asana, sanskrit: Viparita Karani, en: [Inverted Pose, Legs Up the Wall], tr: Bacaklar Duvarda Pozu, aliases: {tr: [ters duruş pozu]}}
+  - {id: salamba_sarvangasana, category: asana, sanskrit: Salamba Sarvangasana, en: [Supported Shoulder Stand], tr: Omuz Duruşu, aliases: {tr: [mum duruşu, destekli omuz duruşu]}}
+  - {id: niralamba_sarvangasana, category: asana, sanskrit: Niralamba Sarvangasana, en: [Unsupported Shoulder Stand], tr: Desteksiz Omuz Duruşu}
+  - {id: setu_bandhasana, category: asana, sanskrit: Setu Bandhasana, en: [Bridge Pose], tr: Köprü Pozu}
+  - {id: halasana, category: asana, sanskrit: Halasana, en: [Plow Pose], tr: Saban Pozu, aliases: {tr: [pulluk pozu]}}
+  - {id: karnapidasana, category: asana, sanskrit: Karnapidasana, en: [Ear-to-Knee Pose], tr: Kulak Dize Pozu}
+  - {id: jathara_parivrtti, category: asana, sanskrit: Jathara Parivrtti, en: [Belly Twist], tr: Karın Burgusu, aliases: {tr: [yatarak burgu]}}
+  - {id: matsyasana, category: asana, sanskrit: Matsyasana, en: [Fish Pose], tr: Balık Pozu}
+  - {id: anantasana, category: asana, sanskrit: Anantasana, en: [Reclining Vishnu Couch Pose], tr: Uzanmış Vişnu Pozu, aliases: {tr: [yan yatış pozu]}}
+  # ---------------------------------------------------------------- prone
+  - {id: bhujangasana, category: asana, sanskrit: Bhujangasana, en: [Cobra Pose], tr: Kobra Pozu}
+  - {id: dhanurasana, category: asana, sanskrit: Dhanurasana, en: [Bow Pose], tr: Yay Pozu}
+  - {id: salabhasana, category: asana, sanskrit: Salabhasana, en: [Locust Pose], tr: Çekirge Pozu}
+  - {id: viparita_salabhasana, category: asana, sanskrit: Viparita Salabhasana, en: [Full Locust Pose], tr: Tam Çekirge Pozu}
+  # ---------------------------------------------------------------- arm support
+  - {id: adho_mukha_svanasana, category: asana, sanskrit: Adho Mukha Svanasana, en: [Downward-Facing Dog Pose], tr: Aşağı Bakan Köpek Pozu, aliases: {tr: [aşağı bakan köpek]}}
+  - {id: urdhva_mukha_svanasana, category: asana, sanskrit: Urdhva Mukha Svanasana, en: [Upward-Facing Dog Pose], tr: Yukarı Bakan Köpek Pozu, aliases: {tr: [yukarı bakan köpek]}}
+  - {id: adho_mukha_vrksasana, category: asana, sanskrit: Adho Mukha Vrksasana, en: [Downward-Facing Tree Pose, Handstand], tr: Amuda Kalkma, aliases: {tr: [el üstünde duruş, amut]}}
+  - {id: chaturanga_dandasana, category: asana, sanskrit: Chaturanga Dandasana, en: [Four-Limbed Stick Pose], tr: Dört Ayaklı Çubuk Pozu, aliases: {tr: [chaturanga]}}
+  - {id: astavakrasana, category: asana, sanskrit: Astavakrasana, en: [Eight-Angle Pose], tr: Sekiz Açı Pozu}
+  - {id: bakasana, category: asana, sanskrit: Bakasana, en: [Crane Pose, Crow Pose], tr: Karga Pozu, aliases: {tr: [turna pozu]}}
+  - {id: parsva_bakasana, category: asana, sanskrit: Parsva Bakasana, en: [Side Crane Pose], tr: Yan Karga Pozu}
+  - {id: mayurasana, category: asana, sanskrit: Mayurasana, en: [Peacock Pose], tr: Tavus Kuşu Pozu}
+  - {id: pincha_mayurasana, category: asana, sanskrit: Pincha Mayurasana, en: [Feathered Peacock Pose, Forearm Stand], tr: Ön Kol Duruşu, aliases: {tr: [tüylü tavus kuşu pozu]}}
+  - {id: purvottanasana, category: asana, sanskrit: Purvottanasana, en: [Upward Plank Pose], tr: Ters Plank Pozu, aliases: {tr: [yukarı plank]}}
+  - {id: salamba_sirsasana, category: asana, sanskrit: Salamba Sirsasana, en: [Supported Headstand], tr: Baş Duruşu, aliases: {tr: [baş üstü duruş, destekli baş duruşu]}}
+  - {id: vrschikasana, category: asana, sanskrit: Vrschikasana, en: [Scorpion Pose], tr: Akrep Pozu}
+  - {id: urdhva_dhanurasana, category: asana, sanskrit: Urdhva Dhanurasana, en: [Upward Bow Pose, Wheel Pose], tr: Tekerlek Pozu, aliases: {tr: [köprü kurma, çark pozu]}}
+  - {id: vasisthasana, category: asana, sanskrit: Vasisthasana, en: [Side Plank Pose], tr: Yan Plank Pozu}
+  - {id: chatus_pada_pitham, category: asana, sanskrit: Chatus Pada Pitham, en: [Four-Footed Tabletop Pose], tr: Masa Pozu, aliases: {tr: [dört ayaklı masa pozu]}}
+  # ---------------------------------------------------------------- concepts: book sections and general vocabulary
+  - {id: c_level, category: concept, en: [classification and level], tr: seviye, aliases: {tr: [hangi seviye, zorluk derecesi, ne tür bir poz]}}
+  - {id: c_working, category: concept, en: [working muscles], tr: çalışan kaslar, aliases: {tr: [hangi kaslar çalışır, kaslar çalışır]}}
+  - {id: c_lengthening, category: concept, en: [lengthening muscles, stretch], tr: uzayan kaslar, aliases: {tr: [hangi kaslar uzar, esneyen kaslar, kaslar esner, kaslar uzar]}}
+  - {id: c_joint_actions, category: concept, en: [joint actions], tr: eklem hareketleri}
+  - {id: c_breathing, category: concept, en: [breathing, breath], tr: nefes, aliases: {tr: [solunum, nefes alma]}}
+  - {id: c_cautions, category: concept, en: [cautions, obstacles], tr: dikkat edilmesi gerekenler, aliases: {tr: [nelere dikkat, dikkat edilmeli, riskli]}}
+  - {id: c_balance, category: concept, en: [balance], tr: denge, aliases: {tr: [denge bozukluğu, denge sorunu]}}
+  - {id: c_vertigo, category: concept, en: [vertigo, inner ear disorder], tr: baş dönmesi, aliases: {tr: [vertigo, iç kulak]}}
+  - {id: c_low_blood_pressure, category: concept, en: [low blood pressure], tr: düşük tansiyon}
+  - {id: c_high_blood_pressure, category: concept, en: [high blood pressure, hypertension], tr: yüksek tansiyon}
+  - {id: c_osteoporosis, category: concept, en: [osteoporosis], tr: osteoporoz, aliases: {tr: [kemik erimesi]}}
+  - {id: c_meniscus, category: concept, en: [meniscus tear], tr: menisküs}
+  - {id: c_scoliosis, category: concept, en: [scoliosis, spinal asymmetry], tr: skolyoz}
+  - {id: c_diaphragm, category: concept, en: [diaphragm], tr: diyafram}
+  - {id: c_spine, category: concept, en: [spine, spinal], tr: omurga}
+  - {id: c_curves, category: concept, en: [primary and secondary curves], tr: eğrilik, aliases: {tr: [eğrilikler, birincil ve ikincil eğrilik]}}
+  - {id: c_hamstrings, category: concept, en: [hamstrings], tr: arka bacak kasları, aliases: {tr: [hamstring, arka uyluk kasları]}}
+  - {id: c_quadriceps, category: concept, en: [quadriceps], tr: ön uyluk kasları, aliases: {tr: [dörtlü kas, kuadriseps]}}
+  - {id: c_gluteus, category: concept, en: [gluteus], tr: kalça kasları}
+  - {id: c_abdominals, category: concept, en: [abdominal muscles], tr: karın kasları}
+  - {id: c_shoulder, category: concept, en: [shoulder joint], tr: omuz eklemi, aliases: {tr: [omuz]}}
+  - {id: c_contraction, category: concept, en: [muscle contraction], tr: kasılma, aliases: {tr: [kas kasılması]}}
+  - {id: c_concentric, category: concept, en: [concentric], tr: konsantrik}
+  - {id: c_eccentric, category: concept, en: [eccentric], tr: eksantrik}
+  - {id: c_prone, category: concept, en: [prone poses], tr: yüzüstü, aliases: {tr: [yüz üstü]}}
+  - {id: c_supine, category: concept, en: [supine poses], tr: sırtüstü, aliases: {tr: [sırt üstü]}}
+  - {id: c_standing, category: concept, en: [standing poses], tr: ayakta pozlar, aliases: {tr: [ayakta denge pozları]}}
+  - {id: c_seated, category: concept, en: [sitting poses], tr: oturma pozları}
+  - {id: c_kneeling, category: concept, en: [kneeling poses], tr: diz üstü pozlar}
+  - {id: c_inversion, category: concept, en: [inversion, inverted], tr: ters duruş}
+  - {id: c_forward_bend, category: concept, en: [forward bend], tr: öne eğilme}
+  - {id: c_backbend, category: concept, en: [backward bend, backbend], tr: geriye eğilme, aliases: {tr: [geriye bükülme]}}
+  - {id: c_twist, category: concept, en: [twist, rotation], tr: burgu}
+  - {id: c_bandha, category: concept, en: [bandhas], tr: bandha, aliases: {tr: [bandhalar, kilit]}}

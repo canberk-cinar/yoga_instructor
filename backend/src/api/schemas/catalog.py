@@ -123,6 +123,9 @@ class SearchRequest(BaseModel):
     )
     top_k: int = Field(10, ge=1, le=50)
     filters: SearchFilters = SearchFilters()
+    use_glossary: bool = Field(
+        True, description="Expand Turkish pose names / vocabulary with English and Sanskrit terms (not in lexical mode)"
+    )
 
 
 class SearchHitOut(BaseModel):
@@ -140,4 +143,6 @@ class SearchResponse(BaseModel):
     query: str
     mode: str
     took_ms: float
+    expanded_query: str | None = None
+    matched_terms: list[str] = []
     hits: list[SearchHitOut]

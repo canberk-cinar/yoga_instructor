@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.config import Settings, get_settings
 from src.database.session import session_scope
 from src.embeddings.base import EmbeddingProvider
+from src.glossary.bridge import QueryBridge
 
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
@@ -24,6 +25,14 @@ def get_embedder(request: Request) -> EmbeddingProvider | None:
 
 
 EmbedderDep = Annotated[EmbeddingProvider | None, Depends(get_embedder)]
+
+
+def get_bridge(request: Request) -> QueryBridge | None:
+    """Glossary query bridge loaded at startup, or None when disabled/empty."""
+    return getattr(request.app.state, "bridge", None)
+
+
+BridgeDep = Annotated[QueryBridge | None, Depends(get_bridge)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 

@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     embedding_max_length: int = 1024  # tokens; longest chunk is ~700 real tokens
     embedding_batch_size: int = 8
 
+    # Glossary query bridge (Turkish pose names -> English/Sanskrit), loaded at startup
+    glossary_enabled: bool = True
+
 
 @lru_cache
 def get_settings() -> Settings:

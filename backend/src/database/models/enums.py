@@ -34,3 +34,10 @@ class AssetKind(enum.StrEnum):
 class ChunkAssetRole(enum.StrEnum):
     illustrates = "illustrates"
     caption_of = "caption_of"
+
+
+class ReviewStatus(enum.StrEnum):
+    pending = "pending"
+    approved = "approved"
+    rejected = "rejected"
+    needs_changes = "needs_changes"

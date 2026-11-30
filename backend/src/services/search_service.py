@@ -18,7 +18,8 @@ from src.database.models import Chunk
 from src.embeddings.base import EmbeddingProvider
 from src.repositories import chunk_repo
 from src.repositories.chunk_repo import ChunkFilters
-from src.services.retrieval import retrieve
+from src.glossary.bridge import QueryBridge
+from src.services.retrieval import prepare_query, retrieve
 
 SEARCH_MODES = ("lexical", "semantic", "hybrid")
 
@@ -38,6 +39,8 @@ class SearchResultView:
     mode: str
     hits: list[SearchHitView]
     took_ms: float
+    expanded_query: str | None = None  # set when the glossary added terms
+    matched_terms: tuple[str, ...] = ()
 
 
 async def search(
@@ -48,11 +51,13 @@ async def search(
     top_k: int,
     mode: str = "lexical",
     embedder: EmbeddingProvider | None = None,
+    bridge: QueryBridge | None = None,
 ) -> SearchResultView:
     started = time.perf_counter()
     if mode not in SEARCH_MODES:  # guarded by the request schema; kept as a safety net
         raise ValueError(f"Unsupported search mode {mode!r}")
-    hits = await retrieve(session, mode, query, filters, top_k=top_k, embedder=embedder)
+    retrieval_query, matches = prepare_query(query, mode, bridge)
+    hits = await retrieve(session, mode, retrieval_query, filters, top_k=top_k, embedder=embedder)
 
     # Enrich in two batched queries (not one per hit): parent headers and linked figures.
     parent_ids = list({h.chunk.parent_chunk_id for h in hits if h.chunk.parent_chunk_id})
@@ -70,5 +75,10 @@ async def search(
         for h in hits
     ]
     return SearchResultView(
-        query=query, mode=mode, hits=views, took_ms=round((time.perf_counter() - started) * 1000, 1)
+        query=query,
+        mode=mode,
+        hits=views,
+        took_ms=round((time.perf_counter() - started) * 1000, 1),
+        expanded_query=retrieval_query if matches else None,
+        matched_terms=tuple(dict.fromkeys(m.term.term_id for m in matches)),
     )

@@ -1,0 +1,22 @@
+{"id": "h01", "lang": "tr", "type": "anatomy", "query": "Sandalye pozunda hangi kaslar çalışır?", "shared_terms": false, "relevant": [{"path": ["Utkatasana", "Working"], "grade": 2}]}
+{"id": "h02", "lang": "tr", "type": "anatomy", "query": "Üçgen duruşunda hangi kaslar uzar?", "shared_terms": false, "relevant": [{"path": ["Trikonasana", "Lengthening"], "grade": 2}]}
+{"id": "h03", "lang": "tr", "type": "safety", "query": "savasci 1 pozunda denge sorunlari neler", "shared_terms": false, "relevant": [{"path": ["Virabhadrasana I", "Balance Issues"], "grade": 2}]}
+{"id": "h04", "lang": "tr", "type": "anatomy", "query": "Oturarak öne eğilmede hangi kaslar esner?", "shared_terms": false, "relevant": [{"path": ["Paschimottanasana", "Lengthening"], "grade": 2}]}
+{"id": "h05", "lang": "tr", "type": "anatomy", "query": "Kelebek pozunda eklem hareketleri nelerdir?", "shared_terms": false, "relevant": [{"path": ["Baddha Konasana", "Joint Actions"], "grade": 2}]}
+{"id": "h06", "lang": "tr", "type": "safety", "query": "Deve pozunda nelere dikkat edilmeli?", "shared_terms": false, "relevant": [{"path": ["Ustrasana", "Obstacles and Notes"], "grade": 2}]}
+{"id": "h07", "lang": "tr", "type": "breathing", "query": "Yay pozunda nefes nasıl olmalı?", "shared_terms": false, "relevant": [{"path": ["Dhanurasana", "Breathing"], "grade": 2}]}
+{"id": "h08", "lang": "tr", "type": "classification", "query": "Çekirge pozu hangi seviyede bir poz?", "shared_terms": false, "relevant": [{"path": ["Salabhasana", "Classification and Level"], "grade": 2}]}
+{"id": "h09", "lang": "tr", "type": "anatomy", "query": "Balık pozunda çalışan kaslar", "shared_terms": false, "relevant": [{"path": ["Matsyasana", "Working"], "grade": 2}]}
+{"id": "h10", "lang": "tr", "type": "classification", "query": "karga pozu zor mu, hangi seviye?", "shared_terms": false, "relevant": [{"path": ["Bakasana", "Classification and Level"], "grade": 2}]}
+{"id": "h11", "lang": "tr", "type": "anatomy", "query": "Tekerlek pozunda bacaklar nasıl çalışmalı?", "shared_terms": false, "relevant": [{"path": ["Urdhva Dhanurasana", "Obstacles and Notes"], "grade": 2}, {"path": ["Urdhva Dhanurasana", "Working"], "grade": 1}]}
+{"id": "h12", "lang": "tr", "type": "anatomy", "query": "Yan plank pozunda hangi kaslar çalışır?", "shared_terms": false, "relevant": [{"path": ["Vasisthasana", "Working"], "grade": 2}]}
+{"id": "h13", "lang": "tr", "type": "anatomy", "query": "İnek yüzü pozunda omuz eklemi ne yapar?", "shared_terms": false, "relevant": [{"path": ["Gomukhasana", "Joint Actions"], "grade": 2}]}
+{"id": "h14", "lang": "tr", "type": "breathing", "query": "Dansçı pozunda nefes", "shared_terms": false, "relevant": [{"path": ["Natarajasana", "Breathing"], "grade": 2}]}
+{"id": "h15", "lang": "tr", "type": "anatomy", "query": "Güvercin pozunda hangi kaslar uzar?", "shared_terms": false, "relevant": [{"path": ["Eka Pada Rajakapotasana", "Lengthening"], "grade": 2}]}
+{"id": "h16", "lang": "tr", "type": "safety", "query": "Omuz duruşuna sabandan mı köprüden mi girmek daha zor?", "shared_terms": false, "relevant": [{"path": ["Salamba Sarvangasana", "Obstacles and Notes"], "grade": 2}]}
+{"id": "h17", "lang": "tr", "type": "anatomy", "query": "Geniş açılı oturuşta hangi kaslar uzar?", "shared_terms": false, "relevant": [{"path": ["Upavistha Konasana", "Lengthening"], "grade": 2}]}
+{"id": "h18", "lang": "tr", "type": "classification", "query": "Çubuk pozu hangi seviyede?", "shared_terms": false, "relevant": [{"path": ["Dandasana", "Classification and Level"], "grade": 2}]}
+{"id": "h19", "lang": "tr", "type": "classification", "query": "Çocuk pozu ne tür bir poz?", "shared_terms": false, "relevant": [{"path": ["Balasana", "Classification and Level"], "grade": 2}]}
+{"id": "h20", "lang": "tr", "type": "anatomy", "query": "Dört ayaklı çubuk pozunda hangi kaslar çalışır?", "shared_terms": false, "relevant": [{"path": ["Chaturanga Dandasana", "Working"], "grade": 2}]}
+{"id": "h21", "lang": "tr", "type": "concept", "query": "Diyaframın şekli ve konumu nasıldır?", "shared_terms": false, "relevant": [{"path": ["Dynamics of breathing", "Diaphragm’s Role in Breathing", "Shape and Location"], "grade": 2}]}
+{"id": "h22", "lang": "tr", "type": "concept", "query": "Konsantrik ve eksantrik kasılma ne demek?", "shared_terms": false, "relevant": [{"path": ["understanding the asanas", "Types of Muscle Contractions"], "grade": 2}]}

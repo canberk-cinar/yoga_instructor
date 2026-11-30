@@ -15,6 +15,7 @@ pgvector==0.5.1
 # Ingestion
 pdfplumber==0.11.11   # words, fonts, colours, lines, rects with coordinates (MIT)
 pypdfium2==5.15.2     # page-region rendering (Apache-2.0/BSD)
+pyyaml==6.0.3         # glossary seed file (MIT)
 
 # ML / evaluation (src/eval)
 torch

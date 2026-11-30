@@ -26,6 +26,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
         app.state.embedder = await anyio.to_thread.run_sync(get_provider, settings)
         log.info("Embedding model ready: %s", app.state.embedder.model_tag)
+    app.state.bridge = None
+    if settings.glossary_enabled:
+        from src.glossary.bridge import QueryBridge
+        from src.repositories import glossary_repo
+
+        async with app.state.sessionmaker() as session:
+            terms = await glossary_repo.load_terms(session)
+        # An empty table (glossary not loaded yet) simply means no expansion.
+        app.state.bridge = QueryBridge(terms) if terms else None
+        log.info("Glossary bridge: %d terms", len(terms))
     log.info("Application started (env=%s)", settings.env)
     try:
         yield

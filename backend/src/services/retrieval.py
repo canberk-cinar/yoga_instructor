@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.errors import ServiceUnavailableError
 from src.embeddings.base import EmbeddingProvider
+from src.glossary.bridge import Match, QueryBridge
 from src.repositories import chunk_repo
 from src.repositories.chunk_repo import ChunkFilters, ChunkHit
 from src.services.fusion import RRF_K, rrf
@@ -27,7 +28,16 @@ if TYPE_CHECKING:  # importing the module would pull torch into every API proces
     from src.embeddings.reranker import CrossEncoderReranker
 
 CANDIDATES = 50  # per leg, before fusion
+EXPANDABLE_MODES = {"semantic", "hybrid", "lexical_any"}
 RERANK_CANDIDATES = 20  # cross-encoder cost is per pair: keep this small on CPU
+
+
+def prepare_query(query: str, mode: str, bridge: QueryBridge | None) -> tuple[str, list[Match]]:
+    """Glossary expansion (Turkish names -> English/Sanskrit). Not for `lexical`:
+    with AND semantics every added name would become a required term."""
+    if bridge is None or mode not in EXPANDABLE_MODES:
+        return query, []
+    return bridge.expand(query)
 
 
 async def _embed(embedder: EmbeddingProvider | None, query: str) -> list[float]:
