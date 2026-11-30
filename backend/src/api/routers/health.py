@@ -1,14 +1,13 @@
 from fastapi import APIRouter, Response, status
 from sqlalchemy import text
 
-from src.api.deps import SessionDep
+from src.api.deps import EmbedderDep, SessionDep
 from src.api.schemas.health import HealthResponse, ReadinessResponse
 
 router = APIRouter(prefix="/health", tags=["health"])
 
-# Required now; "vector" becomes required in the embedding phase
-REQUIRED_EXTENSIONS = ("pg_trgm", "unaccent")
-OPTIONAL_EXTENSIONS = ("vector",)
+REQUIRED_EXTENSIONS = ("pg_trgm", "unaccent", "vector")
+OPTIONAL_EXTENSIONS: tuple[str, ...] = ()
 
 
 @router.get("", response_model=HealthResponse)
@@ -17,7 +16,7 @@ async def health() -> HealthResponse:
 
 
 @router.get("/ready", response_model=ReadinessResponse)
-async def ready(session: SessionDep, response: Response) -> ReadinessResponse:
+async def ready(session: SessionDep, embedder: EmbedderDep, response: Response) -> ReadinessResponse:
     try:
         rows = await session.execute(text("SELECT extname FROM pg_extension"))
         installed = {r[0] for r in rows}
@@ -26,7 +25,8 @@ async def ready(session: SessionDep, response: Response) -> ReadinessResponse:
     except Exception:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return ReadinessResponse(
-            status="down", database=False, extensions={}, migration_revision=None
+            status="down", database=False, extensions={}, migration_revision=None,
+            embedding_model=embedder.model_tag if embedder else None,
         )
 
     extensions = {e: e in installed for e in (*REQUIRED_EXTENSIONS, *OPTIONAL_EXTENSIONS)}
@@ -38,4 +38,5 @@ async def ready(session: SessionDep, response: Response) -> ReadinessResponse:
         database=True,
         extensions=extensions,
         migration_revision=revision,
+        embedding_model=embedder.model_tag if embedder else None,
     )

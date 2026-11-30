@@ -114,8 +114,9 @@ class SearchFilters(BaseModel):
 
 class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=500)
-    mode: Literal["lexical"] = Field(
-        "lexical", description="'semantic' and 'hybrid' arrive with embeddings (Phase 5/6)"
+    mode: Literal["lexical", "semantic"] = Field(
+        "lexical",
+        description="lexical = full-text; semantic = embeddings (needs YOGA_EMBEDDING_ENABLED). 'hybrid' arrives in Phase 6",
     )
     top_k: int = Field(10, ge=1, le=50)
     filters: SearchFilters = SearchFilters()
@@ -123,7 +124,9 @@ class SearchRequest(BaseModel):
 
 class SearchHitOut(BaseModel):
     score: float
-    headline: str = Field(description="Matching fragments, matches wrapped in **…**")
+    headline: str = Field(
+        description="lexical: matching fragments with matches wrapped in **…**; semantic: start of the chunk"
+    )
     chunk: ChunkSummaryOut
     content: str
     parent: ChunkSummaryOut | None

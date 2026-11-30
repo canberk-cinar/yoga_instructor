@@ -12,7 +12,8 @@ A trailing "part N" is ignored when matching (long sections are split into parts
 Modes:
     lexical      Postgres full-text, all terms must match (what POST /search does)
     lexical_any  same index, any term may match, ranked by ts_rank_cd
-Phase 5/6 add semantic / hybrid here.
+    semantic     cosine similarity over chunk embeddings (needs a backfill first)
+Phase 6 adds hybrid here.
 """
 
 from __future__ import annotations
@@ -33,13 +34,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.config import BACKEND_DIR, get_settings
 from src.database.models import Chunk, PostureGroup
+from src.embeddings.base import EmbeddingProvider
 from src.eval.metrics import QueryResult, aggregate, query_metrics
 from src.repositories import chunk_repo
 from src.repositories.chunk_repo import ChunkFilters
 
 GOLD_PATH = BACKEND_DIR / "eval" / "datasets" / "gold_v0.jsonl"
 REPORT_DIR = BACKEND_DIR / "eval" / "reports"
-MODES = ("lexical", "lexical_any")
+MODES = ("lexical", "lexical_any", "semantic")
 TOP_K = 10
 _PART = re.compile(r"^part \d+$")
 
@@ -109,9 +111,19 @@ def resolve_grades(
 
 
 async def rank(
-    session: AsyncSession, mode: str, query: str, filters: ChunkFilters, top_k: int = TOP_K
+    session: AsyncSession,
+    mode: str,
+    query: str,
+    filters: ChunkFilters,
+    top_k: int = TOP_K,
+    embedder: EmbeddingProvider | None = None,
 ) -> list[uuid.UUID]:
-    if mode == "lexical":
+    if mode == "semantic":
+        if embedder is None:
+            raise ValueError("semantic mode needs an embedding provider")
+        vector = embedder.embed_query(query)
+        hits = await chunk_repo.vector_search(session, vector, embedder.model_tag, filters, top_k=top_k)
+    elif mode == "lexical":
         hits = await chunk_repo.fts_search(session, query, filters, top_k=top_k, match="all")
     elif mode == "lexical_any":
         hits = await chunk_repo.fts_search(session, query, filters, top_k=top_k, match="any")
@@ -130,7 +142,11 @@ def parse_filters(raw: str | None) -> ChunkFilters:
 
 
 async def evaluate(
-    session: AsyncSession, items: list[GoldItem], mode: str, filters: ChunkFilters
+    session: AsyncSession,
+    items: list[GoldItem],
+    mode: str,
+    filters: ChunkFilters,
+    embedder: EmbeddingProvider | None = None,
 ) -> dict:
     index = await path_index(session)
     results: list[QueryResult] = []
@@ -140,7 +156,7 @@ async def evaluate(
         grades, missing = resolve_grades(item, index)
         if missing:
             unresolved[item.id] = [list(p) for p in missing]
-        ranked = await rank(session, mode, item.query, filters)
+        ranked = await rank(session, mode, item.query, filters, embedder=embedder)
         m = query_metrics(ranked, grades)
         results.append(
             QueryResult(
@@ -182,16 +198,24 @@ async def _main(args: argparse.Namespace) -> int:
     from src.database.session import build_engine, build_sessionmaker
 
     items = load_gold(args.gold)
-    engine = build_engine(get_settings())
+    settings = get_settings()
+    embedder = None
+    if args.mode == "semantic":
+        from src.embeddings.registry import get_provider
+
+        embedder = get_provider(settings)
+    engine = build_engine(settings)
     try:
         async with build_sessionmaker(engine)() as session:
-            report = await evaluate(session, items, args.mode, parse_filters(args.filters))
+            report = await evaluate(session, items, args.mode, parse_filters(args.filters), embedder)
     finally:
         await engine.dispose()
 
     report["filters"] = json.loads(args.filters) if args.filters else {}  # as typed, for the record
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
-    out = REPORT_DIR / f"{report['date']}_{args.mode}.json"
+    label = f"{args.mode}-{embedder.model_tag}" if embedder else args.mode
+    report["model"] = embedder.model_tag if embedder else None
+    out = REPORT_DIR / f"{report['date']}_{label}.json"
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 
     print(f"mode={args.mode}  queries={report['queries']}  report={out}")

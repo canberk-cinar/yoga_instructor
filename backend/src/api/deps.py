@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.config import Settings, get_settings
 from src.database.session import session_scope
+from src.embeddings.base import EmbeddingProvider
 
 
 async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
@@ -15,6 +16,14 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
 
 
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
+
+
+def get_embedder(request: Request) -> EmbeddingProvider | None:
+    """The model loaded at startup, or None when embeddings are disabled."""
+    return getattr(request.app.state, "embedder", None)
+
+
+EmbedderDep = Annotated[EmbeddingProvider | None, Depends(get_embedder)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 

@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.elements import ColumnElement
 
-from src.database.models import Asset, Chunk, ChunkAsset, PostureGroup
+from src.database.models import Asset, Chunk, ChunkAsset, ChunkEmbedding, PostureGroup
 
 # ts_headline options: short fragments around the matches, matches wrapped in **…**
 HEADLINE_OPTIONS = "StartSel=**, StopSel=**, MaxWords=35, MinWords=12, MaxFragments=2"
@@ -92,7 +92,10 @@ async def assets_for_chunks(
 
 
 @dataclass(slots=True, frozen=True)
-class FtsHit:
+class ChunkHit:
+    """A ranked search result. `score` is mode-specific: ts_rank_cd for lexical,
+    cosine similarity (1 = identical direction) for semantic."""
+
     chunk: Chunk
     score: float
     headline: str
@@ -105,7 +108,7 @@ async def fts_search(
     *,
     top_k: int,
     match: Literal["all", "any"] = "all",
-) -> list[FtsHit]:
+) -> list[ChunkHit]:
     """Postgres full-text search over `chunks.fts` (generated column, GIN index).
 
     match="all" (default, what the API uses): websearch_to_tsquery understands
@@ -119,8 +122,9 @@ async def fts_search(
         tsq = func.websearch_to_tsquery("english", query)
     else:
         # OR semantics for natural-language questions: any one stemmed term is enough,
-        # and ts_rank_cd still puts chunks that match more (and closer) terms first. plainto_tsquery renders as 'a' & 'b' & 'c';
-        # the lexemes are quoted, so replacing the operator text is safe.
+        # and ts_rank_cd still puts chunks that match more (and closer) terms first.
+        # plainto_tsquery renders as 'a' & 'b' & 'c'; the lexemes are quoted, so
+        # replacing the operator text is safe.
         tsq = func.cast(
             func.regexp_replace(
                 func.cast(func.plainto_tsquery("english", query), String), " & ", " | ", "g"
@@ -135,4 +139,43 @@ async def fts_search(
         .order_by(rank.desc(), Chunk.chunk_id)  # chunk_id: stable order for equal scores
         .limit(top_k)
     )
-    return [FtsHit(chunk=c, score=float(s), headline=h) for c, s, h in rows.all()]
+    return [ChunkHit(chunk=c, score=float(s), headline=h) for c, s, h in rows.all()]
+
+
+SNIPPET_CHARS = 240
+
+
+async def vector_search(
+    session: AsyncSession,
+    query_vector: list[float],
+    model_tag: str,
+    filters: ChunkFilters,
+    *,
+    top_k: int,
+) -> list[ChunkHit]:
+    """Nearest chunks by cosine distance (pgvector `<=>`).
+
+    Vectors are L2-normalized, so cosine similarity = 1 - distance. Filters are
+    applied in the same query; with ~600 chunks Postgres may prefer an exact scan
+    over the HNSW index, which is fine (and exact). On a large corpus with
+    selective filters, pgvector >= 0.8's `hnsw.iterative_scan` avoids returning
+    fewer than top_k rows after filtering.
+    """
+    distance = ChunkEmbedding.embedding.cosine_distance(query_vector).label("distance")
+    rows = await session.execute(
+        select(Chunk, distance)
+        .join(ChunkEmbedding, ChunkEmbedding.chunk_id == Chunk.chunk_id)
+        .where(ChunkEmbedding.model == model_tag, *filters.clauses())
+        .order_by(distance, Chunk.chunk_id)
+        .limit(top_k)
+    )
+    return [
+        ChunkHit(chunk=c, score=1.0 - float(d), headline=_snippet(c.content))
+        for c, d in rows.all()
+    ]
+
+
+def _snippet(text: str) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= SNIPPET_CHARS else text[: SNIPPET_CHARS].rsplit(" ", 1)[0] + " …"
+

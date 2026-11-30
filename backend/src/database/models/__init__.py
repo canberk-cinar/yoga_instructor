@@ -3,6 +3,7 @@
 from src.database.models.asset import Asset, ChunkAsset
 from src.database.models.chunk import Chunk
 from src.database.models.document import Document
+from src.database.models.embedding import ChunkEmbedding
 from src.database.models.enums import (
     AssetKind,
     ChunkAssetRole,
@@ -18,6 +19,7 @@ __all__ = [
     "Chunk",
     "ChunkAsset",
     "ChunkAssetRole",
+    "ChunkEmbedding",
     "Collection",
     "DocStatus",
     "Document",

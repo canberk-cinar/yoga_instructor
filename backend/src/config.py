@@ -32,11 +32,15 @@ class Settings(BaseSettings):
     # Phase 1: simple admin token; real user auth comes with the agent phase
     admin_token: SecretStr
 
-    # Embedding — disabled until Phase 5
+    # Embedding. When enabled, the API loads the model once at startup (lifespan).
+    # The tag is stored with every vector: change it whenever model or dtype change,
+    # so vectors from different models never get compared.
     embedding_enabled: bool = False
     embedding_model: str = "BAAI/bge-m3"
-    embedding_model_tag: str = "bge-m3@v1"
+    embedding_model_tag: str = "bge-m3-bf16"
+    embedding_dtype: Literal["float32", "bfloat16"] = "bfloat16"
     embedding_dim: int = 1024
+    embedding_max_length: int = 1024  # tokens; longest chunk is ~700 real tokens
     embedding_batch_size: int = 8
 
 

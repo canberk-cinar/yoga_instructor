@@ -23,6 +23,11 @@ class NotFoundError(DomainError):
     http_status = status.HTTP_404_NOT_FOUND
 
 
+class ServiceUnavailableError(DomainError):
+    code = "service_unavailable"
+    http_status = status.HTTP_503_SERVICE_UNAVAILABLE
+
+
 class ConflictError(DomainError):
     code = "conflict"
     http_status = status.HTTP_409_CONFLICT
