@@ -97,3 +97,31 @@ async def test_eval_semantic_mode(db):
         with pytest.raises(ValueError, match="needs an embedding provider"):
             await evaluate(s, gold, "semantic", ChunkFilters())
     assert report["overall"]["hit@10"] == 1.0
+
+
+class _ReverseReranker:
+    """Scores texts by reversed candidate order, so reranking visibly changes the ranking."""
+
+    def __init__(self):
+        self.seen = []
+
+    def score(self, query, texts):
+        self.seen.append((query, list(texts)))
+        return [float(i) for i in range(len(texts))]  # last candidate scores highest
+
+
+async def test_hybrid_and_rerank_paths(db):
+    from src.services.retrieval import retrieve
+
+    async with db["sm"]() as s:
+        hybrid = await retrieve(s, "hybrid", "vertigo wall", ChunkFilters(), top_k=3, embedder=db["embedder"])
+        plain = await retrieve(s, "semantic", "vertigo wall", ChunkFilters(), top_k=3, embedder=db["embedder"])
+        rr = _ReverseReranker()
+        reranked = await retrieve(
+            s, "semantic", "vertigo wall", ChunkFilters(), top_k=2, embedder=db["embedder"],
+            reranker=rr, rerank_candidates=3,
+        )
+    assert hybrid[0].chunk.section == "Cautions"  # found by both legs
+    assert len(rr.seen[0][1]) == 3  # cross-encoder saw all candidates
+    assert rr.seen[0][1][0].startswith("Fixturasana")  # section path is prepended to the text
+    assert [h.chunk.chunk_id for h in reranked] == [h.chunk.chunk_id for h in plain][::-1][:2]

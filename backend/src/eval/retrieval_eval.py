@@ -13,7 +13,7 @@ Modes:
     lexical      Postgres full-text, all terms must match (what POST /search does)
     lexical_any  same index, any term may match, ranked by ts_rank_cd
     semantic     cosine similarity over chunk embeddings (needs a backfill first)
-Phase 6 adds hybrid here.
+    hybrid       RRF of lexical_any + semantic (--rrf-k, --weights)
 """
 
 from __future__ import annotations
@@ -23,6 +23,7 @@ import asyncio
 import json
 import re
 import sys
+import time
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass
@@ -36,12 +37,13 @@ from src.config import BACKEND_DIR, get_settings
 from src.database.models import Chunk, PostureGroup
 from src.embeddings.base import EmbeddingProvider
 from src.eval.metrics import QueryResult, aggregate, query_metrics
-from src.repositories import chunk_repo
 from src.repositories.chunk_repo import ChunkFilters
+from src.services.fusion import RRF_K
+from src.services.retrieval import retrieve
 
 GOLD_PATH = BACKEND_DIR / "eval" / "datasets" / "gold_v0.jsonl"
 REPORT_DIR = BACKEND_DIR / "eval" / "reports"
-MODES = ("lexical", "lexical_any", "semantic")
+MODES = ("lexical", "lexical_any", "semantic", "hybrid")
 TOP_K = 10
 _PART = re.compile(r"^part \d+$")
 
@@ -117,18 +119,15 @@ async def rank(
     filters: ChunkFilters,
     top_k: int = TOP_K,
     embedder: EmbeddingProvider | None = None,
+    **retrieval_options,
 ) -> list[uuid.UUID]:
-    if mode == "semantic":
-        if embedder is None:
-            raise ValueError("semantic mode needs an embedding provider")
-        vector = embedder.embed_query(query)
-        hits = await chunk_repo.vector_search(session, vector, embedder.model_tag, filters, top_k=top_k)
-    elif mode == "lexical":
-        hits = await chunk_repo.fts_search(session, query, filters, top_k=top_k, match="all")
-    elif mode == "lexical_any":
-        hits = await chunk_repo.fts_search(session, query, filters, top_k=top_k, match="any")
-    else:
+    if mode not in MODES:
         raise ValueError(f"Unknown mode {mode!r}; choose from {MODES}")
+    if mode in ("semantic", "hybrid") and embedder is None:
+        raise ValueError(f"{mode} mode needs an embedding provider")
+    hits = await retrieve(
+        session, mode, query, filters, top_k=top_k, embedder=embedder, **retrieval_options
+    )
     return [h.chunk.chunk_id for h in hits]
 
 
@@ -147,16 +146,20 @@ async def evaluate(
     mode: str,
     filters: ChunkFilters,
     embedder: EmbeddingProvider | None = None,
+    **retrieval_options,
 ) -> dict:
     index = await path_index(session)
     results: list[QueryResult] = []
+    latencies: list[float] = []
     unresolved: dict[str, list[list[str]]] = {}
     misses: list[dict] = []
     for item in items:
         grades, missing = resolve_grades(item, index)
         if missing:
             unresolved[item.id] = [list(p) for p in missing]
-        ranked = await rank(session, mode, item.query, filters, embedder=embedder)
+        t0 = time.perf_counter()
+        ranked = await rank(session, mode, item.query, filters, embedder=embedder, **retrieval_options)
+        latencies.append((time.perf_counter() - t0) * 1000)
         m = query_metrics(ranked, grades)
         results.append(
             QueryResult(
@@ -183,7 +186,15 @@ async def evaluate(
         "unresolved_paths": unresolved,
         "no_hit_at_10": misses,
         "per_query": {r.qid: r.metrics for r in results},
+        "latency_ms": _percentiles(latencies),
     }
+
+
+def _percentiles(values: list[float]) -> dict[str, float]:
+    if not values:
+        return {}
+    v = sorted(values)
+    return {"p50": round(v[len(v) // 2], 1), "p95": round(v[int(len(v) * 0.95)], 1), "max": round(v[-1], 1)}
 
 
 def _table(title: str, groups: dict[str, dict[str, float]]) -> str:
@@ -200,20 +211,34 @@ async def _main(args: argparse.Namespace) -> int:
     items = load_gold(args.gold)
     settings = get_settings()
     embedder = None
-    if args.mode == "semantic":
+    if args.mode in ("semantic", "hybrid"):
         from src.embeddings.registry import get_provider
 
         embedder = get_provider(settings)
+    options = {"rrf_k": args.rrf_k, "weights": tuple(args.weights)} if args.mode == "hybrid" else {}
+    if args.rerank:
+        from src.embeddings.reranker import CrossEncoderReranker
+
+        options["reranker"] = CrossEncoderReranker(args.rerank)
+        options["rerank_candidates"] = args.rerank_candidates
     engine = build_engine(settings)
     try:
         async with build_sessionmaker(engine)() as session:
-            report = await evaluate(session, items, args.mode, parse_filters(args.filters), embedder)
+            report = await evaluate(
+                session, items, args.mode, parse_filters(args.filters), embedder, **options
+            )
     finally:
         await engine.dispose()
 
     report["filters"] = json.loads(args.filters) if args.filters else {}  # as typed, for the record
     REPORT_DIR.mkdir(parents=True, exist_ok=True)
     label = f"{args.mode}-{embedder.model_tag}" if embedder else args.mode
+    if args.mode == "hybrid":
+        label += f"-k{args.rrf_k}-w{args.weights[0]:g}_{args.weights[1]:g}"
+        report["rrf"] = {"k": args.rrf_k, "weights": {"lexical": args.weights[0], "semantic": args.weights[1]}}
+    if args.rerank:
+        label += f"+rerank-{args.rerank.split('/')[-1]}-c{args.rerank_candidates}"
+        report["rerank"] = {"model": args.rerank, "candidates": args.rerank_candidates}
     report["model"] = embedder.model_tag if embedder else None
     out = REPORT_DIR / f"{report['date']}_{label}.json"
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
@@ -227,6 +252,7 @@ async def _main(args: argparse.Namespace) -> int:
         print("\nUNRESOLVED gold paths (fix the gold set):", json.dumps(report["unresolved_paths"], ensure_ascii=False))
         return 2
     print(f"\nQueries with no relevant chunk in the top {TOP_K}: {len(report['no_hit_at_10'])}")
+    print(f"Retrieval latency per query (ms): {report['latency_ms']}")
     return 0
 
 
@@ -235,6 +261,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--mode", choices=MODES, default="lexical")
     p.add_argument("--gold", type=Path, default=GOLD_PATH)
     p.add_argument("--filters", help='JSON, e.g. \'{"posture_group": "standing"}\'')
+    p.add_argument("--rrf-k", type=int, default=RRF_K, help="hybrid: RRF k (default 60)")
+    p.add_argument(
+        "--weights", type=float, nargs=2, default=(1.0, 1.0), metavar=("LEXICAL", "SEMANTIC"),
+        help="hybrid: RRF weight per leg",
+    )
+    p.add_argument("--rerank", help="cross-encoder model name, e.g. BAAI/bge-reranker-base")
+    p.add_argument("--rerank-candidates", type=int, default=20)
     return asyncio.run(_main(p.parse_args(argv)))
 
 

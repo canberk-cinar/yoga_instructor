@@ -207,7 +207,7 @@ async def test_search_filters_and_no_match(client, seeded, admin):
 
 @pytest.mark.parametrize(
     "payload",
-    [{"query": ""}, {"query": "x", "mode": "hybrid"}, {"query": "x", "top_k": 0}, {"query": "x" * 501}],  # hybrid: Phase 6
+    [{"query": ""}, {"query": "x", "mode": "bm25"}, {"query": "x", "top_k": 0}, {"query": "x" * 501}],  # not a mode
 )
 async def test_search_rejects_invalid_requests(client, seeded, admin, payload):
     r = await client.post("/api/v1/search", json=payload, headers=admin)

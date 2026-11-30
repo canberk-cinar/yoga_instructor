@@ -114,9 +114,12 @@ class SearchFilters(BaseModel):
 
 class SearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=500)
-    mode: Literal["lexical", "semantic"] = Field(
+    mode: Literal["lexical", "semantic", "hybrid"] = Field(
         "lexical",
-        description="lexical = full-text; semantic = embeddings (needs YOGA_EMBEDDING_ENABLED). 'hybrid' arrives in Phase 6",
+        description=(
+            "lexical = full-text, all terms required; semantic = embeddings; "
+            "hybrid = RRF of full-text (any term) and embeddings. semantic/hybrid need YOGA_EMBEDDING_ENABLED"
+        ),
     )
     top_k: int = Field(10, ge=1, le=50)
     filters: SearchFilters = SearchFilters()
