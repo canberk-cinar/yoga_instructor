@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass
+from typing import Literal
 
-from sqlalchemy import func, select
+from sqlalchemy import String, func, select
+from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.elements import ColumnElement
 
@@ -97,16 +99,34 @@ class FtsHit:
 
 
 async def fts_search(
-    session: AsyncSession, query: str, filters: ChunkFilters, *, top_k: int
+    session: AsyncSession,
+    query: str,
+    filters: ChunkFilters,
+    *,
+    top_k: int,
+    match: Literal["all", "any"] = "all",
 ) -> list[FtsHit]:
     """Postgres full-text search over `chunks.fts` (generated column, GIN index).
 
-    websearch_to_tsquery understands user-style syntax: quoted phrases,
-    `or`, and `-word` exclusion, and never raises on odd input.
+    match="all" (default, what the API uses): websearch_to_tsquery understands
+    user-style syntax (quoted phrases, `or`, `-word`) and requires every term.
+    match="any": any term matches; used to measure how much AND semantics cost
+    on natural-language questions (Phase 4).
     ts_rank_cd ranks by cover density: matches that sit close together score
     higher than the same words scattered across the chunk.
     """
-    tsq = func.websearch_to_tsquery("english", query)
+    if match == "all":
+        tsq = func.websearch_to_tsquery("english", query)
+    else:
+        # OR semantics for natural-language questions: any one stemmed term is enough,
+        # and ts_rank_cd still puts chunks that match more (and closer) terms first. plainto_tsquery renders as 'a' & 'b' & 'c';
+        # the lexemes are quoted, so replacing the operator text is safe.
+        tsq = func.cast(
+            func.regexp_replace(
+                func.cast(func.plainto_tsquery("english", query), String), " & ", " | ", "g"
+            ),
+            TSQUERY,
+        )
     rank = func.ts_rank_cd(Chunk.fts, tsq).label("score")
     headline = func.ts_headline("english", Chunk.content, tsq, HEADLINE_OPTIONS).label("headline")
     rows = await session.execute(
