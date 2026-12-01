@@ -9,8 +9,9 @@ from sqlalchemy import select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.models import Chunk, Condition, ContraindicationRule, GlossaryTerm
+from src.database.models import ApprovedWarning, Chunk, Condition, ContraindicationRule, GlossaryTerm, ReviewStatus
 from src.services.safety.engine import Rule
+from src.services.safety.runtime import SafetyData
 
 
 async def replace_risk_tags(db: AsyncSession, by_term: dict[str, set[str]]) -> int:
@@ -23,12 +24,19 @@ async def replace_risk_tags(db: AsyncSession, by_term: dict[str, set[str]]) -> i
 
 
 async def upsert_rules(db: AsyncSession, rows: list[dict]) -> int:
-    """Insert or update rules by their deterministic id. review_status / reviewed_* are never
-    overwritten: a reviewer's decision survives reloads. Commits once."""
+    """Insert or update rules by their deterministic id. Only pending rules are updated: once a
+    reviewer decided (and possibly edited action / warning / alternative), a seed reload leaves
+    the row alone, so expert decisions and edits survive reloads. Commits once."""
     for values in rows:
         stmt = insert(ContraindicationRule).values(**values)
-        keep = {k: v for k, v in values.items() if k != "rule_id"}
-        await db.execute(stmt.on_conflict_do_update(index_elements=[ContraindicationRule.rule_id], set_=keep))
+        keep = {k: v for k, v in values.items() if k not in ("rule_id", "review_status", "reviewed_by", "reviewed_at")}
+        await db.execute(
+            stmt.on_conflict_do_update(
+                index_elements=[ContraindicationRule.rule_id],
+                set_=keep,
+                where=ContraindicationRule.review_status == ReviewStatus.pending,
+            )
+        )
     await db.commit()
     return len(rows)
 
@@ -111,4 +119,29 @@ async def review_data(db: AsyncSession) -> ReviewData:
             for t, tags in (await db.execute(select(GlossaryTerm.term_id, GlossaryTerm.risk_tags))).all()
         ],
         chunk_paths=dict((await db.execute(select(Chunk.chunk_id, Chunk.section_path))).all()),
+    )
+
+
+async def load_approved_warnings(db: AsyncSession) -> dict[str, str]:
+    rows = (
+        await db.execute(
+            select(ApprovedWarning.warning_key, ApprovedWarning.text_tr).where(
+                ApprovedWarning.review_status == ReviewStatus.approved
+            )
+        )
+    ).all()
+    return dict(rows)
+
+
+async def load_safety_data(db: AsyncSession, *, high_risk: set[str], use_pending: bool) -> SafetyData:
+    """Everything the agent's safety layer needs, read in one session. Used at startup and after
+    every review decision, so an approval takes effect on the next chat turn."""
+    rules, tags = await load_engine_data(db)
+    return SafetyData(
+        rules,
+        tags,
+        high_risk,
+        use_pending=use_pending,
+        names=await load_term_names(db),
+        warnings=await load_approved_warnings(db),
     )

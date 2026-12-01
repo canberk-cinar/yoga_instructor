@@ -28,12 +28,18 @@ class ApprovedWarning(Base):
 
     warning_key: Mapped[str] = mapped_column(Text, primary_key=True)  # "hypertension.inversion.exclude"
     text_tr: Mapped[str] = mapped_column(Text)
+    # Four-eyes: whoever wrote (or last edited) the text cannot approve it.
+    authored_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.user_id", ondelete="SET NULL")
+    )
     text_en_source: Mapped[str | None] = mapped_column(Text)
     source_chunk_ids: Mapped[list[uuid.UUID]] = mapped_column(ARRAY(UUID(as_uuid=True)), server_default="{}")
     review_status: Mapped[ReviewStatus] = mapped_column(
         Enum(ReviewStatus, name="review_status_t", create_type=False), server_default=ReviewStatus.pending.value
     )
-    reviewed_by: Mapped[str | None] = mapped_column(Text)
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.user_id", ondelete="SET NULL")
+    )
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     version: Mapped[int] = mapped_column(Integer, server_default=text("1"))
 
@@ -65,7 +71,9 @@ class ContraindicationRule(Base):
     review_status: Mapped[ReviewStatus] = mapped_column(
         Enum(ReviewStatus, name="review_status_t", create_type=False), server_default=ReviewStatus.pending.value
     )
-    reviewed_by: Mapped[str | None] = mapped_column(Text)
+    reviewed_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.user_id", ondelete="SET NULL")
+    )
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

@@ -21,7 +21,20 @@ from fastapi import FastAPI
 from src.config import Settings, get_settings
 from src.database.db import SessionLocal, dispose_engine
 from src.observability import RequestContextMiddleware, configure_logging
-from src.routes import answers, assets, auth, chat, chunks, consent, documents, health, me, search
+from src.routes import (
+    admin_users,
+    answers,
+    assets,
+    auth,
+    chat,
+    chunks,
+    consent,
+    documents,
+    health,
+    me,
+    review,
+    search,
+)
 from src.routes.errors import register_exception_handlers
 from src.services.rate_limit import limiter
 from src.shared.constants import LEVELS
@@ -42,26 +55,25 @@ async def _load_bridge():
 async def _load_safety(use_pending: bool):
     """None on failure: the graph then refuses personal-health answers (fail-closed)."""
     from src.database.db_services import safety as safety_db
-    from src.services.safety.runtime import SafetyData
     from src.services.safety.seeds import load_risk_tag_seed
 
     try:
         high, _ = load_risk_tag_seed()
         async with SessionLocal() as db:
-            rules, tags = await safety_db.load_engine_data(db)
-            names = await safety_db.load_term_names(db)
+            data = await safety_db.load_safety_data(db, high_risk=high, use_pending=use_pending)
     except Exception:
         log.exception("Safety data could not be loaded; personal-health answers are disabled")
         return None
     if use_pending:
         log.warning("SAFETY: pending (unreviewed) rules are ACTIVE — development only")
     log.info(
-        "Safety engine: %d rules (%d approved), %d tagged terms",
-        len(rules),
-        sum(r.review_status == "approved" for r in rules),
-        sum(bool(t) for t in tags.values()),
+        "Safety engine: %d rules (%d approved), %d tagged terms, %d approved warnings",
+        len(data.rules),
+        sum(r.review_status == "approved" for r in data.rules),
+        sum(bool(t) for t in data.practice_tags.values()),
+        len(data.warnings),
     )
-    return SafetyData(rules, tags, high, use_pending=use_pending, names=names)
+    return data
 
 
 async def _load_lessons():
@@ -147,7 +159,7 @@ def create_app() -> FastAPI:
     app.state.limiter = limiter  # slowapi reads it from here; 429 body set in routes/errors.py
     register_exception_handlers(app)
     app.add_middleware(RequestContextMiddleware)
-    for r in (health, auth, me, documents, chunks, assets, search, answers, chat, consent):
+    for r in (health, auth, me, documents, chunks, assets, search, answers, chat, consent, review, admin_users):
         app.include_router(r.router)
     return app
 

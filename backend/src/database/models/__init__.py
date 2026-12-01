@@ -9,12 +9,15 @@ from src.database.models.enums import (
     ChunkAssetRole,
     Collection,
     DocStatus,
+    Expertise,
     PostureGroup,
+    ReviewDecisionKind,
     ReviewStatus,
     UserRole,
 )
 from src.database.models.glossary import GlossaryAlias, GlossaryTerm
 from src.database.models.privacy import ChatThread, Condition, Consent
+from src.database.models.review import ReviewDecision
 from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
 from src.database.models.source import Source
 from src.database.models.user import LLMRequestLog, RefreshToken, User
@@ -34,11 +37,14 @@ __all__ = [
     "ContraindicationRule",
     "DocStatus",
     "Document",
+    "Expertise",
     "GlossaryAlias",
     "GlossaryTerm",
     "LLMRequestLog",
     "PostureGroup",
     "RefreshToken",
+    "ReviewDecision",
+    "ReviewDecisionKind",
     "ReviewStatus",
     "RuleAction",
     "Source",

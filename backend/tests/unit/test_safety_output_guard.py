@@ -37,3 +37,18 @@ def test_excluded_practice_survives_only_with_a_safety_citation():
         "Ağaç duruşunda denge gerekir.",
     ]
     assert removed == [{"text": "Baş duruşu boyun kaslarını güçlendirir.", "reason": "contraindicated_practice"}]
+
+
+def test_only_approved_warning_texts_are_added_to_notes():
+    from src.agents.composer.nodes import safety_notes
+    from src.services.safety.runtime import SafetyData
+
+    data = SafetyData([], {}, set(), warnings={"k.ok": "Onaylı uyarı metni."})
+    safety = {
+        "status": "ok",
+        "mode": "rules",
+        "decisions": {"vrksasana": {"action": "caution", "warning_keys": ["k.ok", "k.pending", "k.ok"]}},
+    }
+    tr = safety_notes(safety, "tr", data)
+    assert tr.count("Onaylı uyarı metni.") == 1 and not any("pending" in n for n in tr)
+    assert "Onaylı uyarı metni." not in safety_notes(safety, "en", data)  # Turkish-only texts

@@ -21,6 +21,7 @@ from src.shared.errors import (
     ConflictError,
     DomainError,
     ForbiddenError,
+    InvalidRequestError,
     NotFoundError,
     QuotaExceededError,
     ServiceUnavailableError,
@@ -31,6 +32,7 @@ log = logging.getLogger(__name__)
 STATUS_BY_ERROR: dict[type[DomainError], int] = {
     AuthError: status.HTTP_401_UNAUTHORIZED,
     ForbiddenError: status.HTTP_403_FORBIDDEN,
+    InvalidRequestError: status.HTTP_422_UNPROCESSABLE_CONTENT,
     NotFoundError: status.HTTP_404_NOT_FOUND,
     QuotaExceededError: status.HTTP_429_TOO_MANY_REQUESTS,
     ConflictError: status.HTTP_409_CONFLICT,

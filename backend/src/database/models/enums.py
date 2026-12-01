@@ -45,4 +45,18 @@ class ReviewStatus(enum.StrEnum):
 
 class UserRole(enum.StrEnum):
     member = "member"
+    reviewer = "reviewer"  # domain expert; granted by an admin (PATCH /admin/users/{id})
     admin = "admin"  # created by seed_admin.py only
+
+
+class Expertise(enum.StrEnum):
+    """Which review targets a reviewer may decide on (shared/constants.REVIEW_EXPERTISE)."""
+
+    yoga_teacher = "yoga_teacher"
+    health_professional = "health_professional"
+
+
+class ReviewDecisionKind(enum.StrEnum):
+    approve = "approve"
+    reject = "reject"
+    request_changes = "request_changes"

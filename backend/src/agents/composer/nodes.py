@@ -74,6 +74,9 @@ def safety_notes(safety: dict[str, Any], lang: str, data: SafetyData | None) -> 
         poses = [name(t) for t, d in safety["decisions"].items() if d["action"] == action]
         if poses:
             notes.append(text(f"safety_{action}", lang).format(poses=", ".join(poses)))
+    if data and lang == "tr":  # approved texts exist in Turkish only (warning.text_tr)
+        keys = dict.fromkeys(k for d in safety["decisions"].values() for k in d.get("warning_keys", []))
+        notes.extend(w for k in keys if (w := data.warning(k)))
     if safety.get("mode") == "conservative" and not safety.get("practices"):
         notes.append(text("safety_conservative", lang))
     if notes and safety.get("use_pending"):

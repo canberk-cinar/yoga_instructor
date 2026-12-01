@@ -27,3 +27,7 @@ class ForbiddenError(DomainError):
 
 class QuotaExceededError(DomainError):
     """A per-user usage limit is reached (429)."""
+
+
+class InvalidRequestError(DomainError):
+    """A well-formed request whose combination of values is not allowed (422)."""

@@ -23,3 +23,13 @@ SAFE_MODE_EXCLUDED_TAGS = frozenset(
         "head_below_heart",
     }
 )
+
+# Expert review (Phase 14): which expertise may decide on which target type.
+REVIEW_TARGETS = ("rule", "warning", "condition", "glossary")
+REVIEW_EXPERTISE = {
+    "rule": "health_professional",
+    "warning": "health_professional",
+    "condition": "health_professional",
+    "glossary": "yoga_teacher",  # Turkish pose names and aliases
+}
+DECISION_STATUS = {"approve": "approved", "reject": "rejected", "request_changes": "needs_changes"}

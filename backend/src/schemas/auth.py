@@ -35,4 +35,5 @@ class UserOut(FromOrm):
     user_id: uuid.UUID
     email: str
     role: str
+    expertise: str | None = None
     created_at: datetime

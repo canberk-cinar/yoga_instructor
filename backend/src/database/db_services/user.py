@@ -1,16 +1,17 @@
-"""Users: lookup, registration, login stamp, deletion."""
+"""Users: lookup, registration, login stamp, role / expertise changes, deletion."""
 
 from __future__ import annotations
 
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.models import User, UserRole
-from src.shared.errors import ConflictError
+from src.database.models import Expertise, User, UserRole
+from src.services.review_policy import check_access_change
+from src.shared.errors import ConflictError, NotFoundError
 
 
 class EmailTakenError(ConflictError):
@@ -64,3 +65,26 @@ async def delete_user(db: AsyncSession, user_id: uuid.UUID) -> None:
     Commits."""
     await db.execute(delete(User).where(User.user_id == user_id))
     await db.commit()
+
+
+async def list_users(db: AsyncSession, *, role: UserRole | None, offset: int, limit: int) -> tuple[list[User], int]:
+    base = select(User)
+    if role is not None:
+        base = base.where(User.role == role)
+    total = await db.scalar(select(func.count()).select_from(base.subquery())) or 0
+    rows = (await db.scalars(base.order_by(User.created_at).offset(offset).limit(limit))).all()
+    return list(rows), total
+
+
+async def update_access(
+    db: AsyncSession, user_id: uuid.UUID, *, role: UserRole, expertise: Expertise | None, is_active: bool
+) -> User:
+    """Role, expertise and active flag in one write (services/review_policy.check_access_change;
+    the policy is checked here against the locked row, so two concurrent changes cannot race). Commits."""
+    user = await db.scalar(select(User).where(User.user_id == user_id).with_for_update())
+    if user is None:
+        raise NotFoundError(f"User {user_id} not found")
+    check_access_change(user, role, expertise)
+    user.role, user.expertise, user.is_active = role, expertise, is_active
+    await db.commit()
+    return user
