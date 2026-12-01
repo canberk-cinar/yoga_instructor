@@ -12,15 +12,27 @@ import logging
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from src.observability import current_request_id
-from src.shared.errors import ConflictError, DomainError, NotFoundError, ServiceUnavailableError
+from src.shared.errors import (
+    AuthError,
+    ConflictError,
+    DomainError,
+    ForbiddenError,
+    NotFoundError,
+    QuotaExceededError,
+    ServiceUnavailableError,
+)
 
 log = logging.getLogger(__name__)
 
 STATUS_BY_ERROR: dict[type[DomainError], int] = {
+    AuthError: status.HTTP_401_UNAUTHORIZED,
+    ForbiddenError: status.HTTP_403_FORBIDDEN,
     NotFoundError: status.HTTP_404_NOT_FOUND,
+    QuotaExceededError: status.HTTP_429_TOO_MANY_REQUESTS,
     ConflictError: status.HTTP_409_CONFLICT,
     ServiceUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
 }
@@ -41,6 +53,10 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail}, headers=exc.headers)
+
+    @app.exception_handler(RateLimitExceeded)
+    async def _rate_limited(_: Request, exc: RateLimitExceeded) -> JSONResponse:
+        return JSONResponse(status_code=429, content={"detail": f"Too many requests: {exc.detail}"})
 
     @app.exception_handler(RequestValidationError)
     async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:

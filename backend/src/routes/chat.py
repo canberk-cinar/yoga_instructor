@@ -1,22 +1,26 @@
-"""Chat: one agent turn per request (admin-only: no end-user auth yet).
+"""Chat: one agent turn per request, for the signed-in user.
 
-`user_id` is a pseudonymous id chosen by the calling client; there are no user accounts.
+Per-IP rate limit + per-user daily quota (the turn may call the LLM). The thread belongs to the
+user who opened it; anyone else gets 404.
 """
 
 from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Request
 
-from src.auth.dependencies import require_admin
+from src.auth.dependencies import CurrentUser
+from src.config import get_settings
 from src.database.db_services import chat_thread as thread_db
 from src.database.db_services import consent as consent_db
+from src.database.db_services import llm_usage as usage_db
 from src.routes.deps import AgentDep, DbDep
 from src.schemas.chat import ChatRequest, ChatResponse, CitationOut
+from src.services.rate_limit import limiter
 from src.shared.errors import ServiceUnavailableError
 
-router = APIRouter(prefix="/api/v1/chat", tags=["chat"], dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/api/v1/chat", tags=["chat"])
 
 
 def require_agent(agent):
@@ -26,13 +30,15 @@ def require_agent(agent):
 
 
 @router.post("", response_model=ChatResponse)
-async def chat(agent: AgentDep, db: DbDep, req: ChatRequest) -> ChatResponse:
+@limiter.limit("20/minute")
+async def chat(request: Request, user: CurrentUser, agent: AgentDep, db: DbDep, req: ChatRequest) -> ChatResponse:
     agent = require_agent(agent)
     thread_id = req.thread_id or uuid.uuid4().hex
-    await thread_db.claim(db, thread_id, req.user_id)  # another user's thread -> 404 (not 403)
+    await thread_db.claim(db, thread_id, user.user_id)  # another user's thread -> 404 (not 403)
+    await usage_db.claim(db, user.user_id, "chat", get_settings().llm_daily_request_limit)  # 429 when used up
     # The agent never reads the DB for context: load it here (both consent scopes active?).
-    user_context = {"health_consent": await consent_db.has_health_consent(db, req.user_id)}
-    st = await agent.run(req.message, thread_id, str(req.user_id) if req.user_id else None, user_context)
+    user_context = {"health_consent": await consent_db.has_health_consent(db, user.user_id)}
+    st = await agent.run(req.message, thread_id, str(user.user_id), user_context)
     result = st["result"]
     return ChatResponse(
         thread_id=thread_id,
@@ -58,8 +64,8 @@ async def chat(agent: AgentDep, db: DbDep, req: ChatRequest) -> ChatResponse:
 
 
 @router.delete("/threads/{thread_id}", status_code=204)
-async def delete_thread(agent: AgentDep, db: DbDep, thread_id: str) -> None:
-    if not await thread_db.exists(db, thread_id):
+async def delete_thread(user: CurrentUser, agent: AgentDep, db: DbDep, thread_id: str) -> None:
+    if await thread_db.owner_of(db, thread_id) != user.user_id:
         raise thread_db.ThreadNotFound("Unknown thread")
     await require_agent(agent).delete_thread(thread_id)  # checkpoints first, then the ownership row
     await thread_db.forget(db, [thread_id])

@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -33,7 +33,20 @@ class Settings(BaseSettings):
     figure_dpi: int = 300
 
     # Phase 1: simple admin token; real user auth comes with the agent phase
-    admin_token: SecretStr
+    # Auth (Phase 13). The secret signs every JWT: required, at least 32 characters.
+    jwt_secret_key: SecretStr = Field(min_length=32)
+    jwt_algorithm: str = "HS256"
+    access_token_minutes: int = 15
+    refresh_token_days: int = 30
+    # Initial admin account, created by seed_admin.py only (registration always makes members).
+    admin_email: str = ""
+    admin_password: SecretStr | None = None
+
+    # Abuse limits (Phase 13). memory:// is per process: fine with the single worker this app
+    # runs (the embedding model is loaded per worker); use redis:// before adding workers.
+    rate_limit_storage_uri: str = "memory://"
+    rate_limit_enabled: bool = True
+    llm_daily_request_limit: int = 50  # per user, rolling 24 h, /chat + /answer
 
     # Embedding. When enabled, the API loads the model once at startup (lifespan).
     # The tag is stored with every vector: change it whenever model or dtype change,

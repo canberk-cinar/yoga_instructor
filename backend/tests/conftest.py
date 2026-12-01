@@ -45,3 +45,30 @@ async def client(test_database: str) -> AsyncIterator[AsyncClient]:
     async with app.router.lifespan_context(app):
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             yield c
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _rate_limits_off():
+    """Per-IP limits would trip across tests (one client IP); test_auth enables them where tested."""
+    from src.services.rate_limit import limiter
+
+    limiter.enabled = False
+    yield
+
+
+@pytest.fixture(scope="session")
+async def admin(client: AsyncClient) -> dict[str, str]:
+    """Bearer headers of an admin user (admins exist only via seed_admin.py / factories)."""
+    from src.database.models import UserRole
+    from tests.factories import make_user
+
+    _, headers = await make_user(UserRole.admin)
+    return headers
+
+
+@pytest.fixture
+async def member(client: AsyncClient) -> dict[str, str]:
+    from tests.factories import make_user
+
+    _, headers = await make_user()
+    return headers

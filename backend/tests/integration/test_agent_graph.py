@@ -195,7 +195,12 @@ CONSENTED = {"health_consent": True}  # what the chat route loads for a user wit
 
 
 async def consenting_user(sm) -> str:
-    uid = uuid.uuid4()
+    """A real user with both consents (consents reference users). The graph itself gets the
+    consent through user_context (CONSENTED), as the chat route passes it."""
+    from tests.factories import make_user
+
+    user, _ = await make_user()
+    uid = user.user_id
     async with sm() as s:  # db_services writes commit
         for scope in CONSENT_SCOPES:
             t = consent_text(scope)

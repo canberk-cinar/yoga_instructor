@@ -11,11 +11,13 @@ from src.database.models.enums import (
     DocStatus,
     PostureGroup,
     ReviewStatus,
+    UserRole,
 )
 from src.database.models.glossary import GlossaryAlias, GlossaryTerm
 from src.database.models.privacy import ChatThread, Condition, Consent
 from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
 from src.database.models.source import Source
+from src.database.models.user import LLMRequestLog, RefreshToken, User
 
 __all__ = [
     "ApprovedWarning",
@@ -34,8 +36,12 @@ __all__ = [
     "Document",
     "GlossaryAlias",
     "GlossaryTerm",
+    "LLMRequestLog",
     "PostureGroup",
+    "RefreshToken",
     "ReviewStatus",
     "RuleAction",
     "Source",
+    "User",
+    "UserRole",
 ]

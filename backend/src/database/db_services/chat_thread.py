@@ -17,7 +17,7 @@ class ThreadNotFound(NotFoundError):
     """Unknown thread, or one owned by someone else (same error: do not reveal existence)."""
 
 
-async def claim(db: AsyncSession, thread_id: str, user_id: uuid.UUID | None) -> None:
+async def claim(db: AsyncSession, thread_id: str, user_id: uuid.UUID) -> None:
     """Create the thread for `user_id` or refresh it; another owner -> ThreadNotFound. Commits."""
     row = await db.get(ChatThread, thread_id, with_for_update=True)
     if row is not None and row.user_id != user_id:
@@ -29,8 +29,9 @@ async def claim(db: AsyncSession, thread_id: str, user_id: uuid.UUID | None) -> 
     await db.commit()
 
 
-async def exists(db: AsyncSession, thread_id: str) -> bool:
-    return await db.get(ChatThread, thread_id) is not None
+async def owner_of(db: AsyncSession, thread_id: str) -> uuid.UUID | None:
+    row = await db.get(ChatThread, thread_id)
+    return row.user_id if row else None
 
 
 async def list_for_user(db: AsyncSession, user_id: uuid.UUID) -> list[str]:

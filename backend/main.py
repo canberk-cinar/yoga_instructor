@@ -21,8 +21,9 @@ from fastapi import FastAPI
 from src.config import Settings, get_settings
 from src.database.db import SessionLocal, dispose_engine
 from src.observability import RequestContextMiddleware, configure_logging
-from src.routes import answers, assets, chat, chunks, consent, documents, health, search
+from src.routes import answers, assets, auth, chat, chunks, consent, documents, health, me, search
 from src.routes.errors import register_exception_handlers
+from src.services.rate_limit import limiter
 from src.shared.constants import LEVELS
 
 log = logging.getLogger(__name__)
@@ -143,9 +144,10 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level, json_logs=settings.log_json)
     app = FastAPI(title="Yoga Instructor", version="0.1.0", lifespan=lifespan)
+    app.state.limiter = limiter  # slowapi reads it from here; 429 body set in routes/errors.py
     register_exception_handlers(app)
     app.add_middleware(RequestContextMiddleware)
-    for r in (health, documents, chunks, assets, search, answers, chat, consent):
+    for r in (health, auth, me, documents, chunks, assets, search, answers, chat, consent):
         app.include_router(r.router)
     return app
 

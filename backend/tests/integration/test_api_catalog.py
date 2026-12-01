@@ -53,11 +53,6 @@ async def seeded(test_database, tmp_path_factory):
     settings.storage_dir = old_storage
 
 
-@pytest.fixture
-def admin():
-    return {"X-Admin-Token": get_settings().admin_token.get_secret_value()}
-
-
 # --- auth: every read endpoint is admin-only ---------------------------------
 
 
@@ -76,7 +71,7 @@ def admin():
 async def test_endpoints_require_admin_token(client, method, path):
     r = await client.request(method, path, json={"query": "x"} if method == "POST" else None)
     assert r.status_code == 401
-    assert r.json() == {"detail": "Missing or invalid admin token"}
+    assert r.json() == {"detail": "Not authenticated"}
 
 
 @pytest.mark.parametrize("kind", ["documents", "chunks", "assets"])

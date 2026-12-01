@@ -17,7 +17,7 @@ def test_fake_embedder_satisfies_the_protocol():
 
 
 def test_unknown_model_is_rejected():
-    s = Settings(database_url="postgresql+asyncpg://x", admin_token="t", embedding_model="nope/model")
+    s = Settings(database_url="postgresql+asyncpg://x", jwt_secret_key="x" * 32, embedding_model="nope/model")
     with pytest.raises(ValueError, match="No embedding provider"):
         get_provider(s)
 

@@ -1,12 +1,17 @@
-"""Consent texts, grants, withdrawal and erasure (../../plan.md §8.8). Admin-only."""
+"""Consent (../../plan.md §8.8): texts are public (shown before registering), each user manages
+their own consents under /me (routes/me.py), and admins can inspect / act for a user here.
+
+The helpers below are shared by both routers: a withdrawal erases the user's conversations,
+because they may hold coded health conditions (§8.8 item 5).
+"""
 
 from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
-from src.auth.dependencies import require_admin
+from src.auth.dependencies import AdminUser
 from src.database.db_services import chat_thread as thread_db
 from src.database.db_services import consent as consent_db
 from src.routes.chat import require_agent
@@ -16,17 +21,10 @@ from src.services.privacy.consent_texts import ConsentTextMismatch, consent_text
 from src.shared.constants import CONSENT_SCOPES
 from src.shared.errors import ConflictError, NotFoundError
 
-router = APIRouter(prefix="/api/v1", tags=["consent"], dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/api/v1", tags=["consent"])
 
 
-@router.get("/consent-texts", response_model=list[ConsentTextOut])
-async def consent_texts() -> list[ConsentTextOut]:
-    """The texts a client must show before asking for consent (drafts pending legal review)."""
-    texts = [consent_text(s) for s in CONSENT_SCOPES]
-    return [ConsentTextOut(scope=t.scope, version=t.version, lang=t.lang, sha256=t.sha256, text=t.text) for t in texts]
-
-
-async def _status(db, user_id: uuid.UUID) -> ConsentStatusOut:
+async def consent_status_out(db, user_id: uuid.UUID) -> ConsentStatusOut:
     active = await consent_db.active_scopes(db, user_id)
     return ConsentStatusOut(
         user_id=user_id,
@@ -35,40 +33,49 @@ async def _status(db, user_id: uuid.UUID) -> ConsentStatusOut:
     )
 
 
-@router.get("/users/{user_id}/consents", response_model=ConsentStatusOut)
-async def consent_status(db: DbDep, user_id: uuid.UUID) -> ConsentStatusOut:
-    return await _status(db, user_id)
-
-
-@router.post("/users/{user_id}/consents", response_model=ConsentStatusOut, status_code=201)
-async def grant_consent(db: DbDep, user_id: uuid.UUID, req: ConsentGrantIn) -> ConsentStatusOut:
+async def grant_for(db, user_id: uuid.UUID, req: ConsentGrantIn) -> ConsentStatusOut:
     try:
         await consent_db.grant(db, user_id, req.scope, req.text_version, req.text_sha256)
     except ConsentTextMismatch as exc:
         raise ConflictError(f"Consent text mismatch: {exc}") from exc
-    return await _status(db, user_id)
+    return await consent_status_out(db, user_id)
 
 
-@router.delete("/users/{user_id}/consents/{scope}", response_model=ErasureOut)
-async def withdraw_consent(agent: AgentDep, db: DbDep, user_id: uuid.UUID, scope: str) -> ErasureOut:
-    """Withdraw one scope. Health data may then no longer be processed, so the user's
-    conversations (which may hold coded conditions) are erased as well (§8.8 item 5)."""
-    if scope not in CONSENT_SCOPES:
-        raise NotFoundError(f"Unknown scope {scope!r}")
-    n = await consent_db.withdraw(db, user_id, scope)
-    return ErasureOut(withdrawn=n, threads_deleted=await _erase_threads(agent, db, user_id))
-
-
-@router.delete("/users/{user_id}/threads", response_model=ErasureOut)
-async def erase_user_threads(agent: AgentDep, db: DbDep, user_id: uuid.UUID) -> ErasureOut:
-    return ErasureOut(withdrawn=0, threads_deleted=await _erase_threads(agent, db, user_id))
-
-
-async def _erase_threads(agent, db, user_id: uuid.UUID) -> int:
+async def erase_threads_for(agent, db, user_id: uuid.UUID) -> int:
     threads = await thread_db.list_for_user(db, user_id)
     if threads:
         agent = require_agent(agent)  # fail closed: no "erased" while checkpoints may still hold data
         for t in threads:
-            await agent.delete_thread(t)
+            await agent.delete_thread(t)  # checkpoints first, then the ownership rows
     await thread_db.forget(db, threads)
     return len(threads)
+
+
+async def withdraw_for(agent, db, user_id: uuid.UUID, scope: str) -> ErasureOut:
+    if scope not in CONSENT_SCOPES:
+        raise NotFoundError(f"Unknown scope {scope!r}")
+    n = await consent_db.withdraw(db, user_id, scope)
+    return ErasureOut(withdrawn=n, threads_deleted=await erase_threads_for(agent, db, user_id))
+
+
+@router.get("/consent-texts", response_model=list[ConsentTextOut])
+async def consent_texts() -> list[ConsentTextOut]:
+    """Public: the texts a client must show before asking for consent (drafts pending legal review)."""
+    texts = [consent_text(s) for s in CONSENT_SCOPES]
+    return [ConsentTextOut(scope=t.scope, version=t.version, lang=t.lang, sha256=t.sha256, text=t.text) for t in texts]
+
+
+@router.get("/users/{user_id}/consents", response_model=ConsentStatusOut)
+async def consent_status(_: AdminUser, db: DbDep, user_id: uuid.UUID) -> ConsentStatusOut:
+    return await consent_status_out(db, user_id)
+
+
+@router.delete("/users/{user_id}/consents/{scope}", response_model=ErasureOut)
+async def withdraw_consent(_: AdminUser, agent: AgentDep, db: DbDep, user_id: uuid.UUID, scope: str) -> ErasureOut:
+    """Support action: withdraw for a user (e.g. a request received by e-mail)."""
+    return await withdraw_for(agent, db, user_id, scope)
+
+
+@router.delete("/users/{user_id}/threads", response_model=ErasureOut)
+async def erase_user_threads(_: AdminUser, agent: AgentDep, db: DbDep, user_id: uuid.UUID) -> ErasureOut:
+    return ErasureOut(withdrawn=0, threads_deleted=await erase_threads_for(agent, db, user_id))

@@ -8,10 +8,12 @@ from __future__ import annotations
 
 import time
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
 from src.agents.qa.nodes import RETRIEVAL_MODE, answer_from_sources, source_id
-from src.auth.dependencies import require_admin
+from src.auth.dependencies import AdminUser
+from src.config import get_settings
+from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import search as search_db
 from src.routes.deps import BridgeDep, DbDep, EmbedderDep, LLMDep
 from src.routes.search import to_filters
@@ -19,15 +21,16 @@ from src.schemas.answer import AnswerClaimOut, AnswerRequest, AnswerResponse, An
 from src.services.retrieval import prepare_query
 from src.shared.errors import ServiceUnavailableError
 
-router = APIRouter(prefix="/api/v1/answer", tags=["answers"], dependencies=[Depends(require_admin)])
+router = APIRouter(prefix="/api/v1/answer", tags=["answers"])
 
 
 @router.post("", response_model=AnswerResponse)
 async def answer(
-    db: DbDep, llm: LLMDep, embedder: EmbedderDep, bridge: BridgeDep, req: AnswerRequest
+    admin: AdminUser, db: DbDep, llm: LLMDep, embedder: EmbedderDep, bridge: BridgeDep, req: AnswerRequest
 ) -> AnswerResponse:
     if llm is None:
         raise ServiceUnavailableError("Answering is disabled: set YOGA_LLM_ENABLED=true (and a provider) and restart")
+    await usage_db.claim(db, admin.user_id, "answer", get_settings().llm_daily_request_limit)  # 429 when used up
     started = time.perf_counter()
     query, matches = prepare_query(req.question, RETRIEVAL_MODE, bridge if req.use_glossary else None)
     hits = await search_db.retrieve(

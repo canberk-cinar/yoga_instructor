@@ -56,11 +56,6 @@ def app_state(client):
     app.state.llm = app.state.embedder = app.state.bridge = None
 
 
-@pytest.fixture
-def admin():
-    return {"X-Admin-Token": get_settings().admin_token.get_secret_value()}
-
-
 async def test_answer_cites_retrieved_chunks(client, seeded, app_state, admin):
     app_state.llm, app_state.embedder = FakeLLMProvider(max_claims=1), HashingEmbedder()
     r = await client.post("/api/v1/answer", json={"question": "vertigo near a wall", "n_sources": 3}, headers=admin)

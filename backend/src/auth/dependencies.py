@@ -1,21 +1,49 @@
-"""Authentication dependencies. There are no user accounts yet: every route is admin-only,
-guarded by a shared token (X-Admin-Token). `user_id` in chat is a pseudonymous id the
-admin client supplies — end-user authentication is an open item."""
+"""FastAPI auth dependencies: `get_current_user`, `require_role`, `require_admin`.
+
+Bearer access tokens (Authorization: Bearer <jwt>). Like every non-db_services module, this file
+only calls db_services accessors; it never calls methods on the session. `admin` accounts exist
+only through seed_admin.py.
+"""
 
 from __future__ import annotations
 
-import secrets
 from typing import Annotated
 
-from fastapi import Depends, Header, HTTPException, status
+from fastapi import Depends, HTTPException, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.config import Settings, get_settings
+from src.auth.jwt import decode_access_token
+from src.database.db import get_db
+from src.database.db_services import user as user_db
+from src.database.models import User, UserRole
+
+bearer = HTTPBearer(auto_error=False)
 
 
-async def require_admin(
-    settings: Annotated[Settings, Depends(get_settings)],
-    x_admin_token: Annotated[str | None, Header()] = None,
-) -> None:
-    expected = settings.admin_token.get_secret_value()
-    if x_admin_token is None or not secrets.compare_digest(x_admin_token, expected):
-        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing or invalid admin token")
+async def get_current_user(
+    creds: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> User:
+    unauthorized = HTTPException(
+        status.HTTP_401_UNAUTHORIZED, "Not authenticated", headers={"WWW-Authenticate": "Bearer"}
+    )
+    user_id = decode_access_token(creds.credentials) if creds else None
+    user = await user_db.get_by_id(db, user_id) if user_id else None
+    if user is None or not user.is_active:
+        raise unauthorized
+    return user
+
+
+def require_role(*roles: UserRole):
+    async def _check(user: Annotated[User, Depends(get_current_user)]) -> User:
+        if user.role not in roles:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed")
+        return user
+
+    return _check
+
+
+require_admin = require_role(UserRole.admin)
+CurrentUser = Annotated[User, Depends(get_current_user)]
+AdminUser = Annotated[User, Depends(require_admin)]

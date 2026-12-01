@@ -73,8 +73,7 @@ async def test_vector_search_ranks_by_cosine_and_applies_filters(db):
     assert none == [] and other_model == []  # filters and model tag are respected
 
 
-async def test_api_semantic_search(db, client):
-    admin = {"X-Admin-Token": get_settings().admin_token.get_secret_value()}
+async def test_api_semantic_search(db, client, admin):
     app = client._transport.app
     app.state.embedder = db["embedder"]
     try:
@@ -90,8 +89,7 @@ async def test_api_semantic_search(db, client):
     assert body["hits"][0]["parent"]["section_path"] == ["Fixturasana"]
 
 
-async def test_api_semantic_search_without_model_is_503(db, client):
-    admin = {"X-Admin-Token": get_settings().admin_token.get_secret_value()}
+async def test_api_semantic_search_without_model_is_503(db, client, admin):
     r = await client.post("/api/v1/search", json={"query": "x", "mode": "semantic"}, headers=admin)
     assert r.status_code == 503
     assert "disabled" in r.json()["detail"]

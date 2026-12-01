@@ -13,6 +13,12 @@ langgraph-checkpoint-postgres==3.2.1
 psycopg==3.3.9  # needs system libpq (no binary wheel for Python 3.14)
 psycopg-pool==3.3.3
 
+# Auth + abuse limits (Phase 13)
+pyjwt==2.15.1
+bcrypt==5.0.0
+slowapi==0.1.10
+email-validator==2.4.0
+
 # Database
 sqlalchemy[asyncio]==2.1.9
 asyncpg==0.32.0

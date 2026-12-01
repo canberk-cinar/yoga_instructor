@@ -11,9 +11,6 @@ class ChatRequest(BaseModel):
     thread_id: str | None = Field(
         None, pattern=r"^[A-Za-z0-9_-]{1,64}$", description="Continue a conversation; omitted = new thread"
     )
-    user_id: uuid.UUID | None = Field(
-        None, description="Pseudonymous user id; needed for consent. Anonymous = no personal health processing"
-    )
 
 
 class CitationOut(BaseModel):

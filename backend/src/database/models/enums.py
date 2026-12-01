@@ -41,3 +41,8 @@ class ReviewStatus(enum.StrEnum):
     approved = "approved"
     rejected = "rejected"
     needs_changes = "needs_changes"
+
+
+class UserRole(enum.StrEnum):
+    member = "member"
+    admin = "admin"  # created by seed_admin.py only

@@ -70,14 +70,13 @@ async def test_rejected_terms_are_not_used_and_removed_terms_are_deleted(sm):
     assert out["removed"] == 1
 
 
-async def test_api_search_reports_expansion(client, sm):
+async def test_api_search_reports_expansion(client, sm, admin):
     """Uses the semantic-search module's fixture data if present; only checks the contract."""
     from tests.fixtures.fake_embedder import HashingEmbedder
 
     _, terms = terms_from_dict(SEED)
     app = client._transport.app
     app.state.embedder, app.state.bridge = HashingEmbedder(), QueryBridge(terms)
-    admin = {"X-Admin-Token": get_settings().admin_token.get_secret_value()}
     try:
         sem = await client.post(
             "/api/v1/search", json={"query": "Deneme pozunda baş dönmesi", "mode": "semantic"}, headers=admin
