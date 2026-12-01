@@ -6,11 +6,11 @@ import pytest
 from sqlalchemy import text
 
 from src.config import get_settings
-from src.ingestion.chunkers import chunk_document
-from src.ingestion.manifest import describe
-from src.ingestion.pipeline import parse_document
-from src.ingestion.writer import get_source, upsert_source, write_document
-from src.services.asset_service import resolve_file
+from src.database.db_services.ingestion import get_source, upsert_source, write_document
+from src.services.asset_files import resolve_file
+from src.services.ingestion.chunkers import chunk_document
+from src.services.ingestion.manifest import describe
+from src.services.ingestion.pipeline import parse_document
 from tests.fixtures.make_pdf import build_fixture_pdf
 
 MISSING = "00000000-0000-0000-0000-000000000000"
@@ -19,7 +19,7 @@ MISSING = "00000000-0000-0000-0000-000000000000"
 @pytest.fixture(scope="module")
 async def seeded(test_database, tmp_path_factory):
     """Ingest the fixture PDF once for this module; storage_dir points at a temp dir."""
-    from src.database.session import build_engine, build_sessionmaker
+    from src.database.db import build_engine, build_sessionmaker
 
     settings = get_settings()
     tmp = tmp_path_factory.mktemp("api")
@@ -35,10 +35,17 @@ async def seeded(test_database, tmp_path_factory):
     src = describe(pdf, data_dir)
     doc = parse_document(src, asset_root=storage, dpi=72)
     drafts, links = chunk_document(doc, "api-src")
-    async with build_sessionmaker(engine)() as session, session.begin():
+    async with build_sessionmaker(engine)() as session:  # db_services writes commit
         await upsert_source(
-            session, source_id="api-src", title="T", collection="anatomy",
-            license_spdx="LicenseRef-Test", attribution="A", publisher=None, authors=[], is_approved=False,
+            session,
+            source_id="api-src",
+            title="T",
+            collection="anatomy",
+            license_spdx="LicenseRef-Test",
+            attribution="A",
+            publisher=None,
+            authors=[],
+            is_approved=False,
         )
         result = await write_document(session, await get_source(session, "api-src"), src, doc, drafts, links)
     await engine.dispose()
@@ -69,14 +76,14 @@ def admin():
 async def test_endpoints_require_admin_token(client, method, path):
     r = await client.request(method, path, json={"query": "x"} if method == "POST" else None)
     assert r.status_code == 401
-    assert r.json()["error"]["code"] == "http_error"
+    assert r.json() == {"detail": "Missing or invalid admin token"}
 
 
 @pytest.mark.parametrize("kind", ["documents", "chunks", "assets"])
 async def test_unknown_ids_return_404_with_error_contract(client, seeded, admin, kind):
     r = await client.get(f"/api/v1/{kind}/{MISSING}", headers=admin)
     assert r.status_code == 404
-    assert r.json()["error"]["code"] == "not_found"
+    assert "not found" in r.json()["detail"]
 
 
 async def test_malformed_id_is_a_validation_error(client, seeded, admin):
@@ -155,15 +162,15 @@ async def test_asset_metadata_and_file(client, seeded, admin):
 
 
 def test_resolve_file_refuses_paths_outside_storage(tmp_path):
-    from src.core.errors import NotFoundError
     from src.database.models import Asset
+    from src.shared.errors import NotFoundError
 
     (tmp_path / "secret.txt").write_text("x")
     storage = tmp_path / "storage"
     storage.mkdir()
     evil = Asset(asset_id=uuid.uuid4(), storage_path="../secret.txt")
     with pytest.raises(NotFoundError):
-        resolve_file(evil, storage)
+        resolve_file(evil.asset_id, evil.storage_path, storage)
 
 
 async def test_missing_file_on_disk_is_404(client, seeded, admin, tmp_path):
@@ -212,4 +219,4 @@ async def test_search_filters_and_no_match(client, seeded, admin):
 async def test_search_rejects_invalid_requests(client, seeded, admin, payload):
     r = await client.post("/api/v1/search", json=payload, headers=admin)
     assert r.status_code == 422
-    assert r.json()["error"]["code"] == "validation_error"
+    assert isinstance(r.json()["detail"], list)

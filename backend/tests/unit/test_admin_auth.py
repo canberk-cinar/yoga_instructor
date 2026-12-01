@@ -2,7 +2,7 @@ import pytest
 from fastapi import HTTPException
 from pydantic import SecretStr
 
-from src.api.deps import require_admin
+from src.auth.dependencies import require_admin
 
 
 class _S:

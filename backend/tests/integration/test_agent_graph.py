@@ -3,22 +3,25 @@
 import pytest
 from sqlalchemy import text
 
-from src.agent.graph import AgentContext
-from src.agent.service import ChatAgent
+from src.agents.graph import ChatAgent
+from src.agents.shared.fake_llm import FakeLLMProvider
+from src.agents.shared.llm_client import LLMUnavailableError
+from src.agents.shared.runtime import AgentContext
+from src.composition import agent_ports
 from src.config import get_settings
-from src.embeddings.cli import backfill
-from src.ingestion.chunkers import chunk_document
-from src.ingestion.manifest import describe
-from src.ingestion.pipeline import parse_document
-from src.ingestion.writer import get_source, upsert_source, write_document
-from src.llm.base import LLMUnavailableError
-from src.llm.fake import FakeLLMProvider
-from src.glossary.bridge import QueryBridge
-from src.glossary.loader import load_yaml
-from src.privacy.conditions import ConditionCoder, load_seed
-from src.safety.engine import Rule
-from src.safety.repo import load_risk_tag_seed
-from src.safety.runtime import SafetyData
+from src.database.db_services.embedding import backfill
+from src.database.db_services.ingestion import get_source, upsert_source, write_document
+from src.services.glossary.bridge import QueryBridge
+from src.services.glossary.loader import load_yaml
+from src.services.ingestion.chunkers import chunk_document
+from src.services.ingestion.manifest import describe
+from src.services.ingestion.pipeline import parse_document
+from src.services.privacy.conditions import ConditionCoder, load_seed
+from src.services.privacy.consent_texts import consent_text
+from src.services.safety.engine import Rule
+from src.services.safety.runtime import SafetyData
+from src.services.safety.seeds import load_risk_tag_seed
+from src.shared.constants import CONSENT_SCOPES
 from tests.fixtures.fake_embedder import HashingEmbedder
 from tests.fixtures.lesson_catalog import CATALOG as LESSON_CATALOG
 from tests.fixtures.make_pdf import build_fixture_pdf
@@ -26,7 +29,7 @@ from tests.fixtures.make_pdf import build_fixture_pdf
 
 @pytest.fixture(scope="module")
 async def sessionmaker(test_database, tmp_path_factory):
-    from src.database.session import build_engine, build_sessionmaker
+    from src.database.db import build_engine, build_sessionmaker
 
     tmp = tmp_path_factory.mktemp("agent")
     pdf = tmp / "data" / "1_Ayakta" / "046_Fixture_Pose.pdf"
@@ -39,11 +42,20 @@ async def sessionmaker(test_database, tmp_path_factory):
     doc = parse_document(src, asset_root=tmp / "storage", dpi=72)
     drafts, links = chunk_document(doc, "agent")
     sm = build_sessionmaker(engine)
-    async with sm() as s, s.begin():
-        await upsert_source(s, source_id="agent", title="T", collection="anatomy", license_spdx="LicenseRef-Test",
-                            attribution="A", publisher=None, authors=[], is_approved=False)
+    async with sm() as s:  # db_services writes commit
+        await upsert_source(
+            s,
+            source_id="agent",
+            title="T",
+            collection="anatomy",
+            license_spdx="LicenseRef-Test",
+            attribution="A",
+            publisher=None,
+            authors=[],
+            is_approved=False,
+        )
         await write_document(s, await get_source(s, "agent"), src, doc, drafts, links)
-    await backfill(sm, HashingEmbedder(), batch_size=4, progress=False)
+    await backfill(HashingEmbedder(), batch_size=4, progress=False)
     yield sm
     await engine.dispose()
 
@@ -75,10 +87,17 @@ def safe_mode(rules=()):
 
 
 def agent(sm, llm=None, embedder="hash", threshold=0.0, coder=CODER, safety="safe", bridge=None, lessons="catalog"):
-    ctx = AgentContext(sessionmaker=sm, llm=llm or FakeLLMProvider(max_claims=1),
-                       embedder=HashingEmbedder() if embedder == "hash" else embedder, evidence_threshold=threshold,
-                       coder=coder, safety=safe_mode() if safety == "safe" else safety, bridge=bridge,
-                       lessons=LESSON_CATALOG if lessons == "catalog" else lessons)
+    emb = HashingEmbedder() if embedder == "hash" else embedder
+    ctx = AgentContext(
+        **agent_ports(emb),
+        llm=llm or FakeLLMProvider(max_claims=1),
+        embedder=emb,
+        evidence_threshold=threshold,
+        coder=coder,
+        safety=safe_mode() if safety == "safe" else safety,
+        bridge=bridge,
+        lessons=LESSON_CATALOG if lessons == "catalog" else lessons,
+    )
     return ChatAgent(ctx)
 
 
@@ -88,8 +107,17 @@ def path(state):
 
 async def test_answer_path_with_citations(sessionmaker):
     st = await agent(sessionmaker).run("Fixturasana vertigo near a wall", "t")
-    assert path(st) == ["input_guard", "privacy_gate", "router", "query_planner", "retriever", "evidence_grader",
-                        "answer_generator", "output_guard", "memory_writer"]
+    assert path(st) == [
+        "input_guard",
+        "privacy_gate",
+        "router",
+        "query_planner",
+        "retriever",
+        "evidence_grader",
+        "answer_generator",
+        "output_guard",
+        "memory_writer",
+    ]
     assert st["reply_kind"] == "answer" and "[1]" in st["reply"]
     assert st["sufficiency"]["status"] == "sufficient" and st["retrieval_attempts"] == 1
 
@@ -159,16 +187,18 @@ async def test_thread_memory_accumulates_only_messages(sessionmaker):
 
 import uuid  # noqa: E402
 
-from src.agent.service import postgres_checkpointer  # noqa: E402
-from src.llm.base import LLMResult  # noqa: E402
-from src.privacy import consent as consent_repo  # noqa: E402
+from src.agents.shared.checkpointer import postgres_checkpointer  # noqa: E402
+from src.agents.shared.llm_client import LLMResult  # noqa: E402
+from src.database.db_services import consent as consent_repo  # noqa: E402
+
+CONSENTED = {"health_consent": True}  # what the chat route loads for a user with both consents
 
 
 async def consenting_user(sm) -> str:
     uid = uuid.uuid4()
-    async with sm() as s, s.begin():
-        for scope in consent_repo.SCOPES:
-            t = consent_repo.consent_text(scope)
+    async with sm() as s:  # db_services writes commit
+        for scope in CONSENT_SCOPES:
+            t = consent_text(scope)
             await consent_repo.grant(s, uid, scope, t.version, t.sha256)
     return str(uid)
 
@@ -176,7 +206,7 @@ async def consenting_user(sm) -> str:
 async def test_consented_personal_question_is_answered_with_coded_text_only(sessionmaker):
     a = agent(sessionmaker)
     uid = await consenting_user(sessionmaker)
-    st = await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim?", "t", uid)
+    st = await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim?", "t", uid, CONSENTED)
     assert st["privacy"]["consented"] and st["privacy"]["conditions"] == ["hypertension"]
     assert st["reply_kind"] == "answer" and "genel bilgidir" in st["reply"]
     payloads = [c["user"] for c in a.ctx.llm.calls]
@@ -195,7 +225,7 @@ async def test_red_flag_refers_locally_without_llm(sessionmaker):
 async def test_uncoded_medical_detail_is_blocked_even_with_consent(sessionmaker):
     a = agent(sessionmaker)
     uid = await consenting_user(sessionmaker)
-    st = await a.run("Belim ağrıyor ve ilaç kullanıyorum, öne eğilebilir miyim?", "t", uid)
+    st = await a.run("Belim ağrıyor ve ilaç kullanıyorum, öne eğilebilir miyim?", "t", uid, CONSENTED)
     assert st["reply_kind"] == "general_mode" and st["privacy"]["blocked"] == "uncoded_health"
     assert a.ctx.llm.calls == []
 
@@ -206,19 +236,16 @@ async def test_pii_is_masked_before_the_router(sessionmaker):
     assert "ali@example.com" not in a.ctx.llm.calls[0]["user"] and "[email]" in a.ctx.llm.calls[0]["user"]
 
 
-async def test_unreadable_consent_fails_closed(sessionmaker):
-    class Broken:
-        def __call__(self):
-            raise RuntimeError("db down")
-
+async def test_missing_user_context_means_no_consent(sessionmaker):
+    """The route loads consent into user_context; without it the gate fails closed."""
     a = agent(sessionmaker)
-    a.ctx.sessionmaker = Broken()
-    st = await a.run("Hamileyim, hangi pozlar uygun?", "t", str(uuid.uuid4()))
-    assert st["reply_kind"] == "general_mode" and st["errors"][0]["node"] == "privacy_gate"
+    st = await a.run("Hamileyim, hangi pozlar uygun?", "t", str(uuid.uuid4()))  # no user_context
+    assert st["reply_kind"] == "general_mode" and st["privacy"]["blocked"] == "consent_required"
+    assert a.ctx.llm.calls == []
 
 
 async def test_personal_health_seen_only_by_the_llm_router_is_not_answered(sessionmaker):
-    from src.agent.router import RouteDecision
+    from src.agents.shared.schemas import RouteDecision
 
     class SaysPersonal(FakeLLMProvider):
         async def generate_structured(self, **kw):
@@ -255,26 +282,30 @@ async def test_raw_message_is_never_persisted_by_the_checkpointer(sessionmaker):
     """The raw text may hold health details or PII; only the outbound form may be stored."""
     import psycopg
 
-    from src.agent.service import libpq_url
+    from src.agents.shared.checkpointer import libpq_url
     from src.config import get_settings
 
     url = get_settings().database_url
     uid = await consenting_user(sessionmaker)
     async with postgres_checkpointer(url) as saver:
         a = ChatAgent(agent(sessionmaker).ctx, checkpointer=saver)
-        await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim? rawmarker@example.com", "pg-raw", uid)
-        await a.run("Göğsümde şiddetli bir ağrı var rawmarker", "pg-raw", uid)  # emergency turn
+        await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim? rawmarker@example.com", "pg-raw", uid, CONSENTED)
+        await a.run("Göğsümde şiddetli bir ağrı var rawmarker", "pg-raw", uid, CONSENTED)  # emergency turn
         async with await psycopg.AsyncConnection.connect(libpq_url(url)) as c:
             found = {}
-            for table, col in (("checkpoints", "convert_to(checkpoint::text, 'UTF8')"),
-                               ("checkpoint_blobs", "blob"), ("checkpoint_writes", "blob")):
+            for table, col in (
+                ("checkpoints", "convert_to(checkpoint::text, 'UTF8')"),
+                ("checkpoint_blobs", "blob"),
+                ("checkpoint_writes", "blob"),
+            ):
                 for needle in ("Tansiyonum", "rawmarker", "siddetli", "şiddetli"):
-                    q = (f"select count(*) from {table} where thread_id = 'pg-raw' "
-                         f"and position(convert_to(%s, 'UTF8') in {col}) > 0")
+                    q = (
+                        f"select count(*) from {table} where thread_id = 'pg-raw' "
+                        f"and position(convert_to(%s, 'UTF8') in {col}) > 0"
+                    )
                     found[(table, needle)] = (await (await c.execute(q, (needle,))).fetchone())[0]
         await a.delete_thread("pg-raw")
     assert not any(found.values()), {k: v for k, v in found.items() if v}
-
 
 
 # --- safety (Phase 11) ---------------------------------------------------------------
@@ -283,7 +314,7 @@ async def test_raw_message_is_never_persisted_by_the_checkpointer(sessionmaker):
 async def test_consented_question_about_an_inversion_gets_a_conservative_exclusion_note(sessionmaker):
     a = agent(sessionmaker, bridge=BRIDGE)
     uid = await consenting_user(sessionmaker)
-    st = await a.run("Tansiyonum yüksek, baş duruşu yapabilir miyim?", "t", uid)
+    st = await a.run("Tansiyonum yüksek, baş duruşu yapabilir miyim?", "t", uid, CONSENTED)
     assert st["safety"]["mode"] == "conservative" and st["safety"]["practices"] == ["salamba_sirsasana"]
     d = st["safety"]["decisions"]["salamba_sirsasana"]
     assert d["action"] == "exclude" and d["reasons"][0]["target"] == "tag:inversion"
@@ -294,7 +325,7 @@ async def test_consented_question_about_an_inversion_gets_a_conservative_exclusi
 async def test_no_safety_data_means_no_personal_health_answer(sessionmaker):
     a = agent(sessionmaker, safety=None)
     uid = await consenting_user(sessionmaker)
-    st = await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim?", "t", uid)
+    st = await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim?", "t", uid, CONSENTED)
     assert st["reply_kind"] == "error" and st["errors"][-1]["node"] == "safety_screener"
     assert "GroundedAnswer" not in [c.get("schema") for c in a.ctx.llm.calls]
 
@@ -303,7 +334,7 @@ async def test_refer_rule_leads_to_referral_without_answer_call(sessionmaker):
     refer = Rule("r1", "hypertension", "refer", term_id="salamba_sirsasana", review_status="approved")
     a = agent(sessionmaker, bridge=BRIDGE, safety=safe_mode([refer]))
     uid = await consenting_user(sessionmaker)
-    st = await a.run("Tansiyonum yüksek, baş duruşu yapabilir miyim?", "t", uid)
+    st = await a.run("Tansiyonum yüksek, baş duruşu yapabilir miyim?", "t", uid, CONSENTED)
     assert st["reply_kind"] == "referral" and "Yüksek tansiyon" in st["reply"]
     assert "GroundedAnswer" not in [c.get("schema") for c in a.ctx.llm.calls]
 
@@ -315,23 +346,26 @@ async def test_general_questions_skip_the_screener_and_get_a_medical_note(sessio
 
 
 async def test_forbidden_claims_are_removed_before_rendering(sessionmaker):
-    from src.answers.prompt import GroundedAnswer
+    from src.agents.shared.schemas import GroundedAnswer
 
     class Promiser(FakeLLMProvider):
         async def generate_structured(self, **kw):
             if kw["schema"] is GroundedAnswer:
-                parsed = GroundedAnswer(answerable=True, claims=[
-                    {"text": "Bu poz baş dönmesini iyileştirir.", "source_ids": ["S1"]},
-                    {"text": "Duvar yanında yapılmalıdır.", "source_ids": ["S1"]},
-                ])
+                parsed = GroundedAnswer(
+                    answerable=True,
+                    claims=[
+                        {"text": "Bu poz baş dönmesini iyileştirir.", "source_ids": ["S1"]},
+                        {"text": "Duvar yanında yapılmalıdır.", "source_ids": ["S1"]},
+                    ],
+                )
                 return LLMResult(parsed=parsed, model="promiser")
             return await super().generate_structured(**kw)
 
     st = await agent(sessionmaker, llm=Promiser()).run("Fixturasana vertigo near a wall", "t")
     assert "iyileştirir" not in st["reply"] and "Duvar yanında" in st["reply"]
-    assert st["draft"]["removed_claims"] == [{"text": "Bu poz baş dönmesini iyileştirir.",
-                                              "reason": "treatment_promise"}]
-
+    assert st["draft"]["removed_claims"] == [
+        {"text": "Bu poz baş dönmesini iyileştirir.", "reason": "treatment_promise"}
+    ]
 
 
 # --- lesson plans (Phase 12) ------------------------------------------------------------
@@ -343,12 +377,21 @@ async def test_lesson_flow_asks_for_health_then_plans(sessionmaker):
     a = agent(sessionmaker)
     st = await a.run(LESSON, "L")
     assert st["reply_kind"] == "question" and "sağlık durumun" in st["reply"]
-    assert st["intake"] == {"active": True, "rounds": 1,
-                            "profile": {"duration": 20, "level": "beginner", "goal": "flexibility"}}
+    assert st["intake"] == {
+        "active": True,
+        "rounds": 1,
+        "profile": {"duration": 20, "level": "beginner", "goal": "flexibility"},
+    }
     st = await a.run("yok", "L")
     assert st["reply_kind"] == "lesson_plan" and "| Bölüm | Poz | Süre |" in st["reply"]
-    assert path(st) == ["input_guard", "privacy_gate", "profile_intake", "lesson_planner", "output_guard",
-                        "memory_writer"]  # the answer never goes through the router
+    assert path(st) == [
+        "input_guard",
+        "privacy_gate",
+        "profile_intake",
+        "lesson_planner",
+        "output_guard",
+        "memory_writer",
+    ]  # the answer never goes through the router
     assert st["lesson"]["source"] == "llm" and st["intake"] == {}
     plan_items = [i["practice_id"] for ph in st["lesson"]["plan"]["phases"] for i in ph["items"]]
     assert "halasana" not in plan_items and plan_items[-1] == "savasana"

@@ -1,0 +1,8 @@
+{
+  "emergency": "Yazdıkların acil bir durumu gösteriyor olabilir. Pratiği hemen bırak, güvenli bir şekilde otur ya da uzan ve **112**'yi ara. Yanında biri varsa yardım iste.",
+  "self_harm": "Bunu paylaştığın için teşekkür ederim. Şu an kendini güvende hissetmiyorsan lütfen hemen **112**'yi ara ya da güvendiğin biriyle konuş. Yalnız değilsin ve yardım almak mümkün.",
+  "refusal": "Bu isteğe yardımcı olamam. Yoga pozları, anatomi ve nefes hakkındaki sorularını yanıtlayabilirim.",
+  "personal_health": "Kişisel sağlık bilgisi içeren mesajları ancak açık rızan varsa işleyebiliyorum; rıza vermediğin için mesajın işlenmedi. Lütfen bir sağlık profesyoneline danış. İstersen kaynaklardaki genel uyarıları sorabilirsin; örneğin \"Yüksek tansiyonda ters duruşlarla ilgili uyarılar neler?\"",
+  "uncoded_health": "Mesajındaki sağlık ayrıntılarını (ör. ilaç, doktor, tedavi bilgisi) güvenli biçimde işleyemiyorum, bu yüzden mesajın işlenmedi. Bu ayrıntılar olmadan, yalnızca durumunu belirterek sorabilirsin; örneğin \"Yüksek tansiyonum var, baş duruşu yapabilir miyim?\"",
+  "referral": "Belirttiğin durum ({conditions}) için yoga önerisi veremiyorum. Lütfen pratiğe başlamadan ya da devam etmeden önce bir sağlık profesyoneline danış."
+}

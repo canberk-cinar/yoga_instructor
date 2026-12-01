@@ -1,6 +1,6 @@
 """Chunkers on hand-built ParsedDocuments (layout values copied from real pages)."""
 
-from src.ingestion.chunkers.common import (
+from src.services.ingestion.chunkers.common import (
     MAX_TOKENS,
     PlacedLine,
     estimate_tokens,
@@ -8,9 +8,9 @@ from src.ingestion.chunkers.common import (
     make_chunk_id,
     split_text,
 )
-from src.ingestion.chunkers.pose import chunk_pose, link_pose_figures
-from src.ingestion.chunkers.prose import chunk_prose
-from src.ingestion.pipeline import (
+from src.services.ingestion.chunkers.pose import chunk_pose, link_pose_figures
+from src.services.ingestion.chunkers.prose import chunk_prose
+from src.services.ingestion.pipeline import (
     BodyLine,
     Box,
     ParsedDocument,
@@ -57,11 +57,13 @@ def placed(lines):
 
 
 def test_first_line_indent_starts_a_paragraph():
-    lines = placed([
-        bl("The adductors lengthen to get into position.", x0=60, top=100),
-        bl("Abductors on the standing leg are working", x0=72, top=113),
-        bl("eccentrically.", x0=60, top=126),
-    ])
+    lines = placed(
+        [
+            bl("The adductors lengthen to get into position.", x0=60, top=100),
+            bl("Abductors on the standing leg are working", x0=72, top=113),
+            bl("eccentrically.", x0=60, top=126),
+        ]
+    )
     assert lines_to_paragraphs(lines) == [
         "The adductors lengthen to get into position.",
         "Abductors on the standing leg are working eccentrically.",
@@ -69,11 +71,13 @@ def test_first_line_indent_starts_a_paragraph():
 
 
 def test_hanging_indent_items_and_dehyphenation():
-    lines = placed([
-        bl("Lifted leg: Iliacus and psoas major, glu-", x0=75, top=100),
-        bl("teus maximus.", x0=90, top=113),
-        bl("Standing leg: Piriformis.", x0=75, top=130),
-    ])
+    lines = placed(
+        [
+            bl("Lifted leg: Iliacus and psoas major, glu-", x0=75, top=100),
+            bl("teus maximus.", x0=90, top=113),
+            bl("Standing leg: Piriformis.", x0=75, top=130),
+        ]
+    )
     assert lines_to_paragraphs(lines) == [
         "Lifted leg: Iliacus and psoas major, gluteus maximus.",
         "Standing leg: Piriformis.",
@@ -82,10 +86,12 @@ def test_hanging_indent_items_and_dehyphenation():
 
 def test_indent_change_mid_sentence_does_not_split():
     # text wrapping around a figure shifts x, but the sentence goes on
-    lines = placed([
-        bl("If the central tendon is stabilized and", x0=60, top=100),
-        bl("the ribs are free to move", x0=72, top=113),
-    ])
+    lines = placed(
+        [
+            bl("If the central tendon is stabilized and", x0=60, top=100),
+            bl("the ribs are free to move", x0=72, top=113),
+        ]
+    )
     assert len(lines_to_paragraphs(lines)) == 1
 
 
@@ -136,9 +142,18 @@ def pose_pages():
 
 def figure(page_index, top):
     return ParsedFigure(
-        page_index=page_index, book_page=46 + page_index, kind="free",
-        bbox=Box(x0=100, top=top, x1=300, bottom=top + 200), image_count=1, labels=[],
-        caption=None, asset_path="assets/aa/a.png", sha256="a" * 64, width=1, height=1, dpi=300,
+        page_index=page_index,
+        book_page=46 + page_index,
+        kind="free",
+        bbox=Box(x0=100, top=top, x1=300, bottom=top + 200),
+        image_count=1,
+        labels=[],
+        caption=None,
+        asset_path="assets/aa/a.png",
+        sha256="a" * 64,
+        width=1,
+        height=1,
+        dpi=300,
     )
 
 
@@ -161,9 +176,7 @@ def test_pose_header_sections_and_variation():
     assert variation.level == 0 and variation.parent_chunk_id == head.chunk_id
     working = by_path["Vrksasana > Tree Pose With Arms Elevated > Working"]
     assert working.parent_chunk_id == variation.chunk_id
-    assert working.content_for_embedding.startswith(
-        "Vrksasana (Tree Pose) — Tree Pose With Arms Elevated — Working: "
-    )
+    assert working.content_for_embedding.startswith("Vrksasana (Tree Pose) — Tree Pose With Arms Elevated — Working: ")
 
 
 def test_running_heads_and_continued_markers_are_dropped():

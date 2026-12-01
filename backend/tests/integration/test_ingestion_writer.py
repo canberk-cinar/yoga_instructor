@@ -8,31 +8,31 @@ import asyncio
 import pytest
 from sqlalchemy import func, select, text
 
-from src.core.errors import NotFoundError
+from scripts import ingest as cli
+from src.database.db_services.ingestion import get_source, upsert_source, write_document
 from src.database.models import Asset, Chunk, ChunkAsset, DocStatus, Document, Source
-from src.ingestion import cli
-from src.ingestion.chunkers import chunk_document
-from src.ingestion.manifest import describe
-from src.ingestion.pipeline import parse_document
-from src.ingestion.writer import get_source, upsert_source, write_document
+from src.services.ingestion.chunkers import chunk_document
+from src.services.ingestion.manifest import describe
+from src.services.ingestion.pipeline import parse_document
+from src.shared.errors import NotFoundError
 from tests.fixtures.make_pdf import build_fixture_pdf
 
-SOURCE = dict(
-    source_id="test-src",
-    title="Test source",
-    collection="anatomy",
-    license_spdx="LicenseRef-Test",
-    attribution="Test attribution",
-    publisher=None,
-    authors=[],
-    is_approved=False,
-)
+SOURCE = {
+    "source_id": "test-src",
+    "title": "Test source",
+    "collection": "anatomy",
+    "license_spdx": "LicenseRef-Test",
+    "attribution": "Test attribution",
+    "publisher": None,
+    "authors": [],
+    "is_approved": False,
+}
 
 
 @pytest.fixture
 async def session(test_database):
     from src.config import get_settings
-    from src.database.session import build_engine, build_sessionmaker
+    from src.database.db import build_engine, build_sessionmaker
 
     engine = build_engine(get_settings())
     async with engine.begin() as conn:
@@ -57,9 +57,8 @@ async def _ingest(session, data_dir, pdf, tmp_path, content_sha=None):
     if content_sha:
         doc.content_sha256 = content_sha  # simulate a new version of the file
     drafts, links = chunk_document(doc, SOURCE["source_id"])
-    async with session.begin():
-        source = await get_source(session, SOURCE["source_id"])
-        return await write_document(session, source, src, doc, drafts, links), drafts
+    source = await get_source(session, SOURCE["source_id"])
+    return await write_document(session, source, src, doc, drafts, links), drafts  # commits
 
 
 async def _count(session, model, *where):
@@ -74,9 +73,8 @@ async def test_missing_source_is_a_clear_error(session):
 
 
 async def test_write_document_creates_rows(session, fixture_pdf, tmp_path):
-    async with session.begin():
-        await upsert_source(session, **SOURCE)
-    result, drafts = await _ingest(session, *fixture_pdf, tmp_path)
+    await upsert_source(session, **SOURCE)  # commits
+    result, _ = await _ingest(session, *fixture_pdf, tmp_path)
 
     assert (result.chunks, result.assets) == (3, 1)
     assert result.links == 3  # the figure illustrates the header + 2 sections
@@ -91,8 +89,7 @@ async def test_write_document_creates_rows(session, fixture_pdf, tmp_path):
 
 
 async def test_reingest_is_idempotent(session, fixture_pdf, tmp_path):
-    async with session.begin():
-        await upsert_source(session, **SOURCE)
+    await upsert_source(session, **SOURCE)  # commits
     await _ingest(session, *fixture_pdf, tmp_path)
     counts = [await _count(session, m) for m in (Document, Chunk, Asset, ChunkAsset)]
     await _ingest(session, *fixture_pdf, tmp_path)
@@ -100,8 +97,7 @@ async def test_reingest_is_idempotent(session, fixture_pdf, tmp_path):
 
 
 async def test_new_file_version_supersedes_the_old_one(session, fixture_pdf, tmp_path):
-    async with session.begin():
-        await upsert_source(session, **SOURCE)
+    await upsert_source(session, **SOURCE)  # commits
     first, drafts = await _ingest(session, *fixture_pdf, tmp_path)
     second, _ = await _ingest(session, *fixture_pdf, tmp_path, content_sha="f" * 64)
 
@@ -119,8 +115,7 @@ async def test_new_file_version_supersedes_the_old_one(session, fixture_pdf, tmp
 
 
 async def test_source_figures_can_never_be_user_visible(session, fixture_pdf, tmp_path):
-    async with session.begin():
-        await upsert_source(session, **SOURCE)
+    await upsert_source(session, **SOURCE)  # commits
     await _ingest(session, *fixture_pdf, tmp_path)
     with pytest.raises(Exception, match="ck_assets_source_not_visible"):
         async with session.begin():
@@ -133,8 +128,19 @@ async def test_cli_seed_and_ingest_end_to_end(session, fixture_pdf, tmp_path, mo
     data_dir, pdf = fixture_pdf
     monkeypatch.setattr(get_settings(), "data_dir", data_dir)
     monkeypatch.setattr(get_settings(), "storage_dir", tmp_path / "storage")
-    seed = ["seed-source", "--source-id", "cli-src", "--title", "T", "--collection", "anatomy",
-            "--license", "LicenseRef-Test", "--attribution", "A"]
+    seed = [
+        "seed-source",
+        "--source-id",
+        "cli-src",
+        "--title",
+        "T",
+        "--collection",
+        "anatomy",
+        "--license",
+        "LicenseRef-Test",
+        "--attribution",
+        "A",
+    ]
     # The CLI calls asyncio.run(); run it in a worker thread, outside this test's event loop.
     run = lambda argv: asyncio.to_thread(cli.main, argv)  # noqa: E731
     assert await run(seed) == 0

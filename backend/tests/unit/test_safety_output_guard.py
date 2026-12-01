@@ -1,8 +1,8 @@
 import pytest
 
-from src.glossary.bridge import QueryBridge
-from src.glossary.loader import load_yaml
-from src.safety.output_guard import filter_claims, forbidden_kind
+from src.services.glossary.bridge import QueryBridge
+from src.services.glossary.loader import load_yaml
+from src.services.safety.output_guard import filter_claims, forbidden_kind
 
 BRIDGE = QueryBridge(load_yaml()[1])
 EVIDENCE = [{"chunk_id": "safe", "safety_critical": True}, {"chunk_id": "plain", "safety_critical": False}]
@@ -32,5 +32,8 @@ def test_excluded_practice_survives_only_with_a_safety_citation():
         {"text": "Ağaç duruşunda denge gerekir.", "chunk_ids": ["plain"]},
     ]
     kept, removed = filter_claims(claims, EVIDENCE, {"salamba_sirsasana"}, BRIDGE)
-    assert [c["text"] for c in kept] == ["Baş duruşunda omurga asimetrisi belirginleşir.", "Ağaç duruşunda denge gerekir."]
+    assert [c["text"] for c in kept] == [
+        "Baş duruşunda omurga asimetrisi belirginleşir.",
+        "Ağaç duruşunda denge gerekir.",
+    ]
     assert removed == [{"text": "Baş duruşu boyun kaslarını güçlendirir.", "reason": "contraindicated_practice"}]

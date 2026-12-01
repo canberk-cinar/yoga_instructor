@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 import src.database.models  # noqa: F401  (registers all models on the metadata)
 from src.config import get_settings
-from src.database.base import Base
+from src.database.db import Base
 
 config = context.config
 if config.config_file_name is not None:

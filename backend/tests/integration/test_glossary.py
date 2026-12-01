@@ -4,20 +4,29 @@ import pytest
 from sqlalchemy import select, text, update
 
 from src.config import get_settings
+from src.database.db_services import glossary as glossary_repo
 from src.database.models import GlossaryTerm, ReviewStatus
-from src.glossary.bridge import QueryBridge
-from src.glossary.loader import terms_from_dict
-from src.repositories import glossary_repo
+from src.services.glossary.bridge import QueryBridge
+from src.services.glossary.loader import terms_from_dict
 
-SEED = {"version": 1, "terms": [
-    {"id": "fixturasana", "category": "asana", "sanskrit": "Fixturasana", "en": ["Fixture Pose"], "tr": "Deneme Pozu"},
-    {"id": "c_vertigo", "category": "concept", "en": ["vertigo"], "tr": "baş dönmesi"},
-]}
+SEED = {
+    "version": 1,
+    "terms": [
+        {
+            "id": "fixturasana",
+            "category": "asana",
+            "sanskrit": "Fixturasana",
+            "en": ["Fixture Pose"],
+            "tr": "Deneme Pozu",
+        },
+        {"id": "c_vertigo", "category": "concept", "en": ["vertigo"], "tr": "baş dönmesi"},
+    ],
+}
 
 
 @pytest.fixture
 async def sm(test_database):
-    from src.database.session import build_engine, build_sessionmaker
+    from src.database.db import build_engine, build_sessionmaker
 
     engine = build_engine(get_settings())
     async with engine.begin() as conn:
@@ -28,11 +37,15 @@ async def sm(test_database):
 
 async def test_load_is_idempotent_and_keeps_review_status(sm):
     version, terms = terms_from_dict(SEED)
-    async with sm() as s, s.begin():
+    async with sm() as s:
         first = await glossary_repo.replace_all(s, version, terms)
     async with sm() as s, s.begin():
-        await s.execute(update(GlossaryTerm).where(GlossaryTerm.term_id == "fixturasana").values(review_status=ReviewStatus.approved))
-    async with sm() as s, s.begin():
+        await s.execute(
+            update(GlossaryTerm)
+            .where(GlossaryTerm.term_id == "fixturasana")
+            .values(review_status=ReviewStatus.approved)
+        )
+    async with sm() as s:
         second = await glossary_repo.replace_all(s, version, terms)
     async with sm() as s:
         status = await s.scalar(select(GlossaryTerm.review_status).where(GlossaryTerm.term_id == "fixturasana"))
@@ -44,12 +57,15 @@ async def test_load_is_idempotent_and_keeps_review_status(sm):
 
 async def test_rejected_terms_are_not_used_and_removed_terms_are_deleted(sm):
     version, terms = terms_from_dict(SEED)
-    async with sm() as s, s.begin():
+    async with sm() as s:
         await glossary_repo.replace_all(s, version, terms)
-        await s.execute(update(GlossaryTerm).where(GlossaryTerm.term_id == "c_vertigo").values(review_status=ReviewStatus.rejected))
+    async with sm() as s, s.begin():
+        await s.execute(
+            update(GlossaryTerm).where(GlossaryTerm.term_id == "c_vertigo").values(review_status=ReviewStatus.rejected)
+        )
     async with sm() as s:
         assert {t.term_id for t in await glossary_repo.load_terms(s)} == {"fixturasana"}
-    async with sm() as s, s.begin():
+    async with sm() as s:
         out = await glossary_repo.replace_all(s, version, terms[:1])
     assert out["removed"] == 1
 
@@ -63,8 +79,14 @@ async def test_api_search_reports_expansion(client, sm):
     app.state.embedder, app.state.bridge = HashingEmbedder(), QueryBridge(terms)
     admin = {"X-Admin-Token": get_settings().admin_token.get_secret_value()}
     try:
-        sem = await client.post("/api/v1/search", json={"query": "Deneme pozunda baş dönmesi", "mode": "semantic"}, headers=admin)
-        off = await client.post("/api/v1/search", json={"query": "Deneme pozunda baş dönmesi", "mode": "semantic", "use_glossary": False}, headers=admin)
+        sem = await client.post(
+            "/api/v1/search", json={"query": "Deneme pozunda baş dönmesi", "mode": "semantic"}, headers=admin
+        )
+        off = await client.post(
+            "/api/v1/search",
+            json={"query": "Deneme pozunda baş dönmesi", "mode": "semantic", "use_glossary": False},
+            headers=admin,
+        )
         lex = await client.post("/api/v1/search", json={"query": "Deneme pozunda", "mode": "lexical"}, headers=admin)
     finally:
         app.state.embedder = app.state.bridge = None

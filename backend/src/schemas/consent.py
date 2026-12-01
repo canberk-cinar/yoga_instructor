@@ -1,0 +1,31 @@
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class ConsentTextOut(BaseModel):
+    scope: str
+    version: str
+    lang: str
+    sha256: str
+    text: str
+
+
+class ConsentGrantIn(BaseModel):
+    scope: str = Field(pattern=r"^(health_data|cross_border_llm)$")  # constants.CONSENT_SCOPES
+    text_version: str = Field(min_length=1, max_length=50)
+    text_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ConsentStatusOut(BaseModel):
+    user_id: uuid.UUID
+    scopes: dict[str, dict[str, Any]] = Field(description="active consents per scope: text_version, granted_at")
+    health_processing_allowed: bool
+
+
+class ErasureOut(BaseModel):
+    withdrawn: int
+    threads_deleted: int

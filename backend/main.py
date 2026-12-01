@@ -1,7 +1,154 @@
-"""Run: uvicorn main:app --workers 1
-(The embedding model is loaded per worker; more workers multiply RAM usage.)"""
+"""App construction: logging, middleware, error handlers, routers, lifespan.
 
-from src.app import create_app
+Run: uvicorn main:app --workers 1
+(The embedding model is loaded per worker; more workers multiply RAM usage.)
+
+The lifespan is the composition root: it loads the optional components once (embedding
+model, glossary bridge, LLM, chat agent) and binds the agent's database ports to
+db_services. Every optional component fails soft — off or unavailable means the routes
+that need it answer 503, and personal-health / lesson features fail closed.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import AsyncIterator
+from contextlib import AsyncExitStack, asynccontextmanager
+
+import anyio.to_thread
+from fastapi import FastAPI
+
+from src.config import Settings, get_settings
+from src.database.db import SessionLocal, dispose_engine
+from src.observability import RequestContextMiddleware, configure_logging
+from src.routes import answers, assets, chat, chunks, consent, documents, health, search
+from src.routes.errors import register_exception_handlers
+from src.shared.constants import LEVELS
+
+log = logging.getLogger(__name__)
+
+
+async def _load_bridge():
+    from src.database.db_services import glossary as glossary_db
+    from src.services.glossary.bridge import QueryBridge
+
+    async with SessionLocal() as db:
+        terms = await glossary_db.load_terms(db)
+    log.info("Glossary bridge: %d terms", len(terms))
+    return QueryBridge(terms) if terms else None  # empty table = no expansion
+
+
+async def _load_safety(use_pending: bool):
+    """None on failure: the graph then refuses personal-health answers (fail-closed)."""
+    from src.database.db_services import safety as safety_db
+    from src.services.safety.runtime import SafetyData
+    from src.services.safety.seeds import load_risk_tag_seed
+
+    try:
+        high, _ = load_risk_tag_seed()
+        async with SessionLocal() as db:
+            rules, tags = await safety_db.load_engine_data(db)
+            names = await safety_db.load_term_names(db)
+    except Exception:
+        log.exception("Safety data could not be loaded; personal-health answers are disabled")
+        return None
+    if use_pending:
+        log.warning("SAFETY: pending (unreviewed) rules are ACTIVE — development only")
+    log.info(
+        "Safety engine: %d rules (%d approved), %d tagged terms",
+        len(rules),
+        sum(r.review_status == "approved" for r in rules),
+        sum(bool(t) for t in tags.values()),
+    )
+    return SafetyData(rules, tags, high, use_pending=use_pending, names=names)
+
+
+async def _load_lessons():
+    """None on failure: no lesson plans (fail-closed)."""
+    from src.database.db_services import practice as practice_db
+    from src.services.lessons.catalog import safe_pool
+
+    try:
+        async with SessionLocal() as db:
+            catalog = await practice_db.load_catalog(db)
+    except Exception:
+        log.exception("Practice catalog could not be loaded; lesson plans are disabled")
+        return None
+    log.info(
+        "Lesson catalog: %d practices, safe pools %s",
+        len(catalog),
+        {lvl: len(safe_pool(catalog, lvl)) for lvl in LEVELS},
+    )
+    return catalog
+
+
+async def _build_agent(app: FastAPI, settings: Settings, stack: AsyncExitStack):
+    # LangGraph is imported only here (~0.7 s): not at all when the LLM is off.
+    from src.agents.graph import ChatAgent
+    from src.agents.shared.checkpointer import postgres_checkpointer
+    from src.agents.shared.runtime import AgentContext
+    from src.composition import agent_ports
+    from src.database.db_services import condition as condition_db
+    from src.services.privacy.conditions import ConditionCoder
+
+    async with SessionLocal() as db:
+        conditions = await condition_db.load_conditions(db)
+    coder = ConditionCoder(conditions) if conditions else None  # None: personal health always blocked
+    log.info("Condition coder: %d conditions", len(conditions))
+    checkpointer = None
+    if settings.agent_checkpointer == "postgres":
+        checkpointer = await stack.enter_async_context(postgres_checkpointer(settings.database_url))
+    ctx = AgentContext(
+        **agent_ports(app.state.embedder),
+        llm=app.state.llm,
+        embedder=app.state.embedder,
+        bridge=app.state.bridge,
+        coder=coder,
+        safety=await _load_safety(settings.safety_use_pending_rules),
+        lessons=await _load_lessons(),
+    )
+    log.info("Chat agent ready (checkpointer=%s)", settings.agent_checkpointer)
+    return ChatAgent(ctx, checkpointer=checkpointer)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    settings = get_settings()
+    app.state.embedder = app.state.bridge = app.state.llm = app.state.agent = None
+    stack = AsyncExitStack()
+    try:
+        if settings.embedding_enabled:
+            # Loaded ONCE per process (~1.2 GB in bfloat16): run uvicorn with --workers 1.
+            from src.services.embedding.registry import get_provider
+
+            app.state.embedder = await anyio.to_thread.run_sync(get_provider, settings)
+            log.info("Embedding model ready: %s", app.state.embedder.model_tag)
+        if settings.glossary_enabled:
+            app.state.bridge = await _load_bridge()
+        if settings.llm_enabled:
+            from src.agents.shared.llm_client import Tier, get_llm
+
+            app.state.llm = get_llm(settings)  # no network call here; credentials are checked on first use
+            log.info("LLM provider: %s (strong=%s)", app.state.llm.name, app.state.llm.model_for(Tier.strong))
+            app.state.agent = await _build_agent(app, settings, stack)
+        log.info("Application started", extra={"env": settings.env})
+        yield
+    finally:
+        await stack.aclose()
+        await dispose_engine()
+        log.info("Database connections closed")
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(settings.log_level, json_logs=settings.log_json)
+    app = FastAPI(title="Yoga Instructor", version="0.1.0", lifespan=lifespan)
+    register_exception_handlers(app)
+    app.add_middleware(RequestContextMiddleware)
+    for r in (health, documents, chunks, assets, search, answers, chat, consent):
+        app.include_router(r.router)
+    return app
+
 
 app = create_app()
 

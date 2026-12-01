@@ -5,9 +5,9 @@ import json
 import pytest
 from PIL import Image
 
-from src.ingestion import cli
-from src.ingestion.manifest import describe
-from src.ingestion.pipeline import parse_document
+from scripts import ingest as cli
+from src.services.ingestion.manifest import describe
+from src.services.ingestion.pipeline import parse_document
 from tests.fixtures.make_pdf import build_fixture_pdf
 
 

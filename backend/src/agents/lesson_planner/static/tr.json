@@ -1,0 +1,14 @@
+{
+  "intake_intro": "Dersini hazırlamadan önce birkaç şey sormam gerekiyor:",
+  "intake_cancelled": "Tamam, ders planını iptal ettim.",
+  "lesson_health_closed": "Bir sağlık durumu, hamilelik ya da 65 yaş üstü bildirdiğin için şu an kişiye özel ders planı hazırlayamıyorum: bunun için uzman onaylı güvenlik kuralları gerekiyor. Lütfen pratiğe başlamadan önce bir sağlık profesyoneline danış.",
+  "lesson_health_unknown": "Sağlık durumunu öğrenmeden ders planı hazırlayamıyorum. İstersen yeniden \"ders planı\" iste ve sağlık sorusunu cevapla (\"yok\" yazman yeterli).",
+  "lesson_plan": "Kişiye özel ders planı henüz hazır değil: sağlık bilgilerini işleyebilmem için açık rıza ve güvenlik kontrolleri gerekiyor. Bu arada belirli pozlar hakkında soru sorabilirsin; örneğin \"Tekne pozu hangi seviyede?\"",
+  "lesson_safe_mode": "Bu plan, sağlık sorunu bildirmeyen yetişkinler için yalnızca düşük riskli pozlardan oluşur (ters duruş, derin eğilme ve burgu içermez). Her pozun kaynağı numarasıyla verilmiştir.",
+  "questions": {
+    "health": "Bilmem gereken bir sağlık durumun, yaralanman, hamileliğin var mı ya da 65 yaşın üstünde misin? (Yoksa \"yok\" yazman yeterli.)",
+    "duration": "Ders kaç dakika sürsün? (ör. 20)",
+    "level": "Seviyen nedir: başlangıç, orta, ileri?",
+    "goal": "Hedefin ne: esneklik, güç, stres, uyku, sırt, denge ya da genel?"
+  }
+}

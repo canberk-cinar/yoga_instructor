@@ -6,6 +6,8 @@ from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+SEEDS_DIR = BACKEND_DIR / "seeds"
+EVAL_DIR = BACKEND_DIR / "eval"  # datasets/ (gold sets) and reports/ (eval outputs)
 
 
 class Settings(BaseSettings):
@@ -17,6 +19,7 @@ class Settings(BaseSettings):
 
     env: Literal["dev", "test", "prod"] = "dev"
     log_level: str = "INFO"
+    log_json: bool = True  # one JSON object per line (src/observability.py); false = plain text for local reading
 
     # Database
     database_url: str  # postgresql+asyncpg://user:pass@localhost:5432/yoga

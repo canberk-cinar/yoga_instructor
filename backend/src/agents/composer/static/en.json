@@ -1,0 +1,14 @@
+{
+  "abstain": "I could not find enough information in my sources to answer this.",
+  "partial": "Not covered by my sources:",
+  "sources": "Sources",
+  "pages": "p.",
+  "safety_note": "⚠️ This answer contains cautions. Consult a health professional about your own situation.",
+  "general_info": "ℹ️ This is general information from my sources, not advice for your situation. Consult a health professional about your own case.",
+  "medical_note": "This is general information, not medical advice. If you have a health problem, an injury or are pregnant, consult your doctor before practising. Stop at once if you feel pain, dizziness or shortness of breath.",
+  "safety_exclude": "⚠️ Not recommended for the condition you mentioned: {poses}.",
+  "safety_modify": "⚠️ Only in a modified form (e.g. with support): {poses}.",
+  "safety_caution": "⚠️ Practise with caution and gradually: {poses}.",
+  "safety_conservative": "There are no expert-approved safety rules for the condition you mentioned yet. Consult your doctor before high-risk practices such as inversions, deep backbends and deep twists.",
+  "safety_draft": "(Draft rules in use — development only.)"
+}

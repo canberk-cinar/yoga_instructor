@@ -3,13 +3,13 @@
 import pytest
 from sqlalchemy import text
 
+from scripts.eval_retrieval import GoldItem, evaluate, path_index, resolve_grades
 from src.config import get_settings
-from src.eval.retrieval_eval import GoldItem, evaluate, path_index, resolve_grades
-from src.ingestion.chunkers import chunk_document
-from src.ingestion.manifest import describe
-from src.ingestion.pipeline import parse_document
-from src.ingestion.writer import get_source, upsert_source, write_document
-from src.repositories.chunk_repo import ChunkFilters
+from src.database.db_services.chunk import ChunkFilters
+from src.database.db_services.ingestion import get_source, upsert_source, write_document
+from src.services.ingestion.chunkers import chunk_document
+from src.services.ingestion.manifest import describe
+from src.services.ingestion.pipeline import parse_document
 from tests.fixtures.make_pdf import build_fixture_pdf
 
 CAUTIONS = (("Fixturasana", "Cautions"), 2)
@@ -17,7 +17,7 @@ CAUTIONS = (("Fixturasana", "Cautions"), 2)
 
 @pytest.fixture
 async def session(test_database, tmp_path):
-    from src.database.session import build_engine, build_sessionmaker
+    from src.database.db import build_engine, build_sessionmaker
 
     settings = get_settings()
     data_dir = tmp_path / "data"
@@ -31,10 +31,17 @@ async def session(test_database, tmp_path):
     doc = parse_document(src, asset_root=tmp_path / "storage", dpi=72)
     drafts, links = chunk_document(doc, "ev")
     sm = build_sessionmaker(engine)
-    async with sm() as s, s.begin():
+    async with sm() as s:  # db_services writes commit
         await upsert_source(
-            s, source_id="ev", title="T", collection="anatomy", license_spdx="LicenseRef-Test",
-            attribution="A", publisher=None, authors=[], is_approved=False,
+            s,
+            source_id="ev",
+            title="T",
+            collection="anatomy",
+            license_spdx="LicenseRef-Test",
+            attribution="A",
+            publisher=None,
+            authors=[],
+            is_approved=False,
         )
         await write_document(s, await get_source(s, "ev"), src, doc, drafts, links)
     async with sm() as s:

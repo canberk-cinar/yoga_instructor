@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import (
     Boolean,
@@ -17,8 +17,12 @@ from sqlalchemy import (
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from src.database.base import Base
+from src.database.db import Base
 from src.database.models.enums import AssetKind, ChunkAssetRole
+
+if TYPE_CHECKING:
+    from src.database.models.chunk import Chunk
+    from src.database.models.document import Document
 
 
 class Asset(Base):
@@ -28,9 +32,7 @@ class Asset(Base):
     __table_args__ = (
         UniqueConstraint("kind", "sha256"),
         # Public product: source figures must never be shown to end users
-        CheckConstraint(
-            "kind <> 'source_figure' OR user_visible = false", name="source_not_visible"
-        ),
+        CheckConstraint("kind <> 'source_figure' OR user_visible = false", name="source_not_visible"),
         CheckConstraint(
             "figure_class IS NULL OR figure_class IN ('pose_figure', 'info_figure', 'decorative')",
             name="figure_class_valid",
@@ -38,9 +40,7 @@ class Asset(Base):
         Index("ix_assets_labels", "labels", postgresql_using="gin"),
     )
 
-    asset_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    asset_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     kind: Mapped[AssetKind] = mapped_column(Enum(AssetKind, name="asset_kind_t"))
     document_id: Mapped[uuid.UUID | None] = mapped_column(
         ForeignKey("documents.document_id", ondelete="CASCADE"), index=True
@@ -63,21 +63,15 @@ class Asset(Base):
     user_visible: Mapped[bool] = mapped_column(Boolean, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    document: Mapped["Document | None"] = relationship(back_populates="assets")  # noqa: F821
-    chunks: Mapped[list["Chunk"]] = relationship(  # noqa: F821
-        secondary="chunk_assets", back_populates="assets", viewonly=True
-    )
+    document: Mapped[Document | None] = relationship(back_populates="assets")
+    chunks: Mapped[list[Chunk]] = relationship(secondary="chunk_assets", back_populates="assets", viewonly=True)
 
 
 class ChunkAsset(Base):
     __tablename__ = "chunk_assets"
 
-    chunk_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("chunks.chunk_id", ondelete="CASCADE"), primary_key=True
-    )
+    chunk_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chunks.chunk_id", ondelete="CASCADE"), primary_key=True)
     asset_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("assets.asset_id", ondelete="CASCADE"), primary_key=True, index=True
     )
-    role: Mapped[ChunkAssetRole] = mapped_column(
-        Enum(ChunkAssetRole, name="chunk_asset_role_t")
-    )
+    role: Mapped[ChunkAssetRole] = mapped_column(Enum(ChunkAssetRole, name="chunk_asset_role_t"))

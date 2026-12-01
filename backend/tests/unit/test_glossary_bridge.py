@@ -1,7 +1,7 @@
 import pytest
 
-from src.glossary.bridge import QueryBridge, Term, normalize, token_matches, tokenize
-from src.glossary.loader import SEED_PATH, load_yaml, terms_from_dict
+from src.services.glossary.bridge import QueryBridge, Term, normalize, token_matches, tokenize
+from src.services.glossary.loader import SEED_PATH, load_yaml, terms_from_dict
 
 
 def term(term_id, tr, en, sanskrit=None, category="asana", extra=()):
@@ -60,7 +60,12 @@ def test_categories_restrict_matching():
 
 
 def test_loader_adds_pose_word_variants_and_validates():
-    _, (t,) = terms_from_dict({"version": 1, "terms": [{"id": "x", "category": "asana", "sanskrit": "X", "en": ["X Pose"], "tr": "Ağaç Duruşu"}]})
+    _, (t,) = terms_from_dict(
+        {
+            "version": 1,
+            "terms": [{"id": "x", "category": "asana", "sanskrit": "X", "en": ["X Pose"], "tr": "Ağaç Duruşu"}],
+        }
+    )
     assert ("tr", "Ağaç pozu") in t.aliases and ("sa", "X") in t.aliases
     with pytest.raises(ValueError, match="duplicate"):
         terms_from_dict({"version": 1, "terms": [{"id": "a", "category": "asana", "tr": "a"}] * 2})

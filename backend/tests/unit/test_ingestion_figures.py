@@ -4,15 +4,15 @@ Coordinates follow the real Vrksasana page where useful, so a failure points
 at the same situation in the book.
 """
 
-from src.ingestion.figures import (
+from src.services.ingestion.figures import (
     build_caption_blocks,
     detect_figures,
     leader_owners,
     merge_label_lines,
     reading_order,
 )
-from src.ingestion.geometry import BBox
-from src.ingestion.layout import PageLayout, Segment, TextLine, TextRole
+from src.services.ingestion.geometry import BBox
+from src.services.ingestion.layout import PageLayout, Segment, TextLine, TextRole
 
 DARK = (0.153, 0.145, 0.145)
 TEAL = (0.314, 0.522, 0.584)

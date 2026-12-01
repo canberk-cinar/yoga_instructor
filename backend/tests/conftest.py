@@ -15,9 +15,7 @@ from src.config import BACKEND_DIR, get_settings
 def _test_db_url() -> str:
     from dotenv import dotenv_values  # dependency of pydantic-settings
 
-    url = os.environ.get("YOGA_TEST_DATABASE_URL") or dotenv_values(BACKEND_DIR / ".env").get(
-        "YOGA_TEST_DATABASE_URL"
-    )
+    url = os.environ.get("YOGA_TEST_DATABASE_URL") or dotenv_values(BACKEND_DIR / ".env").get("YOGA_TEST_DATABASE_URL")
     if not url:
         pytest.exit("YOGA_TEST_DATABASE_URL is not set (.env)", returncode=2)
     if url == get_settings().database_url:
@@ -41,11 +39,9 @@ def test_database() -> str:
 
 @pytest.fixture(scope="session")
 async def client(test_database: str) -> AsyncIterator[AsyncClient]:
-    from src.app import create_app
+    from main import create_app
 
     app = create_app()
     async with app.router.lifespan_context(app):
-        async with AsyncClient(
-            transport=ASGITransport(app=app), base_url="http://test"
-        ) as c:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
             yield c

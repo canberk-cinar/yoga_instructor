@@ -235,3 +235,4 @@ backend/storage/
 
 # Local-only docs: architecture, phase plan, knowledge book, test reports
 backend/local_docs/
+backend/CLAUDE.md

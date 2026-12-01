@@ -1,11 +1,15 @@
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, Enum, Text, func
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from src.database.base import Base
+from src.database.db import Base
 from src.database.models.enums import Collection
+
+if TYPE_CHECKING:
+    from src.database.models.document import Document
 
 
 class Source(Base):
@@ -21,4 +25,4 @@ class Source(Base):
     is_approved: Mapped[bool] = mapped_column(Boolean, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    documents: Mapped[list["Document"]] = relationship(back_populates="source")  # noqa: F821
+    documents: Mapped[list[Document]] = relationship(back_populates="source")

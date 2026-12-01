@@ -1,0 +1,14 @@
+{
+  "intake_intro": "Before I plan your class I need to ask a few things:",
+  "intake_cancelled": "OK, I cancelled the lesson plan.",
+  "lesson_health_closed": "Because you reported a health condition, pregnancy or being over 65, I can't prepare a personal lesson plan yet: that needs expert-approved safety rules. Please consult a health professional before you practise.",
+  "lesson_health_unknown": "I can't prepare a plan without knowing about your health. Ask for a lesson plan again and answer the health question (\"none\" is fine).",
+  "lesson_plan": "Personal lesson plans are not available yet: they need your explicit consent and safety checks before I can use health information. Meanwhile you can ask about specific poses, e.g. \"What level is boat pose?\"",
+  "lesson_safe_mode": "This plan uses only low-risk poses for adults without health conditions (no inversions, deep bends or twists). Each pose links to its source.",
+  "questions": {
+    "health": "Do you have any health condition, injury or pregnancy, or are you over 65? (\"none\" is fine.)",
+    "duration": "How many minutes should the class be? (e.g. 20)",
+    "level": "Your level: beginner, intermediate or advanced?",
+    "goal": "Your goal: flexibility, strength, stress, sleep, back, balance or general?"
+  }
+}

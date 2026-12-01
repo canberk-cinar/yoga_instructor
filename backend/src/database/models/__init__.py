@@ -4,7 +4,6 @@ from src.database.models.asset import Asset, ChunkAsset
 from src.database.models.chunk import Chunk
 from src.database.models.document import Document
 from src.database.models.embedding import ChunkEmbedding
-from src.database.models.glossary import GlossaryAlias, GlossaryTerm
 from src.database.models.enums import (
     AssetKind,
     ChunkAssetRole,
@@ -13,6 +12,7 @@ from src.database.models.enums import (
     PostureGroup,
     ReviewStatus,
 )
+from src.database.models.glossary import GlossaryAlias, GlossaryTerm
 from src.database.models.privacy import ChatThread, Condition, Consent
 from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
 from src.database.models.source import Source
@@ -21,15 +21,15 @@ __all__ = [
     "ApprovedWarning",
     "Asset",
     "AssetKind",
+    "ChatThread",
     "Chunk",
     "ChunkAsset",
     "ChunkAssetRole",
-    "ChatThread",
     "ChunkEmbedding",
+    "Collection",
     "Condition",
     "Consent",
     "ContraindicationRule",
-    "Collection",
     "DocStatus",
     "Document",
     "GlossaryAlias",

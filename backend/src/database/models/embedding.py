@@ -5,7 +5,7 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import DateTime, ForeignKey, Index, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.database.base import Base
+from src.database.db import Base
 
 EMBEDDING_DIM = 1024
 
@@ -28,9 +28,7 @@ class ChunkEmbedding(Base):
         ),
     )
 
-    chunk_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("chunks.chunk_id", ondelete="CASCADE"), primary_key=True
-    )
+    chunk_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("chunks.chunk_id", ondelete="CASCADE"), primary_key=True)
     model: Mapped[str] = mapped_column(Text, primary_key=True)  # e.g. "bge-m3-bf16"
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIM))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

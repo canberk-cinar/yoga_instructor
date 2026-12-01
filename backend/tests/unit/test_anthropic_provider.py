@@ -6,18 +6,26 @@ import anthropic
 import httpx2
 import pytest
 
-from src.answers.prompt import GroundedAnswer
-from src.llm.anthropic_provider import REFUSAL_FALLBACK_BETA, AnthropicProvider
-from src.llm.base import LLMConfigError, LLMOutputError, LLMRefusalError, LLMUnavailableError, Tier
+from src.agents.shared.anthropic_client import REFUSAL_FALLBACK_BETA, AnthropicProvider
+from src.agents.shared.llm_client import LLMConfigError, LLMOutputError, LLMRefusalError, LLMUnavailableError, Tier
+from src.agents.shared.schemas import GroundedAnswer
 
 REQ = httpx2.Request("POST", "https://api.anthropic.com/v1/messages")
 ANSWER = GroundedAnswer(answerable=True, claims=[{"text": "x", "source_ids": ["S1"]}])
 
 
 def response(model="claude-opus-5-5", stop_reason="end_turn", parsed=ANSWER, details=None):
-    usage = SimpleNamespace(input_tokens=900, output_tokens=60, cache_read_input_tokens=700, cache_creation_input_tokens=0)
-    return SimpleNamespace(model=model, stop_reason=stop_reason, parsed_output=parsed, usage=usage,
-                           stop_details=details, _request_id="req_1")
+    usage = SimpleNamespace(
+        input_tokens=900, output_tokens=60, cache_read_input_tokens=700, cache_creation_input_tokens=0
+    )
+    return SimpleNamespace(
+        model=model,
+        stop_reason=stop_reason,
+        parsed_output=parsed,
+        usage=usage,
+        stop_details=details,
+        _request_id="req_1",
+    )
 
 
 class StubMessages:
@@ -36,8 +44,14 @@ class StubMessages:
 def provider(outcomes, fallback="claude-sonnet-5-5"):
     stub = StubMessages(outcomes)
     client = SimpleNamespace(beta=SimpleNamespace(messages=stub))
-    p = AnthropicProvider(strong_model="claude-opus-5-5", fast_model="claude-haiku-5-5",
-                          fallback_model=fallback, timeout_s=5, max_retries=0, client=client)
+    p = AnthropicProvider(
+        strong_model="claude-opus-5-5",
+        fast_model="claude-haiku-5-5",
+        fallback_model=fallback,
+        timeout_s=5,
+        max_retries=0,
+        client=client,
+    )
     return p, stub
 
 

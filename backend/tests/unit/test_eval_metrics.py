@@ -3,7 +3,7 @@ import uuid
 
 import pytest
 
-from src.eval.metrics import QueryResult, aggregate, hit_at_k, mrr_at_k, ndcg_at_k, query_metrics, recall_at_k
+from src.services.eval_metrics import QueryResult, aggregate, hit_at_k, mrr_at_k, ndcg_at_k, query_metrics, recall_at_k
 
 A, B, C, D = (uuid.uuid4() for _ in range(4))
 
@@ -33,7 +33,12 @@ def test_ndcg_perfect_and_degraded():
 
 def test_queries_without_relevant_chunks_score_zero_not_error():
     assert query_metrics([A, B], {}) == {
-        "hit@5": 0.0, "recall@5": 0.0, "hit@10": 0.0, "recall@10": 0.0, "mrr@10": 0.0, "ndcg@10": 0.0,
+        "hit@5": 0.0,
+        "recall@5": 0.0,
+        "hit@10": 0.0,
+        "recall@10": 0.0,
+        "mrr@10": 0.0,
+        "ndcg@10": 0.0,
     }
     assert query_metrics([], {A: 2})["hit@10"] == 0.0
 

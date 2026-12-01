@@ -2,7 +2,7 @@ import uuid
 
 import pytest
 
-from src.repositories.chunk_repo import ChunkHit
+from src.database.db_services.chunk import ChunkHit
 from src.services.fusion import rrf
 
 

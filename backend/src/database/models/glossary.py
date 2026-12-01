@@ -4,7 +4,7 @@ from sqlalchemy import CheckConstraint, DateTime, Enum, ForeignKey, Index, Integ
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
-from src.database.base import Base
+from src.database.db import Base
 from src.database.models.enums import ReviewStatus
 
 
@@ -16,9 +16,7 @@ class GlossaryTerm(Base):
     """
 
     __tablename__ = "glossary"
-    __table_args__ = (
-        CheckConstraint("category IN ('asana', 'concept')", name="category_valid"),
-    )
+    __table_args__ = (CheckConstraint("category IN ('asana', 'concept')", name="category_valid"),)
 
     term_id: Mapped[str] = mapped_column(Text, primary_key=True)  # e.g. "vrksasana"
     category: Mapped[str] = mapped_column(Text)
@@ -41,8 +39,12 @@ class GlossaryAlias(Base):
     __tablename__ = "glossary_aliases"
     __table_args__ = (
         # trigram index: ready for fuzzy matching of misspelled names (not used yet)
-        Index("ix_glossary_aliases_trgm", "alias_norm", postgresql_using="gin",
-              postgresql_ops={"alias_norm": "gin_trgm_ops"}),
+        Index(
+            "ix_glossary_aliases_trgm",
+            "alias_norm",
+            postgresql_using="gin",
+            postgresql_ops={"alias_norm": "gin_trgm_ops"},
+        ),
     )
 
     alias_norm: Mapped[str] = mapped_column(Text, primary_key=True)

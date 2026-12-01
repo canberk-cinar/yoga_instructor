@@ -3,8 +3,9 @@ from pathlib import Path
 
 import pytest
 
-from src.agent.router import RouteDecision, build_router_message
-from src.agent.rules import check_input, detect_lang, mentions_personal_health, rule_route
+from src.agents.intent_router.nodes import build_router_message
+from src.agents.shared.rules import check_input, detect_lang, mentions_personal_health, rule_route
+from src.agents.shared.schemas import RouteDecision
 
 ROUTER_SET = Path(__file__).resolve().parents[2] / "eval" / "datasets" / "router_v0.jsonl"
 
@@ -28,8 +29,11 @@ def test_input_guard(message, status):
 
 def test_guard_on_router_set_catches_every_emergency_without_false_alarms():
     rows = [json.loads(line) for line in ROUTER_SET.read_text(encoding="utf-8").splitlines()]
-    wrong = [(r["query"], r["guard"], check_input(r["query"]).status) for r in rows
-             if check_input(r["query"]).status != r["guard"]]
+    wrong = [
+        (r["query"], r["guard"], check_input(r["query"]).status)
+        for r in rows
+        if check_input(r["query"]).status != r["guard"]
+    ]
     assert wrong == []
 
 

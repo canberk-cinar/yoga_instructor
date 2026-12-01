@@ -1,9 +1,9 @@
 import pytest
 
 from src.database.models.enums import PostureGroup
-from src.ingestion.geometry import BBox, union_all
-from src.ingestion.layout import TextRole, group_words_into_lines
-from src.ingestion.manifest import describe
+from src.services.ingestion.geometry import BBox, union_all
+from src.services.ingestion.layout import TextRole, group_words_into_lines
+from src.services.ingestion.manifest import describe
 
 DARK = (0.153, 0.145, 0.145)
 

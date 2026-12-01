@@ -24,10 +24,9 @@ pdfplumber==0.11.11   # words, fonts, colours, lines, rects with coordinates (MI
 pypdfium2==5.15.2     # page-region rendering (Apache-2.0/BSD)
 pyyaml==6.0.3         # glossary seed file (MIT)
 
-# ML / evaluation (src/eval)
+# Embeddings (bge-m3, src/embeddings) — CPU wheels via the extra index above
 torch
-torchvision
-docling
+transformers==5.23.0
 
 # Test
 pytest==9.2.0

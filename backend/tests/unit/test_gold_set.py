@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 
-from src.eval.retrieval_eval import load_gold, normalize_path
+from scripts.eval_retrieval import load_gold, normalize_path
 
 TYPES = {"anatomy", "classification", "breathing", "safety", "etymology", "concept"}
 

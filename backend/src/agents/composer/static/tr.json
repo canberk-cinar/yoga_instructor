@@ -1,0 +1,14 @@
+{
+  "abstain": "Bu soruya kaynaklarımda yeterli bilgi bulamadım.",
+  "partial": "Kaynaklarda eksik kalan:",
+  "sources": "Kaynaklar",
+  "pages": "s.",
+  "safety_note": "⚠️ Bu cevap güvenlik uyarıları içeriyor. Kişisel durumun için bir sağlık profesyoneline danış.",
+  "general_info": "ℹ️ Bu, kaynaklardaki genel bilgidir; senin durumuna özel bir öneri değildir. Kişisel durumun için bir sağlık profesyoneline danış.",
+  "medical_note": "Bu içerik genel bilgilendirme amaçlıdır ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun, yaralanman veya hamileliğin varsa pratiğe başlamadan önce hekimine danış. Ağrı, baş dönmesi veya nefes darlığı hissedersen pratiği hemen bırak.",
+  "safety_exclude": "⚠️ Belirttiğin durum için önerilmiyor: {poses}.",
+  "safety_modify": "⚠️ Yalnızca değiştirilmiş biçimde (ör. destekle): {poses}.",
+  "safety_caution": "⚠️ Dikkatle ve kademeli yapılmalı: {poses}.",
+  "safety_conservative": "Belirttiğin durum için uzman onaylı güvenlik kuralı henüz yok. Ters duruşlar, derin geriye eğilmeler ve derin burgular gibi yüksek riskli pratiklerden önce hekimine danış.",
+  "safety_draft": "(Taslak kurallar kullanıldı — yalnızca geliştirme ortamı.)"
+}

@@ -3,22 +3,22 @@
 import pytest
 from sqlalchemy import text
 
-from src.answers.prompt import GroundedAnswer
+from src.agents.shared.fake_llm import FakeLLMProvider
+from src.agents.shared.llm_client import LLMRefusalError, LLMResult
+from src.agents.shared.schemas import GroundedAnswer
 from src.config import get_settings
-from src.embeddings.cli import backfill
-from src.ingestion.chunkers import chunk_document
-from src.ingestion.manifest import describe
-from src.ingestion.pipeline import parse_document
-from src.ingestion.writer import get_source, upsert_source, write_document
-from src.llm.base import LLMRefusalError, LLMResult
-from src.llm.fake import FakeLLMProvider
+from src.database.db_services.embedding import backfill
+from src.database.db_services.ingestion import get_source, upsert_source, write_document
+from src.services.ingestion.chunkers import chunk_document
+from src.services.ingestion.manifest import describe
+from src.services.ingestion.pipeline import parse_document
 from tests.fixtures.fake_embedder import HashingEmbedder
 from tests.fixtures.make_pdf import build_fixture_pdf
 
 
 @pytest.fixture(scope="module")
 async def seeded(test_database, tmp_path_factory):
-    from src.database.session import build_engine, build_sessionmaker
+    from src.database.db import build_engine, build_sessionmaker
 
     tmp = tmp_path_factory.mktemp("ans")
     pdf = tmp / "data" / "1_Ayakta" / "046_Fixture_Pose.pdf"
@@ -31,11 +31,20 @@ async def seeded(test_database, tmp_path_factory):
     doc = parse_document(src, asset_root=tmp / "storage", dpi=72)
     drafts, links = chunk_document(doc, "ans")
     sm = build_sessionmaker(engine)
-    async with sm() as s, s.begin():
-        await upsert_source(s, source_id="ans", title="T", collection="anatomy", license_spdx="LicenseRef-Test",
-                            attribution="A", publisher=None, authors=[], is_approved=False)
+    async with sm() as s:  # db_services writes commit
+        await upsert_source(
+            s,
+            source_id="ans",
+            title="T",
+            collection="anatomy",
+            license_spdx="LicenseRef-Test",
+            attribution="A",
+            publisher=None,
+            authors=[],
+            is_approved=False,
+        )
         await write_document(s, await get_source(s, "ans"), src, doc, drafts, links)
-    await backfill(sm, HashingEmbedder(), batch_size=4, progress=False)
+    await backfill(HashingEmbedder(), batch_size=4, progress=False)
     yield
     await engine.dispose()
 
@@ -101,4 +110,4 @@ async def test_answer_requires_llm_and_embedder(client, seeded, app_state, admin
     app_state.llm = None if missing == "llm" else FakeLLMProvider()
     app_state.embedder = None if missing == "embedder" else HashingEmbedder()
     r = await client.post("/api/v1/answer", json={"question": "vertigo"}, headers=admin)
-    assert r.status_code == 503 and r.json()["error"]["code"] == "service_unavailable"
+    assert r.status_code == 503 and "disabled" in r.json()["detail"]

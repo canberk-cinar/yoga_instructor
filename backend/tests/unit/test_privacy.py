@@ -1,7 +1,7 @@
 import pytest
 
-from src.privacy.conditions import ConditionCoder, load_seed
-from src.privacy.egress import is_tc_kimlik, mask_pii, prepare_outbound
+from src.services.privacy.conditions import ConditionCoder, load_seed
+from src.services.privacy.egress import is_tc_kimlik, mask_pii, prepare_outbound
 
 VERSION, CONDITIONS = load_seed()
 CODER = ConditionCoder(CONDITIONS)
@@ -47,14 +47,26 @@ def test_tc_kimlik_checksum():
     ("text", "consent", "blocked", "sent"),
     [
         ("Tansiyonum yüksek, baş duruşu yapabilir miyim?", False, "consent_required", ""),
-        ("Tansiyonum yüksek, baş duruşu yapabilir miyim?", True, None,
-         "[high blood pressure (hypertension)], baş duruşu yapabilir miyim?"),
+        (
+            "Tansiyonum yüksek, baş duruşu yapabilir miyim?",
+            True,
+            None,
+            "[high blood pressure (hypertension)], baş duruşu yapabilir miyim?",
+        ),
         ("Tansiyonum yüksek, doktorum yoga önerdi", True, "uncoded_health", ""),  # doctor: never sent
         ("Belim ağrıyor ve ilaç kullanıyorum, öne eğilebilir miyim?", True, "uncoded_health", ""),
-        ("Ters duruşlar yüksek tansiyonda neden önerilmez?", False, None,
-         "Ters duruşlar yüksek tansiyonda neden önerilmez?"),  # general question: no personal data
-        ("Astım hastaları hangi nefes tekniklerinden kaçınmalı?", False, None,
-         "Astım hastaları hangi nefes tekniklerinden kaçınmalı?"),  # "astım" ends in -m but is not 1st person
+        (
+            "Ters duruşlar yüksek tansiyonda neden önerilmez?",
+            False,
+            None,
+            "Ters duruşlar yüksek tansiyonda neden önerilmez?",
+        ),  # general question: no personal data
+        (
+            "Astım hastaları hangi nefes tekniklerinden kaçınmalı?",
+            False,
+            None,
+            "Astım hastaları hangi nefes tekniklerinden kaçınmalı?",
+        ),  # "astım" ends in -m but is not 1st person
         ("Astımım var, ujjayi yapabilir miyim?", False, "consent_required", ""),
     ],
 )
