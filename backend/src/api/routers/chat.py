@@ -57,6 +57,8 @@ async def chat(agent: AgentDep, session: SessionDep, req: ChatRequest) -> ChatRe
         route_source=st.get("route_source") or None,
         citations=[CitationOut(**c) for c in citations],
         sufficiency=st.get("sufficiency", {}),
+        safety=st.get("safety") or {},
+        removed_claims=draft.get("removed_claims", []),
         retrieval_attempts=st.get("retrieval_attempts", 0),
         abstain_reason=draft.get("abstain_reason"),
         model=draft.get("model"),

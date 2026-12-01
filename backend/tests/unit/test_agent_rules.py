@@ -39,6 +39,7 @@ def test_language_detection():
     assert detect_lang("What does simhasana mean?") == "en"
     assert detect_lang("Dizimden ameliyat oldum, lotus yapabilir miyim?") == "tr"  # no Turkish letters
     assert detect_lang("Is headstand okay for me?") == "en"
+    assert detect_lang("Fixturasana vertigo riskleri nelerdir?") == "tr"
 
 
 @pytest.mark.parametrize(

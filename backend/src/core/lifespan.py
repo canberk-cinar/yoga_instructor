@@ -56,12 +56,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # No conditions loaded -> coder None -> personal health is always blocked (fail-closed).
         coder = ConditionCoder(conditions) if conditions else None
         log.info("Condition coder: %d conditions", len(conditions))
+        safety = await _load_safety(app.state.sessionmaker, settings.safety_use_pending_rules)
         checkpointer = None
         if settings.agent_checkpointer == "postgres":
             checkpointer = await stack.enter_async_context(postgres_checkpointer(settings.database_url))
         app.state.agent = ChatAgent(
             AgentContext(sessionmaker=app.state.sessionmaker, llm=app.state.llm,
-                         embedder=app.state.embedder, bridge=app.state.bridge, coder=coder),
+                         embedder=app.state.embedder, bridge=app.state.bridge, coder=coder, safety=safety),
             checkpointer=checkpointer,
         )
         log.info("Chat agent ready (checkpointer=%s)", settings.agent_checkpointer)
@@ -72,3 +73,29 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await stack.aclose()
         await engine.dispose()
         log.info("Database connections closed")
+
+
+async def _load_safety(sessionmaker, use_pending: bool):
+    """Rules + risk tags for the contraindication engine; None on failure (the graph then
+    refuses personal-health answers: fail-closed)."""
+    from sqlalchemy import select
+
+    from src.database.models import GlossaryTerm
+    from src.safety.repo import load_engine_data, load_risk_tag_seed
+    from src.safety.runtime import SafetyData
+
+    try:
+        high, _ = load_risk_tag_seed()
+        async with sessionmaker() as session:
+            rules, tags = await load_engine_data(session)
+            names = {t: {"tr": tr, "en": en[0] if en else t} for t, tr, en in (await session.execute(
+                select(GlossaryTerm.term_id, GlossaryTerm.tr_name, GlossaryTerm.en_names))).all()}
+    except Exception:
+        log.exception("Safety data could not be loaded; personal-health answers are disabled")
+        return None
+    approved = sum(r.review_status == "approved" for r in rules)
+    if use_pending:
+        log.warning("SAFETY: pending (unreviewed) rules are ACTIVE — development only")
+    log.info("Safety engine: %d rules (%d approved), %d tagged terms", len(rules), approved,
+             sum(bool(t) for t in tags.values()))
+    return SafetyData(rules, tags, high, use_pending=use_pending, names=names)

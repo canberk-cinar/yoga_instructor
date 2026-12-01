@@ -14,9 +14,11 @@ from src.database.models.enums import (
     ReviewStatus,
 )
 from src.database.models.privacy import ChatThread, Condition, Consent
+from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
 from src.database.models.source import Source
 
 __all__ = [
+    "ApprovedWarning",
     "Asset",
     "AssetKind",
     "Chunk",
@@ -26,6 +28,7 @@ __all__ = [
     "ChunkEmbedding",
     "Condition",
     "Consent",
+    "ContraindicationRule",
     "Collection",
     "DocStatus",
     "Document",
@@ -33,5 +36,6 @@ __all__ = [
     "GlossaryTerm",
     "PostureGroup",
     "ReviewStatus",
+    "RuleAction",
     "Source",
 ]

@@ -1,0 +1,39 @@
+# Risk tags per pose (../../plan.md §4.2 glossary.risk_tags, §8.3 step 2).
+#
+# DRAFT written by the developer from common yoga-teaching categories — NOT reviewed by a
+# yoga teacher or health professional. Tags drive the conservative mode: for a condition
+# without approved rules, every pose carrying a HIGH-RISK tag is excluded.
+#
+# Breath tags (breath_retention, forceful_breathing) and `heated` have no poses in this
+# glossary yet (no pranayama terms); they stay in the high-risk list for later terms.
+version: 1
+high_risk: [inversion, deep_backbend, deep_twist, breath_retention, forceful_breathing, heated]
+tags:
+  inversion: [salamba_sirsasana, salamba_sarvangasana, niralamba_sarvangasana, halasana, karnapidasana,
+              adho_mukha_vrksasana, pincha_mayurasana, vrschikasana, viparita_karani]
+  head_below_heart: [uttanasana, prasarita_padottanasana, adho_mukha_svanasana, parsvottanasana,
+                     salamba_sirsasana, salamba_sarvangasana, niralamba_sarvangasana, halasana, karnapidasana,
+                     adho_mukha_vrksasana, pincha_mayurasana, vrschikasana, viparita_karani]
+  deep_backbend: [urdhva_dhanurasana, ustrasana, eka_pada_rajakapotasana, natarajasana, vrschikasana,
+                  dhanurasana, supta_virasana, matsyasana]
+  backbend: [bhujangasana, salabhasana, viparita_salabhasana, setu_bandhasana, dwi_pada_pitham,
+             urdhva_mukha_svanasana, purvottanasana, chatus_pada_pitham, anantasana]
+  deep_forward_bend: [paschimottanasana, uttanasana, janu_sirsasana, parivrtta_janu_sirsasana, kurmasana,
+                      supta_kurmasana, upavistha_konasana, prasarita_padottanasana, halasana, karnapidasana,
+                      mahamudra, parsvottanasana]
+  deep_twist: [parivrtta_trikonasana, parivrtta_baddha_parsvakonasana, ardha_matsyendrasana,
+               parivrtta_janu_sirsasana, jathara_parivrtti, parsva_bakasana]
+  balance: [vrksasana, garudasana, natarajasana, virabhadrasana_iii, utthita_hasta_padangusthasana,
+            vasisthasana, navasana]
+  arm_balance: [bakasana, parsva_bakasana, astavakrasana, mayurasana, vasisthasana, adho_mukha_vrksasana,
+                pincha_mayurasana, vrschikasana]
+  wrist_load: [bakasana, parsva_bakasana, astavakrasana, mayurasana, vasisthasana, adho_mukha_vrksasana,
+               chaturanga_dandasana, adho_mukha_svanasana, urdhva_mukha_svanasana, urdhva_dhanurasana, purvottanasana]
+  neck_load: [salamba_sirsasana, salamba_sarvangasana, niralamba_sarvangasana, halasana, karnapidasana,
+              setu_bandhasana, matsyasana]
+  deep_knee_flexion: [padmasana, supta_virasana, balasana, upavesasana, gomukhasana, siddhasana,
+                      mulabandhasana, janu_sirsasana, eka_pada_rajakapotasana]
+  prone: [bhujangasana, salabhasana, viparita_salabhasana, dhanurasana]
+  abdominal_compression: [navasana, apanasana, paschimottanasana, kurmasana, ardha_matsyendrasana,
+                          jathara_parivrtti]
+  prolonged_standing: [tadasana, samasthiti]

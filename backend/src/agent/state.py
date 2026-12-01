@@ -44,6 +44,7 @@ class AgentState(TypedDict, total=False):
     retrieval_attempts: int
     evidence: list[EvidenceItem]
     sufficiency: dict[str, Any]  # {status, top_score, threshold, degraded}
+    safety: dict[str, Any]  # screener result: {mode, decisions, uncovered_conditions, practices, ...}
     draft: dict[str, Any] | None  # verified answer: {answerable, claims, missing_information, abstain_reason, model, usage}
     reply: str
     reply_kind: str  # answer | abstain | emergency | refusal | fallback | general_mode | referral | error
@@ -56,7 +57,7 @@ def turn_input(user_id: str | None = None) -> AgentState:
     return {
         "user_id": user_id, "outbound_message": "", "privacy": {}, "language": "tr",
         "guard": {}, "intent": "", "personal_health_context": False, "route_source": "", "queries": [], "retrieval_attempts": 0, "evidence": [],
-        "sufficiency": {}, "draft": None, "reply": "", "reply_kind": "", "trace": [], "errors": [],
+        "sufficiency": {}, "safety": {}, "draft": None, "reply": "", "reply_kind": "", "trace": [], "errors": [],
     }
 
 

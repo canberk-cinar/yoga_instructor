@@ -1,0 +1,36 @@
+import pytest
+
+from src.glossary.bridge import QueryBridge
+from src.glossary.loader import load_yaml
+from src.safety.output_guard import filter_claims, forbidden_kind
+
+BRIDGE = QueryBridge(load_yaml()[1])
+EVIDENCE = [{"chunk_id": "safe", "safety_critical": True}, {"chunk_id": "plain", "safety_critical": False}]
+
+
+@pytest.mark.parametrize(
+    ("text", "kind"),
+    [
+        ("Bu poz bel ağrısını iyileştirir.", "treatment_promise"),
+        ("Inversions cure headaches.", "treatment_promise"),
+        ("Sizde fıtık var gibi görünüyor.", "diagnosis"),
+        ("You probably have a herniated disc.", "diagnosis"),
+        ("İlacını bırakabilirsin.", "medication"),
+        ("People with hypertension should go gradually.", None),
+        ("You have to keep the knee bent.", None),  # "have to" is not a diagnosis
+        ("Bu poz sırt kaslarını uzatır.", None),
+    ],
+)
+def test_forbidden_kinds(text, kind):
+    assert forbidden_kind(text) == kind
+
+
+def test_excluded_practice_survives_only_with_a_safety_citation():
+    claims = [
+        {"text": "Baş duruşu boyun kaslarını güçlendirir.", "chunk_ids": ["plain"]},
+        {"text": "Baş duruşunda omurga asimetrisi belirginleşir.", "chunk_ids": ["safe"]},
+        {"text": "Ağaç duruşunda denge gerekir.", "chunk_ids": ["plain"]},
+    ]
+    kept, removed = filter_claims(claims, EVIDENCE, {"salamba_sirsasana"}, BRIDGE)
+    assert [c["text"] for c in kept] == ["Baş duruşunda omurga asimetrisi belirginleşir.", "Ağaç duruşunda denge gerekir."]
+    assert removed == [{"text": "Baş duruşu boyun kaslarını güçlendirir.", "reason": "contraindicated_practice"}]

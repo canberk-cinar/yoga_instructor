@@ -60,6 +60,9 @@ class Settings(BaseSettings):
     # Agent (Phase 9-10): where chat threads are kept. "memory" loses them on restart.
     agent_checkpointer: Literal["postgres", "memory"] = "postgres"
 
+    # Safety engine (Phase 11). Pending = not reviewed by an expert. NEVER true outside development.
+    safety_use_pending_rules: bool = False
+
 
 @lru_cache
 def get_settings() -> Settings:

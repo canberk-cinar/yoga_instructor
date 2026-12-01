@@ -38,6 +38,8 @@ class ChatResponse(BaseModel):
     route_source: str | None = Field(description="llm | rules (rules = LLM router failed)")
     citations: list[CitationOut]
     sufficiency: dict[str, Any]
+    safety: dict[str, Any] = Field(description="Screener result for consented personal-health questions: mode, decisions")
+    removed_claims: list[dict[str, str]] = Field(description="Claims dropped by the output guard, with the reason")
     retrieval_attempts: int
     abstain_reason: str | None
     model: str | None

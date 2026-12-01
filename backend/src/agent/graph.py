@@ -8,7 +8,9 @@
                                                         +-> query_planner -> retriever -> evidence_grader
                                                                 ^                       |   |   |
                                                                 +-- insufficient, try 2 +   |   +-> abstain_responder
-                                                                                            +-> answer_generator
+                                                                                            +-> [safety_screener] -> answer_generator
+    safety_screener runs only for consented personal-health questions; refer -> referral_responder,
+    failure -> fixed reply (fail-closed).
     every responder / answer -> output_guard -> memory_writer -> END
 
 `privacy_gate` decides what of the message may leave the system (src/privacy/egress.py):
@@ -48,6 +50,8 @@ from src.llm.base import LLMError, LLMProvider
 from src.privacy import consent as consent_repo
 from src.privacy.conditions import ConditionCoder
 from src.privacy.egress import prepare_outbound
+from src.safety.output_guard import filter_claims
+from src.safety.runtime import SafetyData
 from src.repositories.chunk_repo import ChunkFilters
 from src.services.retrieval import retrieve
 
@@ -68,6 +72,7 @@ class AgentContext:
     embedder: EmbeddingProvider | None = None
     bridge: QueryBridge | None = None
     coder: ConditionCoder | None = None  # None -> every personal health message is blocked (fail-closed)
+    safety: SafetyData | None = None  # None -> personal health questions are not answered (fail-closed)
     message: str = ""  # this turn's raw text; set per call by ChatAgent.run, never checkpointed
     evidence_threshold: float = EVIDENCE_THRESHOLD
     max_retrieval_attempts: int = MAX_RETRIEVAL_ATTEMPTS
@@ -206,6 +211,23 @@ async def evidence_grader(state: AgentState, runtime: Runtime[AgentContext]) -> 
                             "mode": mode, "degraded": mode != "semantic"}}
 
 
+@traced("safety_screener")
+async def safety_screener(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
+    """Personal health (consented) only: screen the poses the question names against the
+    user's coded conditions. Deterministic; any failure is fail-closed (§2.7)."""
+    ctx = runtime.context
+    try:
+        if ctx.safety is None:
+            raise RuntimeError("safety data not loaded")
+        matches = ctx.bridge.match(state["outbound_message"]) if ctx.bridge else []
+        poses = [m.term.term_id for m in matches if m.term.category == "asana"]
+        result = ctx.safety.screen(state["privacy"]["conditions"], poses)
+    except Exception as exc:
+        return {"safety": {"status": "error"}, **_reply("error", "safety_unavailable", state),
+                "errors": _error(state, "safety_screener", exc)}
+    return {"safety": {"status": "ok", "practices": poses, **result.to_dict()}}
+
+
 @traced("answer_generator")
 async def answer_generator(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     ctx = runtime.context
@@ -253,8 +275,14 @@ async def general_mode_responder(state: AgentState, runtime: Runtime[AgentContex
 @traced("referral_responder")
 async def referral_responder(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     lang = state.get("language", "tr")
-    labels = ", ".join(state["privacy"]["red_flag_labels"].get(lang, []))
-    return {"reply": responders.text("referral", lang).format(conditions=labels), "reply_kind": "referral"}
+    labels = list(state["privacy"]["red_flag_labels"].get(lang, []))
+    if not labels:  # referred by a rule of the safety engine, not by a red flag
+        coder = runtime.context.coder
+        codes = {r["condition"] for d in (state.get("safety") or {}).get("decisions", {}).values()
+                 if d["action"] == "refer" for r in d["reasons"] if r["action"] == "refer"}
+        labels = [(coder.by_code[c].tr_label if lang == "tr" else coder.by_code[c].en_label)
+                  if coder and c in coder.by_code else c for c in sorted(codes)]
+    return {"reply": responders.text("referral", lang).format(conditions=", ".join(labels)), "reply_kind": "referral"}
 
 
 @traced("abstain_responder")
@@ -264,21 +292,52 @@ async def abstain_responder(state: AgentState, runtime: Runtime[AgentContext]) -
 
 @traced("output_guard")
 async def output_guard(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    """Renders verified claims with citations. Fixed replies pass through unchanged.
-    Forbidden-phrase checks and the approved warning catalog come with the safety layer (§8.4)."""
+    """Checks and renders verified claims (§8.4). Fixed replies pass through unchanged.
+
+    1. Claims with treatment promises, diagnoses or medication advice are removed.
+    2. Claims naming a practice the screener excluded are kept only with a safety citation.
+    3. Screener decisions are put in front of the answer; health answers get a medical note."""
     if state.get("reply"):
         return {}
+    ctx = runtime.context
     draft = state.get("draft")
     lang = state.get("language", "tr")
+    safety = state.get("safety") or {}
+    decisions = safety.get("decisions", {})
+    excluded = {t for t, d in decisions.items() if d["action"] in ("exclude", "refer")}
+    if draft and draft["claims"]:
+        kept, removed = filter_claims(draft["claims"], state["evidence"], excluded, ctx.bridge)
+        draft = {**draft, "claims": kept, "removed_claims": removed}
     if not draft or not draft["claims"]:
         reply = responders.text("abstain", lang)
         if draft and draft.get("missing_information"):
             reply += f" {responders.text('partial', lang)} {draft['missing_information']}"
-        return {"reply": reply, "reply_kind": "abstain"}
+        return {"reply": reply, "reply_kind": "abstain", "draft": draft}
     md, _ = responders.render_answer(draft, state["evidence"], lang)
+    notes = _safety_notes(safety, lang, ctx.safety)
+    if notes:
+        md = "\n".join(notes) + "\n\n" + md
     if state.get("privacy", {}).get("personal_health"):
         md += f"\n\n{responders.text('general_info', lang)}"
-    return {"reply": md, "reply_kind": "answer"}
+    elif state.get("intent") == "health_effect":
+        md += f"\n\n{responders.text('medical_note', lang)}"
+    return {"reply": md, "reply_kind": "answer", "draft": draft}
+
+
+def _safety_notes(safety: dict[str, Any], lang: str, data: SafetyData | None) -> list[str]:
+    if safety.get("status") != "ok":
+        return []
+    name = (lambda t: data.name(t, lang)) if data else (lambda t: t)
+    notes = []
+    for action in ("exclude", "modify", "caution"):
+        poses = [name(t) for t, d in safety["decisions"].items() if d["action"] == action]
+        if poses:
+            notes.append(responders.text(f"safety_{action}", lang).format(poses=", ".join(poses)))
+    if safety.get("mode") == "conservative" and not safety.get("practices"):
+        notes.append(responders.text("safety_conservative", lang))
+    if notes and safety.get("use_pending"):
+        notes.append(responders.text("safety_draft", lang))
+    return notes
 
 
 @traced("memory_writer")
@@ -327,15 +386,25 @@ def after_router(state: AgentState) -> str:
 
 def after_grader(state: AgentState, runtime: Runtime[AgentContext]) -> str:
     if state["sufficiency"]["status"] == "sufficient":
-        return "answer_generator"
+        return "safety_screener" if state["privacy"].get("personal_health") else "answer_generator"
     if state.get("retrieval_attempts", 0) < runtime.context.max_retrieval_attempts:
         return "query_planner"
     return "abstain_responder"
 
 
+def after_safety(state: AgentState) -> str:
+    safety = state["safety"]
+    if safety.get("status") != "ok":
+        return "output_guard"  # fail-closed reply already set
+    if any(d["action"] == "refer" for d in safety["decisions"].values()):
+        return "referral_responder"
+    return "answer_generator"
+
+
 def build_graph() -> StateGraph:
     g = StateGraph(AgentState, context_schema=AgentContext)
-    for fn in (input_guard, privacy_gate, router, query_planner, retriever, evidence_grader, answer_generator,
+    for fn in (input_guard, privacy_gate, router, query_planner, retriever, evidence_grader, safety_screener,
+               answer_generator,
                emergency_responder, refusal_responder, fallback_responder, general_mode_responder,
                referral_responder, abstain_responder, output_guard, memory_writer):
         g.add_node(fn.__name__, fn)
@@ -346,7 +415,9 @@ def build_graph() -> StateGraph:
     g.add_conditional_edges("router", after_router, ["fallback_responder", "general_mode_responder", "query_planner"])
     g.add_edge("query_planner", "retriever")
     g.add_edge("retriever", "evidence_grader")
-    g.add_conditional_edges("evidence_grader", after_grader, ["answer_generator", "query_planner", "abstain_responder"])
+    g.add_conditional_edges("evidence_grader", after_grader,
+                            ["safety_screener", "answer_generator", "query_planner", "abstain_responder"])
+    g.add_conditional_edges("safety_screener", after_safety, ["referral_responder", "answer_generator", "output_guard"])
     for n in ("emergency_responder", "refusal_responder", "fallback_responder", "general_mode_responder",
               "referral_responder", "abstain_responder", "answer_generator"):
         g.add_edge(n, "output_guard")

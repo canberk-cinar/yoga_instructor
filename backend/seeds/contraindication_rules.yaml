@@ -1,0 +1,42 @@
+# Draft contraindication rules at risk-tag level, from the design's coverage matrix
+# (../../plan.md §8.3 "Başlangıç kapsam matrisi") — NOT from the corpus and NOT reviewed.
+#
+# basis: design_matrix  -> no corpus evidence; an expert must supply or confirm the evidence.
+# Corpus-based candidates come from `python -m src.safety.cli extract-candidates`
+# (basis: corpus, with source chunk ids).
+#
+# Red-flag conditions (conditions.is_red_flag) are referred before the engine runs, so they
+# need no rules here.
+#
+# Every rule is loaded as review_status = pending and is IGNORED by the engine unless
+# YOGA_SAFETY_USE_PENDING_RULES=true (development only).
+version: 1
+rules:
+  - {condition: hypertension, risk_tag: inversion, action: exclude}
+  - {condition: hypertension, risk_tag: breath_retention, action: exclude}
+  - {condition: hypertension, risk_tag: forceful_breathing, action: exclude}
+  - {condition: hypertension, risk_tag: head_below_heart, action: caution}
+  - {condition: glaucoma_retina, risk_tag: inversion, action: exclude}
+  - {condition: glaucoma_retina, risk_tag: head_below_heart, action: exclude}
+  - {condition: osteoporosis, risk_tag: deep_forward_bend, action: modify}
+  - {condition: osteoporosis, risk_tag: deep_twist, action: exclude}
+  - {condition: osteoporosis, risk_tag: balance, action: modify}
+  - {condition: lumbar_disc_herniation, risk_tag: deep_forward_bend, action: exclude}
+  - {condition: lumbar_disc_herniation, risk_tag: deep_backbend, action: exclude}
+  - {condition: cervical_disc_herniation, risk_tag: neck_load, action: exclude}
+  - {condition: disc_herniation, risk_tag: deep_forward_bend, action: exclude}
+  - {condition: disc_herniation, risk_tag: neck_load, action: exclude}
+  - {condition: knee_meniscus_injury, risk_tag: deep_knee_flexion, action: modify}
+  - {condition: shoulder_injury, risk_tag: arm_balance, action: modify}
+  - {condition: wrist_carpal_tunnel, risk_tag: wrist_load, action: modify}
+  - {condition: heart_condition, risk_tag: inversion, action: caution}
+  - {condition: heart_condition, risk_tag: breath_retention, action: exclude}
+  - {condition: pregnancy, risk_tag: prone, action: exclude}
+  - {condition: pregnancy, risk_tag: deep_twist, action: exclude}
+  - {condition: pregnancy, risk_tag: abdominal_compression, action: exclude}
+  - {condition: pregnancy, risk_tag: breath_retention, action: exclude}
+  - {condition: pregnancy, risk_tag: heated, action: exclude}
+  - {condition: pregnancy, risk_tag: balance, action: modify}
+  - {condition: vertigo_balance_disorder, risk_tag: balance, action: modify}
+  - {condition: vertigo_balance_disorder, risk_tag: inversion, action: exclude}
+  - {condition: hypotension, risk_tag: head_below_heart, action: caution}

@@ -75,6 +75,34 @@ T: dict[str, dict[str, str]] = {
         "en": "ℹ️ This is general information from my sources, not advice for your situation. Consult a health "
               "professional about your own case.",
     },
+    "safety_exclude": {"tr": "⚠️ Belirttiğin durum için önerilmiyor: {poses}.",
+                       "en": "⚠️ Not recommended for the condition you mentioned: {poses}."},
+    "safety_modify": {"tr": "⚠️ Yalnızca değiştirilmiş biçimde (ör. destekle): {poses}.",
+                      "en": "⚠️ Only in a modified form (e.g. with support): {poses}."},
+    "safety_caution": {"tr": "⚠️ Dikkatle ve kademeli yapılmalı: {poses}.",
+                       "en": "⚠️ Practise with caution and gradually: {poses}."},
+    "safety_conservative": {
+        "tr": "Belirttiğin durum için uzman onaylı güvenlik kuralı henüz yok. Ters duruşlar, derin geriye eğilmeler "
+              "ve derin burgular gibi yüksek riskli pratiklerden önce hekimine danış.",
+        "en": "There are no expert-approved safety rules for the condition you mentioned yet. Consult your doctor "
+              "before high-risk practices such as inversions, deep backbends and deep twists.",
+    },
+    "safety_draft": {"tr": "(Taslak kurallar kullanıldı — yalnızca geliştirme ortamı.)",
+                     "en": "(Draft rules in use — development only.)"},
+    "safety_unavailable": {
+        "tr": "Güvenlik kontrolü şu anda yapılamadığı için kişisel sağlık durumunla ilgili soruyu cevaplayamıyorum. "
+              "Lütfen bir sağlık profesyoneline danış.",
+        "en": "The safety check is unavailable right now, so I can't answer a question about your health "
+              "situation. Please consult a health professional.",
+    },
+    "medical_note": {
+        "tr": "Bu içerik genel bilgilendirme amaçlıdır ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun, "
+              "yaralanman veya hamileliğin varsa pratiğe başlamadan önce hekimine danış. Ağrı, baş dönmesi veya "
+              "nefes darlığı hissedersen pratiği hemen bırak.",
+        "en": "This is general information, not medical advice. If you have a health problem, an injury or are "
+              "pregnant, consult your doctor before practising. Stop at once if you feel pain, dizziness or "
+              "shortness of breath.",
+    },
     "abstain": {
         "tr": "Bu soruya kaynaklarımda yeterli bilgi bulamadım.",
         "en": "I could not find enough information in my sources to answer this.",

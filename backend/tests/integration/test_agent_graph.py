@@ -13,7 +13,12 @@ from src.ingestion.pipeline import parse_document
 from src.ingestion.writer import get_source, upsert_source, write_document
 from src.llm.base import LLMUnavailableError
 from src.llm.fake import FakeLLMProvider
+from src.glossary.bridge import QueryBridge
+from src.glossary.loader import load_yaml
 from src.privacy.conditions import ConditionCoder, load_seed
+from src.safety.engine import Rule
+from src.safety.repo import load_risk_tag_seed
+from src.safety.runtime import SafetyData
 from tests.fixtures.fake_embedder import HashingEmbedder
 from tests.fixtures.make_pdf import build_fixture_pdf
 
@@ -57,12 +62,21 @@ class FailingFake(FakeLLMProvider):
 
 
 CODER = ConditionCoder(load_seed()[1])
+_HIGH, _TAGS = load_risk_tag_seed()
+_TERMS = load_yaml()[1]
+BRIDGE = QueryBridge(_TERMS)
+NAMES = {t.term_id: {"tr": t.tr_name, "en": t.en_names[0] if t.en_names else t.term_id} for t in _TERMS}
 
 
-def agent(sm, llm=None, embedder="hash", threshold=0.0, coder=CODER):
+def safe_mode(rules=()):
+    """Safety data as in production today: no approved rules -> conservative mode."""
+    return SafetyData(list(rules), _TAGS, _HIGH, names=NAMES)
+
+
+def agent(sm, llm=None, embedder="hash", threshold=0.0, coder=CODER, safety="safe", bridge=None):
     ctx = AgentContext(sessionmaker=sm, llm=llm or FakeLLMProvider(max_claims=1),
                        embedder=HashingEmbedder() if embedder == "hash" else embedder, evidence_threshold=threshold,
-                       coder=coder)
+                       coder=coder, safety=safe_mode() if safety == "safe" else safety, bridge=bridge)
     return ChatAgent(ctx)
 
 
@@ -258,3 +272,60 @@ async def test_raw_message_is_never_persisted_by_the_checkpointer(sessionmaker):
                     found[(table, needle)] = (await (await c.execute(q, (needle,))).fetchone())[0]
         await a.delete_thread("pg-raw")
     assert not any(found.values()), {k: v for k, v in found.items() if v}
+
+
+
+# --- safety (Phase 11) ---------------------------------------------------------------
+
+
+async def test_consented_question_about_an_inversion_gets_a_conservative_exclusion_note(sessionmaker):
+    a = agent(sessionmaker, bridge=BRIDGE)
+    uid = await consenting_user(sessionmaker)
+    st = await a.run("Tansiyonum yüksek, baş duruşu yapabilir miyim?", "t", uid)
+    assert st["safety"]["mode"] == "conservative" and st["safety"]["practices"] == ["salamba_sirsasana"]
+    d = st["safety"]["decisions"]["salamba_sirsasana"]
+    assert d["action"] == "exclude" and d["reasons"][0]["target"] == "tag:inversion"
+    assert st["reply"].startswith("⚠️ Belirttiğin durum için önerilmiyor: Baş Duruşu")
+    assert path(st).index("safety_screener") < path(st).index("answer_generator")
+
+
+async def test_no_safety_data_means_no_personal_health_answer(sessionmaker):
+    a = agent(sessionmaker, safety=None)
+    uid = await consenting_user(sessionmaker)
+    st = await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim?", "t", uid)
+    assert st["reply_kind"] == "error" and st["errors"][-1]["node"] == "safety_screener"
+    assert "GroundedAnswer" not in [c.get("schema") for c in a.ctx.llm.calls]
+
+
+async def test_refer_rule_leads_to_referral_without_answer_call(sessionmaker):
+    refer = Rule("r1", "hypertension", "refer", term_id="salamba_sirsasana", review_status="approved")
+    a = agent(sessionmaker, bridge=BRIDGE, safety=safe_mode([refer]))
+    uid = await consenting_user(sessionmaker)
+    st = await a.run("Tansiyonum yüksek, baş duruşu yapabilir miyim?", "t", uid)
+    assert st["reply_kind"] == "referral" and "Yüksek tansiyon" in st["reply"]
+    assert "GroundedAnswer" not in [c.get("schema") for c in a.ctx.llm.calls]
+
+
+async def test_general_questions_skip_the_screener_and_get_a_medical_note(sessionmaker):
+    st = await agent(sessionmaker).run("Fixturasana vertigo riskleri nelerdir?", "t")
+    assert "safety_screener" not in path(st)
+    assert st["intent"] == "health_effect" and "tıbbi tavsiye yerine geçmez" in st["reply"]
+
+
+async def test_forbidden_claims_are_removed_before_rendering(sessionmaker):
+    from src.answers.prompt import GroundedAnswer
+
+    class Promiser(FakeLLMProvider):
+        async def generate_structured(self, **kw):
+            if kw["schema"] is GroundedAnswer:
+                parsed = GroundedAnswer(answerable=True, claims=[
+                    {"text": "Bu poz baş dönmesini iyileştirir.", "source_ids": ["S1"]},
+                    {"text": "Duvar yanında yapılmalıdır.", "source_ids": ["S1"]},
+                ])
+                return LLMResult(parsed=parsed, model="promiser")
+            return await super().generate_structured(**kw)
+
+    st = await agent(sessionmaker, llm=Promiser()).run("Fixturasana vertigo near a wall", "t")
+    assert "iyileştirir" not in st["reply"] and "Duvar yanında" in st["reply"]
+    assert st["draft"]["removed_claims"] == [{"text": "Bu poz baş dönmesini iyileştirir.",
+                                              "reason": "treatment_promise"}]

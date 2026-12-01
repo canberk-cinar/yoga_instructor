@@ -73,7 +73,8 @@ _TR_CHARS = set("çğıöşüÇĞİÖŞÜ")
 _TR_WORDS = {"ve", "bir", "bu", "su", "mi", "mu", "ne", "nasil", "neden", "nedir", "hangi", "icin", "ile", "ama",
              "cok", "daha", "bana", "beni", "benim", "sen", "var", "yok", "olur", "oldum", "merhaba", "selam",
              "tesekkurler", "kimsin", "gunaydin", "yapar", "yapabilir", "misin", "miyim", "muyum", "miyiz",
-             "musun", "olabilir", "uygun", "pozu", "pozunda", "durusu", "nefes"}
+             "musun", "olabilir", "uygun", "pozu", "pozunda", "durusu", "nefes", "neler", "nelerdir", "nelere",
+             "midir", "mudur", "hangileri", "nerede", "zaman", "gerekir", "yapilir"}
 
 
 def detect_lang(text: str) -> Lang:
