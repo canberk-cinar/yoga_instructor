@@ -8,6 +8,7 @@ pydantic-settings==2.16.3
 
 # LLM
 anthropic==2.14.0
+langgraph==1.2.24
 
 # Database
 sqlalchemy[asyncio]==2.1.9

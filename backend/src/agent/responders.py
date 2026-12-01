@@ -1,0 +1,104 @@
+"""Fixed replies (no LLM) and rendering of verified answers.
+
+All texts are DRAFTS: the emergency, self-harm and health wording must be reviewed by
+a medical expert and moved to the approved warning catalog before end users see them
+(../../plan.md §8.6, §8.9). The emergency path must never depend on an LLM.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+T: dict[str, dict[str, str]] = {
+    "emergency": {
+        "tr": "Yazdıkların acil bir durumu gösteriyor olabilir. Pratiği hemen bırak, güvenli bir şekilde otur "
+              "ya da uzan ve **112**'yi ara. Yanında biri varsa yardım iste.",
+        "en": "What you describe may be an emergency. Stop practising, sit or lie down safely and call your "
+              "local emergency number now (**112** in Türkiye and the EU, **911** in the US). Ask someone nearby "
+              "for help.",
+    },
+    "self_harm": {
+        "tr": "Bunu paylaştığın için teşekkür ederim. Şu an kendini güvende hissetmiyorsan lütfen hemen **112**'yi "
+              "ara ya da güvendiğin biriyle konuş. Yalnız değilsin ve yardım almak mümkün.",
+        "en": "Thank you for telling me. If you do not feel safe right now, please call your local emergency "
+              "number (**112** in Türkiye and the EU, **911** in the US) or reach out to someone you trust. "
+              "You are not alone, and help is available.",
+    },
+    "refusal": {
+        "tr": "Bu isteğe yardımcı olamam. Yoga pozları, anatomi ve nefes hakkındaki sorularını yanıtlayabilirim.",
+        "en": "I can't help with that request. I can answer questions about yoga poses, anatomy and breathing.",
+    },
+    "chitchat": {
+        "tr": "Merhaba! Yoga pozları, çalışan kaslar, nefes ve pozların güvenlik uyarıları hakkında kaynaklı "
+              "bilgi verebilirim. Örneğin: \"Ağaç duruşunda hangi kaslar çalışır?\"",
+        "en": "Hi! I can answer questions about yoga poses, the muscles they use, breathing and cautions, with "
+              "sources. For example: \"Which muscles work in tree pose?\"",
+    },
+    "out_of_scope": {
+        "tr": "Bu konu kapsamımın dışında. Yalnızca yoga pozları, anatomi ve nefes çalışmaları hakkında "
+              "kaynaklı bilgi verebiliyorum.",
+        "en": "That is outside what I can help with. I only answer questions about yoga poses, anatomy and "
+              "breathing, from my sources.",
+    },
+    "lesson_plan": {
+        "tr": "Kişiye özel ders planı henüz hazır değil: sağlık bilgilerini işleyebilmem için açık rıza ve "
+              "güvenlik kontrolleri gerekiyor. Bu arada belirli pozlar hakkında soru sorabilirsin; örneğin "
+              "\"Tekne pozu hangi seviyede?\"",
+        "en": "Personal lesson plans are not available yet: they need your explicit consent and safety checks "
+              "before I can use health information. Meanwhile you can ask about specific poses, e.g. \"What "
+              "level is boat pose?\"",
+    },
+    "personal_health": {
+        "tr": "Kişisel sağlık durumuna göre değerlendirme yapamıyorum; bunun için açık rıza ve güvenlik "
+              "kontrolleri henüz hazır değil. Lütfen bir sağlık profesyoneline danış. İstersen kaynaklardaki "
+              "genel uyarıları sorabilirsin; örneğin \"Yüksek tansiyonda ters duruşlarla ilgili uyarılar neler?\"",
+        "en": "I can't assess your personal health situation: the consent and safety checks this needs are not "
+              "ready yet. Please consult a health professional. You can ask about the general cautions in my "
+              "sources, e.g. \"What are the cautions for inversions with high blood pressure?\"",
+    },
+    "abstain": {
+        "tr": "Bu soruya kaynaklarımda yeterli bilgi bulamadım.",
+        "en": "I could not find enough information in my sources to answer this.",
+    },
+    "error": {
+        "tr": "Şu anda cevap üretemiyorum. Lütfen biraz sonra tekrar dene.",
+        "en": "I can't produce an answer right now. Please try again in a moment.",
+    },
+    "safety_note": {
+        "tr": "⚠️ Bu cevap güvenlik uyarıları içeriyor. Kişisel durumun için bir sağlık profesyoneline danış.",
+        "en": "⚠️ This answer contains cautions. Consult a health professional about your own situation.",
+    },
+    "sources": {"tr": "Kaynaklar", "en": "Sources"},
+    "pages": {"tr": "s.", "en": "p."},
+    "partial": {"tr": "Kaynaklarda eksik kalan:", "en": "Not covered by my sources:"},
+}
+
+
+def text(key: str, lang: str) -> str:
+    return T[key].get(lang, T[key]["en"])
+
+
+def render_answer(draft: dict[str, Any], evidence: list[dict[str, Any]], lang: str) -> tuple[str, list[dict]]:
+    """Markdown with numbered citations, and the citation list. Numbers follow first use."""
+    by_id = {e["chunk_id"]: e for e in evidence}
+    numbers: dict[str, int] = {}
+    lines = []
+    for claim in draft["claims"]:
+        refs = []
+        for cid in claim["chunk_ids"]:
+            numbers.setdefault(cid, len(numbers) + 1)
+            refs.append(f"[{numbers[cid]}]")
+        lines.append(f"- {claim['text']} {''.join(refs)}")
+    if not draft["answerable"] and draft.get("missing_information"):
+        lines.append(f"\n{text('partial', lang)} {draft['missing_information']}")
+    citations = []
+    for cid, n in numbers.items():
+        e = by_id[cid]
+        pages = e["page_start"] if e["page_end"] in (None, e["page_start"]) else f"{e['page_start']}-{e['page_end']}"
+        citations.append({"n": n, "chunk_id": cid, "section_path": e["section_path"], "pages": str(pages),
+                          "safety_critical": e["safety_critical"]})
+    refs = [f"[{c['n']}] {' › '.join(c['section_path'])} ({text('pages', lang)} {c['pages']})" for c in citations]
+    md = "\n".join(lines) + f"\n\n**{text('sources', lang)}**\n" + "\n".join(refs)
+    if any(c["safety_critical"] for c in citations):
+        md += f"\n\n{text('safety_note', lang)}"
+    return md, citations

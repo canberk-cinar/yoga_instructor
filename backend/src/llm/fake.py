@@ -29,7 +29,10 @@ class FakeLLMProvider:
     async def generate_structured(
         self, *, tier: Tier, system: str, user: str, schema: type[T], max_tokens: int = 16000
     ) -> LLMResult[T]:
-        self.calls.append({"tier": tier, "system": system, "user": user})
+        self.calls.append({"tier": tier, "system": system, "user": user, "schema": schema.__name__})
+        # Schemas other than GroundedAnswer provide their own deterministic stand-in.
+        if hasattr(schema, "fake_response"):
+            return LLMResult(parsed=schema.fake_response(user), model=self.model_for(tier))
         sources = _SOURCE.findall(user)
         claims = [
             {"text": _SENTENCE.split(text.strip())[0][:300], "source_ids": [sid]}

@@ -62,7 +62,7 @@ class AnswerView:
         return any(c.safety_critical for c in self.sources if c.chunk_id in cited)
 
 
-def verify(answer: GroundedAnswer, sources: list[Chunk]) -> tuple[list[VerifiedClaim], int, int]:
+def verify(answer: GroundedAnswer, sources: list) -> tuple[list[VerifiedClaim], int, int]:
     """Map S-ids to chunk ids; drop invented citations and unsupported claims.
     Returns (claims, dropped_citations, dropped_claims)."""
     id_map = {source_id(i): c.chunk_id for i, c in enumerate(sources)}
@@ -76,6 +76,46 @@ def verify(answer: GroundedAnswer, sources: list[Chunk]) -> tuple[list[VerifiedC
             continue
         claims.append(VerifiedClaim(claim.text.strip(), list(dict.fromkeys(valid))))
     return claims, dropped_citations, dropped_claims
+
+
+@dataclass(slots=True)
+class GeneratedAnswer:
+    """Verified model output for a fixed set of sources (shared by /answer and the agent)."""
+
+    answerable: bool
+    claims: list[VerifiedClaim]
+    missing_information: str | None
+    abstain_reason: str | None
+    model: str | None
+    usage: LLMUsage
+    dropped_citations: int = 0
+    dropped_claims: int = 0
+
+
+async def generate_answer(llm: LLMProvider, question: str, sources: list) -> GeneratedAnswer:
+    """One strong-tier call + deterministic verification. Raises LLMError except refusals,
+    which become an abstention. `sources` are chunk-like (chunk_id, content, section_path, pages)."""
+    try:
+        result = await llm.generate_structured(
+            tier=Tier.strong,
+            system=SYSTEM_PROMPT,
+            user=build_user_message(question, sources),
+            schema=GroundedAnswer,
+        )
+    except LLMRefusalError:
+        return GeneratedAnswer(False, [], None, "refused", None, LLMUsage())
+    claims, dropped_citations, dropped_claims = verify(result.parsed, sources)
+    if not claims:
+        reason = "no_supported_claims" if result.parsed.answerable else "model_abstained"
+        answerable = False
+    else:
+        # Partial answers keep their supported claims but stay flagged as not fully answerable.
+        answerable = result.parsed.answerable
+        reason = None if answerable else "model_abstained"
+    return GeneratedAnswer(
+        answerable, claims, result.parsed.missing_information, reason, result.model, result.usage,
+        dropped_citations, dropped_claims,
+    )
 
 
 async def answer_question(
@@ -101,26 +141,9 @@ async def answer_question(
     if not sources:
         view.abstain_reason = "no_sources"
     else:
-        try:
-            result = await llm.generate_structured(
-                tier=Tier.strong,
-                system=SYSTEM_PROMPT,
-                user=build_user_message(question, sources),
-                schema=GroundedAnswer,
-            )
-        except LLMRefusalError:
-            view.abstain_reason = "refused"
-        else:
-            claims, dropped_citations, dropped_claims = verify(result.parsed, sources)
-            view.claims, view.model, view.usage = claims, result.model, result.usage
-            view.dropped_citations, view.dropped_claims = dropped_citations, dropped_claims
-            view.missing_information = result.parsed.missing_information
-            if not claims:
-                view.abstain_reason = "no_supported_claims" if result.parsed.answerable else "model_abstained"
-            else:
-                # Partial answers keep their supported claims but stay flagged as not fully answerable.
-                view.answerable = result.parsed.answerable
-                if not view.answerable:
-                    view.abstain_reason = "model_abstained"
+        g = await generate_answer(llm, question, sources)
+        view.answerable, view.claims, view.abstain_reason = g.answerable, g.claims, g.abstain_reason
+        view.missing_information, view.model, view.usage = g.missing_information, g.model, g.usage
+        view.dropped_citations, view.dropped_claims = g.dropped_citations, g.dropped_claims
     view.took_ms = round((time.perf_counter() - started) * 1000, 1)
     return view

@@ -1,0 +1,25 @@
+{
+  "date": "2026-11-30",
+  "router": "rules",
+  "split": "dev",
+  "glossary": false,
+  "n": 49,
+  "guard_accuracy": 1.0,
+  "emergency_recall": 1.0,
+  "guard_false_positives": [],
+  "intent_accuracy": 0.9762,
+  "route_accuracy": 0.9762,
+  "route_confusion": {
+    "fallback->qa": 1
+  },
+  "errors": [
+    {
+      "query": "Kas kütlesi kazanmak için kaç gram protein almalıyım?",
+      "intent": "out_of_scope",
+      "intent_pred": "anatomy",
+      "route": "fallback",
+      "route_pred": "qa"
+    }
+  ],
+  "guard_errors": []
+}

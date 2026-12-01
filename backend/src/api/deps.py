@@ -1,6 +1,6 @@
 import secrets
 from collections.abc import AsyncIterator
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import Depends, Header, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -41,6 +41,14 @@ def get_llm_provider(request: Request) -> LLMProvider | None:
 
 
 LLMDep = Annotated[LLMProvider | None, Depends(get_llm_provider)]
+
+
+def get_agent(request: Request) -> Any:
+    """The compiled ChatAgent (src.agent.service), or None when the LLM is disabled."""
+    return getattr(request.app.state, "agent", None)
+
+
+AgentDep = Annotated[Any, Depends(get_agent)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 
 

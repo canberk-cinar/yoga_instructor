@@ -43,6 +43,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
         app.state.llm = get_llm(settings)  # no network call here; credentials are checked on first use
         log.info("LLM provider: %s (strong=%s)", app.state.llm.name, app.state.llm.model_for(Tier.strong))
+    app.state.agent = None
+    if app.state.llm is not None:
+        from src.agent.graph import AgentContext
+        from src.agent.service import ChatAgent
+
+        app.state.agent = ChatAgent(
+            AgentContext(sessionmaker=app.state.sessionmaker, llm=app.state.llm,
+                         embedder=app.state.embedder, bridge=app.state.bridge)
+        )
     log.info("Application started (env=%s)", settings.env)
     try:
         yield
