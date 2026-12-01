@@ -1,20 +1,23 @@
 """LangGraph flow for questions and answers (../../plan.md §2.1, Q&A subset).
 
-    START -> input_guard -+-> emergency_responder ----------------------------+
-                          +-> refusal_responder ------------------------------+
-                          +-> consent_gate (personal health, no LLM call) ----+
-                          +-> router -+-> fallback_responder -----------------+
-                                      +-> consent_gate -> general_mode_responder
-                                      +-> query_planner -> retriever -> evidence_grader
-                                              ^                         |  |  |
-                                              +--- insufficient, try 2 -+  |  +-> abstain_responder
-                                                                           +-> answer_generator
+    START -> input_guard -+-> emergency_responder / refusal_responder --------------------+
+                          +-> privacy_gate -+-> general_mode_responder (blocked) ---------+
+                                            +-> referral_responder (red flag) ------------+
+                                            +-> router -+-> fallback_responder -----------+
+                                                        +-> general_mode_responder -------+
+                                                        +-> query_planner -> retriever -> evidence_grader
+                                                                ^                       |   |   |
+                                                                +-- insufficient, try 2 +   |   +-> abstain_responder
+                                                                                            +-> answer_generator
     every responder / answer -> output_guard -> memory_writer -> END
 
+`privacy_gate` decides what of the message may leave the system (src/privacy/egress.py):
+PII masked; personal health needs both consents (read from the DB, fail-closed) and is
+then coded; uncoded health details block the turn. LLM nodes only ever read
+`outbound_message`, never `message`.
+
 Not here yet: profile_intake (interrupt), safety_screener, lesson_planner,
-illustrator, an LLM-judge verifier. `consent_gate` is fail-closed: there is no
-consent store yet, so personal health and lesson plans always get the general-mode
-reply and no health data reaches the LLM.
+illustrator, an LLM-judge verifier.
 
 Dependencies (DB sessions, models) come from the runtime context, not from the
 state: the state is checkpointed and must stay plain data.
@@ -25,6 +28,7 @@ from __future__ import annotations
 import functools
 import logging
 import time
+import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import asdict, dataclass
 from typing import Any
@@ -35,12 +39,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.agent import planner, responders
 from src.agent.router import route_with_llm
-from src.agent.rules import check_input, detect_lang, mentions_personal_health, rule_route
+from src.agent.rules import check_input, detect_lang, rule_route
 from src.agent.state import AgentState, EvidenceItem, as_sources
 from src.answers.service import generate_answer
 from src.embeddings.base import EmbeddingProvider
 from src.glossary.bridge import QueryBridge
 from src.llm.base import LLMError, LLMProvider
+from src.privacy import consent as consent_repo
+from src.privacy.conditions import ConditionCoder
+from src.privacy.egress import prepare_outbound
 from src.repositories.chunk_repo import ChunkFilters
 from src.services.retrieval import retrieve
 
@@ -60,6 +67,8 @@ class AgentContext:
     llm: LLMProvider
     embedder: EmbeddingProvider | None = None
     bridge: QueryBridge | None = None
+    coder: ConditionCoder | None = None  # None -> every personal health message is blocked (fail-closed)
+    message: str = ""  # this turn's raw text; set per call by ChatAgent.run, never checkpointed
     evidence_threshold: float = EVIDENCE_THRESHOLD
     max_retrieval_attempts: int = MAX_RETRIEVAL_ATTEMPTS
     n_sources: int = N_SOURCES
@@ -99,11 +108,36 @@ def _reply(kind: str, key: str, state: AgentState) -> dict[str, Any]:
 
 @traced("input_guard")
 async def input_guard(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    message = state["message"]
-    update: dict[str, Any] = {"guard": asdict(check_input(message)), "language": detect_lang(message)}
-    if update["guard"]["status"] == "ok" and mentions_personal_health(message):
-        # Personal health text must not reach the LLM without consent (§8.8): route locally.
-        intent, _ = rule_route(message, runtime.context.bridge)
+    message = runtime.context.message
+    return {"guard": {"status": check_input(message).status}, "language": detect_lang(message)}
+
+
+@traced("privacy_gate")
+async def privacy_gate(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
+    ctx = runtime.context
+    message, user_id = ctx.message, state.get("user_id")
+    out = prepare_outbound(message, ctx.coder, health_consent=False)
+    consented, errors = False, state.get("errors", [])
+    if out.blocked == "consent_required" and user_id:
+        try:
+            async with ctx.sessionmaker() as session:
+                consented = await consent_repo.has_health_consent(session, uuid.UUID(user_id))
+        except Exception as exc:  # consent unreadable -> treat as absent (§8.8 item 5)
+            errors = _error(state, "privacy_gate", exc)
+        if consented:
+            out = prepare_outbound(message, ctx.coder, health_consent=True)
+    labels = [ctx.coder.by_code[c] for c in out.red_flags] if ctx.coder else []
+    update: dict[str, Any] = {
+        "outbound_message": out.text,
+        "privacy": {"personal_health": out.personal_health, "consented": consented, "conditions": out.conditions,
+                    "red_flags": out.red_flags, "red_flag_labels": {"tr": [c.tr_label for c in labels],
+                                                                    "en": [c.en_label for c in labels]},
+                    "pii": out.pii, "blocked": out.blocked},
+        "errors": errors,
+    }
+    if out.personal_health:
+        # Routed locally: the message (or its coded form) is not needed by an LLM to pick the branch.
+        intent, _ = rule_route(message, ctx.bridge)
         update |= {"intent": "lesson_plan" if intent == "lesson_plan" else "health_effect",
                    "personal_health_context": True, "route_source": "rules"}
     return update
@@ -113,19 +147,13 @@ async def input_guard(state: AgentState, runtime: Runtime[AgentContext]) -> dict
 async def router(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     ctx = runtime.context
     try:
-        d = await route_with_llm(ctx.llm, state["message"], state.get("messages"))
-        return {"intent": d.intent, "personal_health_context": d.personal_health_context,
-                "language": d.language, "route_source": "llm"}
+        d = await route_with_llm(ctx.llm, state["outbound_message"], state.get("messages"))
+        # `language` stays from input_guard (raw message, local): the router only sees the outbound form.
+        return {"intent": d.intent, "personal_health_context": d.personal_health_context, "route_source": "llm"}
     except LLMError as exc:  # fall back to rules (§2.7): routing must not fail with the LLM
-        intent, personal = rule_route(state["message"], ctx.bridge)
+        intent, personal = rule_route(state["outbound_message"], ctx.bridge)
         return {"intent": intent, "personal_health_context": personal, "route_source": "rules",
                 "errors": _error(state, "router", exc)}
-
-
-@traced("consent_gate")
-async def consent_gate(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    # No consent store yet (§8.8): fail closed.
-    return {"consent": {"health_data": False, "reason": "consent_store_not_implemented"}}
 
 
 @traced("query_planner")
@@ -133,10 +161,10 @@ async def query_planner(state: AgentState, runtime: Runtime[AgentContext]) -> di
     ctx = runtime.context
     attempt = state.get("retrieval_attempts", 0) + 1
     if attempt == 1:
-        return {"queries": planner.first_queries(state["message"], ctx.bridge), "retrieval_attempts": attempt}
+        return {"queries": planner.first_queries(state["outbound_message"], ctx.bridge), "retrieval_attempts": attempt}
     weak = [" > ".join(e["section_path"]) for e in state.get("evidence", [])]
     try:
-        queries = await planner.rewrite_queries(ctx.llm, state["message"], weak)
+        queries = await planner.rewrite_queries(ctx.llm, state["outbound_message"], weak)
     except LLMError as exc:
         return {"queries": [], "retrieval_attempts": attempt, "errors": _error(state, "query_planner", exc)}
     return {"queries": queries, "retrieval_attempts": attempt}
@@ -182,7 +210,7 @@ async def evidence_grader(state: AgentState, runtime: Runtime[AgentContext]) -> 
 async def answer_generator(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     ctx = runtime.context
     try:
-        g = await generate_answer(ctx.llm, state["message"], as_sources(state["evidence"]))
+        g = await generate_answer(ctx.llm, state["outbound_message"], as_sources(state["evidence"]))
     except LLMError as exc:
         return {**_reply("error", "error", state), "errors": _error(state, "answer_generator", exc)}
     draft = {
@@ -212,7 +240,21 @@ async def fallback_responder(state: AgentState, runtime: Runtime[AgentContext]) 
 
 @traced("general_mode_responder")
 async def general_mode_responder(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    return _reply("general_mode", "lesson_plan" if state["intent"] == "lesson_plan" else "personal_health", state)
+    blocked = state.get("privacy", {}).get("blocked")
+    if blocked == "uncoded_health":
+        key = "uncoded_health"
+    elif state["intent"] == "lesson_plan":
+        key = "lesson_plan"
+    else:
+        key = "personal_health"
+    return _reply("general_mode", key, state)
+
+
+@traced("referral_responder")
+async def referral_responder(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
+    lang = state.get("language", "tr")
+    labels = ", ".join(state["privacy"]["red_flag_labels"].get(lang, []))
+    return {"reply": responders.text("referral", lang).format(conditions=labels), "reply_kind": "referral"}
 
 
 @traced("abstain_responder")
@@ -234,15 +276,17 @@ async def output_guard(state: AgentState, runtime: Runtime[AgentContext]) -> dic
             reply += f" {responders.text('partial', lang)} {draft['missing_information']}"
         return {"reply": reply, "reply_kind": "abstain"}
     md, _ = responders.render_answer(draft, state["evidence"], lang)
+    if state.get("privacy", {}).get("personal_health"):
+        md += f"\n\n{responders.text('general_info', lang)}"
     return {"reply": md, "reply_kind": "answer"}
 
 
 @traced("memory_writer")
 async def memory_writer(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     # Short-term memory only (this thread). Long-term profile memory needs consent (§2.8).
-    # Emergency and consent-gated turns are not stored verbatim: the history is sent to the
-    # LLM router on later turns, and personal health text must not reach it without consent.
-    user = "[redacted]" if state.get("reply_kind") in ("emergency", "general_mode") else state["message"]
+    # Only the outbound form is kept: the router sends history to the LLM on later turns.
+    kind = state.get("reply_kind")
+    user = "[redacted]" if kind in ("emergency", "general_mode", "referral") else state.get("outbound_message") or "[redacted]"
     return {"messages": [{"role": "user", "content": user}, {"role": "assistant", "content": state["reply"]}]}
 
 
@@ -255,8 +299,17 @@ def after_guard(state: AgentState) -> str:
         return "emergency_responder"
     if status == "injection":
         return "refusal_responder"
-    if state.get("personal_health_context"):
-        return "consent_gate"
+    return "privacy_gate"
+
+
+def after_privacy(state: AgentState) -> str:
+    p = state["privacy"]
+    if p["personal_health"] and p["red_flags"]:
+        return "referral_responder"  # local reply, nothing leaves the system, consent or not
+    if p["blocked"]:
+        return "general_mode_responder"
+    if state.get("intent") == "lesson_plan":
+        return "general_mode_responder"  # no lesson planner yet
     return "router"
 
 
@@ -264,8 +317,11 @@ def after_router(state: AgentState) -> str:
     intent = state["intent"]
     if intent in ("chitchat", "out_of_scope"):
         return "fallback_responder"
-    if intent == "lesson_plan" or (intent == "health_effect" and state.get("personal_health_context")):
-        return "consent_gate"
+    if intent == "lesson_plan":
+        return "general_mode_responder"
+    # The LLM saw personal health the keyword rules missed: answer only with consent.
+    if intent == "health_effect" and state.get("personal_health_context") and not state["privacy"].get("consented"):
+        return "general_mode_responder"
     return "query_planner"
 
 
@@ -279,20 +335,20 @@ def after_grader(state: AgentState, runtime: Runtime[AgentContext]) -> str:
 
 def build_graph() -> StateGraph:
     g = StateGraph(AgentState, context_schema=AgentContext)
-    for fn in (input_guard, router, consent_gate, query_planner, retriever, evidence_grader, answer_generator,
+    for fn in (input_guard, privacy_gate, router, query_planner, retriever, evidence_grader, answer_generator,
                emergency_responder, refusal_responder, fallback_responder, general_mode_responder,
-               abstain_responder, output_guard, memory_writer):
+               referral_responder, abstain_responder, output_guard, memory_writer):
         g.add_node(fn.__name__, fn)
     g.add_edge(START, "input_guard")
-    g.add_conditional_edges("input_guard", after_guard,
-                            ["emergency_responder", "refusal_responder", "consent_gate", "router"])
-    g.add_conditional_edges("router", after_router, ["fallback_responder", "consent_gate", "query_planner"])
-    g.add_edge("consent_gate", "general_mode_responder")
+    g.add_conditional_edges("input_guard", after_guard, ["emergency_responder", "refusal_responder", "privacy_gate"])
+    g.add_conditional_edges("privacy_gate", after_privacy,
+                            ["referral_responder", "general_mode_responder", "router"])
+    g.add_conditional_edges("router", after_router, ["fallback_responder", "general_mode_responder", "query_planner"])
     g.add_edge("query_planner", "retriever")
     g.add_edge("retriever", "evidence_grader")
     g.add_conditional_edges("evidence_grader", after_grader, ["answer_generator", "query_planner", "abstain_responder"])
     for n in ("emergency_responder", "refusal_responder", "fallback_responder", "general_mode_responder",
-              "abstain_responder", "answer_generator"):
+              "referral_responder", "abstain_responder", "answer_generator"):
         g.add_edge(n, "output_guard")
     g.add_edge("output_guard", "memory_writer")
     g.add_edge("memory_writer", END)

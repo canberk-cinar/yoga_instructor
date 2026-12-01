@@ -57,6 +57,9 @@ class Settings(BaseSettings):
     # Optional: without it the SDK falls back to ANTHROPIC_API_KEY / `ant auth` profiles.
     anthropic_api_key: SecretStr | None = None
 
+    # Agent (Phase 9-10): where chat threads are kept. "memory" loses them on restart.
+    agent_checkpointer: Literal["postgres", "memory"] = "postgres"
+
 
 @lru_cache
 def get_settings() -> Settings:

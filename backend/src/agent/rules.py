@@ -69,14 +69,19 @@ def check_input(message: str) -> GuardVerdict:
 # --- language --------------------------------------------------------------
 
 _TR_CHARS = set("çğıöşüÇĞİÖŞÜ")
-_TR_WORDS = {"ve", "bir", "mi", "mı", "mu", "mü", "ne", "nasıl", "nedir", "hangi", "için", "bana", "benim", "var",
-             "merhaba", "selam", "teşekkürler", "sen", "kimsin", "günaydın", "olur", "yapar", "misin", "mısın"}
+# Compared after folding (normalize): question particles, frequent verbs and function words.
+_TR_WORDS = {"ve", "bir", "bu", "su", "mi", "mu", "ne", "nasil", "neden", "nedir", "hangi", "icin", "ile", "ama",
+             "cok", "daha", "bana", "beni", "benim", "sen", "var", "yok", "olur", "oldum", "merhaba", "selam",
+             "tesekkurler", "kimsin", "gunaydin", "yapar", "yapabilir", "misin", "miyim", "muyum", "miyiz",
+             "musun", "olabilir", "uygun", "pozu", "pozunda", "durusu", "nefes"}
 
 
 def detect_lang(text: str) -> Lang:
+    """Local and deterministic: the reply language must not depend on what the LLM saw
+    (it may only see a coded, partly English form of the message)."""
     if any(c in _TR_CHARS for c in text):
         return "tr"
-    words = set(re.findall(r"\w+", text.lower()))
+    words = set(re.findall(r"[a-z]+", normalize(text)))
     return "tr" if words & _TR_WORDS else "en"
 
 

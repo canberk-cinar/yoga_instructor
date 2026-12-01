@@ -49,12 +49,31 @@ T: dict[str, dict[str, str]] = {
               "level is boat pose?\"",
     },
     "personal_health": {
-        "tr": "Kişisel sağlık durumuna göre değerlendirme yapamıyorum; bunun için açık rıza ve güvenlik "
-              "kontrolleri henüz hazır değil. Lütfen bir sağlık profesyoneline danış. İstersen kaynaklardaki "
+        "tr": "Kişisel sağlık bilgisi içeren mesajları ancak açık rızan varsa işleyebiliyorum; rıza vermediğin "
+              "için mesajın işlenmedi. Lütfen bir sağlık profesyoneline danış. İstersen kaynaklardaki "
               "genel uyarıları sorabilirsin; örneğin \"Yüksek tansiyonda ters duruşlarla ilgili uyarılar neler?\"",
-        "en": "I can't assess your personal health situation: the consent and safety checks this needs are not "
-              "ready yet. Please consult a health professional. You can ask about the general cautions in my "
+        "en": "I can only process messages with personal health information if you have given explicit consent; "
+              "without it your message was not processed. Please consult a health professional. You can ask about the general cautions in my "
               "sources, e.g. \"What are the cautions for inversions with high blood pressure?\"",
+    },
+    "uncoded_health": {
+        "tr": "Mesajındaki sağlık ayrıntılarını (ör. ilaç, doktor, tedavi bilgisi) güvenli biçimde işleyemiyorum, "
+              "bu yüzden mesajın işlenmedi. Bu ayrıntılar olmadan, yalnızca durumunu belirterek sorabilirsin; "
+              "örneğin \"Yüksek tansiyonum var, baş duruşu yapabilir miyim?\"",
+        "en": "I can't safely process the health details in your message (e.g. medication, doctor or treatment), so "
+              "it was not processed. You can ask again without those details, stating only your condition.",
+    },
+    "referral": {
+        "tr": "Belirttiğin durum ({conditions}) için yoga önerisi veremiyorum. Lütfen pratiğe başlamadan ya da "
+              "devam etmeden önce bir sağlık profesyoneline danış.",
+        "en": "I can't give yoga advice for the condition you mentioned ({conditions}). Please consult a health "
+              "professional before you start or continue practising.",
+    },
+    "general_info": {
+        "tr": "ℹ️ Bu, kaynaklardaki genel bilgidir; senin durumuna özel bir öneri değildir. Kişisel durumun için bir "
+              "sağlık profesyoneline danış.",
+        "en": "ℹ️ This is general information from my sources, not advice for your situation. Consult a health "
+              "professional about your own case.",
     },
     "abstain": {
         "tr": "Bu soruya kaynaklarımda yeterli bilgi bulamadım.",

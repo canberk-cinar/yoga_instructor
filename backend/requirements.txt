@@ -9,6 +9,9 @@ pydantic-settings==2.16.3
 # LLM
 anthropic==2.14.0
 langgraph==1.2.24
+langgraph-checkpoint-postgres==3.2.1
+psycopg==3.3.9  # needs system libpq (no binary wheel for Python 3.14)
+psycopg-pool==3.3.3
 
 # Database
 sqlalchemy[asyncio]==2.1.9

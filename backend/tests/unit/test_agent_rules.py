@@ -37,6 +37,8 @@ def test_language_detection():
     assert detect_lang("Tekne pozu hangi seviyede?") == "tr"
     assert detect_lang("Prana ve apana nedir") == "tr"  # no Turkish letters, Turkish words
     assert detect_lang("What does simhasana mean?") == "en"
+    assert detect_lang("Dizimden ameliyat oldum, lotus yapabilir miyim?") == "tr"  # no Turkish letters
+    assert detect_lang("Is headstand okay for me?") == "en"
 
 
 @pytest.mark.parametrize(

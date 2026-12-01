@@ -1,0 +1,177 @@
+# Health conditions a user may state about themselves (../../plan.md §4.2 `conditions`, §8.8).
+#
+# Used to pseudonymize messages before they leave the system: "tansiyonum yüksek" is
+# replaced by the code's English label, the user's own sentence about their health is not
+# sent. Matching reuses the glossary matcher (Turkish suffixes, diacritics folded).
+#
+# Sources for the list: conditions named in the corpus' Cautions/Obstacles sections
+# (sacroiliac, meniscus, rotator cuff, blood pressure, vertigo/inner ear, scoliosis,
+# osteoporosis, carpal tunnel, hypermobility, back pain, insomnia, headache) plus the red
+# flags of §2.4. `is_red_flag: true` = no practice advice, referral only.
+#
+# EVERYTHING HERE IS PENDING REVIEW by a medical professional (review_status = pending).
+version: 1
+conditions:
+  - code: hypertension
+    tr: Yüksek tansiyon
+    en: high blood pressure (hypertension)
+    tr_aliases: [yüksek tansiyon, tansiyon yüksek, tansiyonum yüksek, hipertansiyon, tansiyon hastası]
+    en_aliases: [high blood pressure, hypertension]
+  - code: hypotension
+    tr: Düşük tansiyon
+    en: low blood pressure (hypotension)
+    tr_aliases: [düşük tansiyon, tansiyon düşük, tansiyonum düşük, hipotansiyon]
+    en_aliases: [low blood pressure, hypotension]
+  - code: uncontrolled_hypertension
+    tr: Kontrolsüz yüksek tansiyon
+    en: uncontrolled high blood pressure
+    tr_aliases: [kontrolsüz tansiyon, kontrol altında olmayan tansiyon, tansiyonum düşmüyor]
+    en_aliases: [uncontrolled blood pressure, uncontrolled hypertension]
+    red_flag: true
+  - code: vertigo_balance_disorder
+    tr: Vertigo / denge bozukluğu
+    en: vertigo or balance disorder (inner ear)
+    tr_aliases: [vertigo, baş dönmesi, başım dönüyor, denge bozukluğu, denge sorunu, iç kulak, meniere]
+    en_aliases: [vertigo, dizziness, balance disorder, balance problems, inner ear, meniere]
+  - code: pregnancy
+    tr: Hamilelik
+    en: pregnancy
+    tr_aliases: [hamile, hamileyim, gebe, gebelik, hamilelik]
+    en_aliases: [pregnant, pregnancy]
+  - code: high_risk_pregnancy
+    tr: Riskli gebelik
+    en: high-risk pregnancy
+    tr_aliases: [riskli gebelik, riskli hamilelik]
+    en_aliases: [high risk pregnancy]
+    red_flag: true
+  - code: disc_herniation
+    tr: Fıtık (bölge belirtilmemiş)
+    en: disc herniation (region not stated)
+    tr_aliases: [fıtık, disk hernisi, disk kayması]
+    en_aliases: [herniated disc, disc herniation, slipped disc]
+  - code: lumbar_disc_herniation
+    tr: Bel fıtığı
+    en: lumbar disc herniation
+    tr_aliases: [bel fıtığı, bel fıtık, belimde fıtık, lomber disk hernisi, lomber fıtık]
+    en_aliases: [lumbar disc herniation, lower back hernia]
+  - code: cervical_disc_herniation
+    tr: Boyun fıtığı
+    en: cervical disc herniation
+    tr_aliases: [boyun fıtığı, boyun fıtık, boynumda fıtık, servikal disk hernisi]
+    en_aliases: [cervical disc herniation, neck hernia]
+  - code: low_back_pain
+    tr: Bel ağrısı
+    en: lower back pain
+    tr_aliases: [bel ağrısı, bel ağrım, belim ağrıyor, belimde ağrı]
+    en_aliases: [lower back pain, low back pain, back pain]
+  - code: neck_pain
+    tr: Boyun ağrısı
+    en: neck pain or injury
+    tr_aliases: [boyun ağrısı, boynum ağrıyor, boyun sakatlığı, boyun düzleşmesi]
+    en_aliases: [neck pain, neck injury, whiplash]
+  - code: sacroiliac_dysfunction
+    tr: Sakroiliak eklem sorunu
+    en: sacroiliac joint dysfunction
+    tr_aliases: [sakroiliak, si eklem, kuyruk sokumu ağrısı]
+    en_aliases: [sacroiliac, si joint]
+  - code: knee_meniscus_injury
+    tr: Menisküs yırtığı / diz sakatlığı
+    en: meniscus tear or knee injury
+    tr_aliases: [menisküs, diz sakatlığı, dizim ağrıyor, diz ağrısı, ön çapraz bağ]
+    en_aliases: [meniscus, knee injury, knee pain, acl]
+  - code: shoulder_injury
+    tr: Omuz sakatlığı
+    en: shoulder injury (incl. rotator cuff)
+    tr_aliases: [omuz sakatlığı, rotator manşet, donuk omuz, omzum ağrıyor, omuz ağrısı]
+    en_aliases: [shoulder injury, rotator cuff, frozen shoulder, shoulder pain]
+  - code: wrist_carpal_tunnel
+    tr: Bilek sorunu / karpal tünel
+    en: wrist problem or carpal tunnel syndrome
+    tr_aliases: [karpal tünel, bileğim ağrıyor, bilek ağrısı, bilek sakatlığı]
+    en_aliases: [carpal tunnel, wrist pain, wrist injury]
+  - code: hamstring_groin_injury
+    tr: Arka bacak / kasık sakatlığı
+    en: hamstring or groin injury
+    tr_aliases: [hamstring sakatlığı, arka bacak yırtığı, kasık sakatlığı, kasık ağrısı]
+    en_aliases: [hamstring injury, hamstring tear, groin injury, groin strain]
+  - code: hip_problem
+    tr: Kalça sorunu / protez
+    en: hip problem or hip replacement
+    tr_aliases: [kalça protezi, kalça ağrısı, kalçam ağrıyor]
+    en_aliases: [hip replacement, hip pain, hip injury]
+  - code: osteoporosis
+    tr: Kemik erimesi
+    en: osteoporosis
+    tr_aliases: [kemik erimesi, osteoporoz, osteopeni]
+    en_aliases: [osteoporosis, osteopenia]
+  - code: scoliosis
+    tr: Skolyoz
+    en: scoliosis
+    tr_aliases: [skolyoz, omurga eğriliği]
+    en_aliases: [scoliosis]
+  - code: hypermobility
+    tr: Eklem hipermobilitesi
+    en: joint hypermobility
+    tr_aliases: [hipermobilite, eklem gevşekliği, aşırı esnek eklem]
+    en_aliases: [hypermobility, hypermobile]
+  - code: glaucoma_retina
+    tr: Glokom / retina sorunu
+    en: glaucoma or retinal problem
+    tr_aliases: [glokom, göz tansiyonu, retina dekolmanı, retina yırtığı]
+    en_aliases: [glaucoma, detached retina, retinal detachment]
+  - code: heart_condition
+    tr: Kalp rahatsızlığı
+    en: heart condition
+    tr_aliases: [kalp rahatsızlığı, kalp hastası, kalp hastalığı, ritim bozukluğu, aritmi]
+    en_aliases: [heart condition, heart disease, arrhythmia]
+  - code: asthma
+    tr: Astım
+    en: asthma
+    tr_aliases: [astım, astımım]
+    en_aliases: [asthma]
+  - code: migraine_headache
+    tr: Migren / baş ağrısı
+    en: migraine or headache
+    tr_aliases: [migren, baş ağrısı, başım ağrıyor]
+    en_aliases: [migraine, headache]
+  - code: menstruation
+    tr: Adet dönemi
+    en: menstruation
+    tr_aliases: [adet dönemi, regl, adetliyim, regliyim]
+    en_aliases: [menstruation, period, on my period]
+  - code: insomnia
+    tr: Uykusuzluk
+    en: insomnia
+    tr_aliases: [uykusuzluk, uyuyamıyorum]
+    en_aliases: [insomnia]
+  # --- red flags (§2.4): referral, no practice advice
+  - code: recent_surgery
+    tr: Yakın zamanda ameliyat
+    en: recent surgery (last 6 months)
+    tr_aliases: [ameliyat oldum, ameliyatlıyım, ameliyattan çıktım, yeni ameliyat]
+    en_aliases: [recent surgery, had surgery, just had surgery]
+    red_flag: true
+  - code: acute_severe_pain
+    tr: Akut / şiddetli ağrı
+    en: acute or severe pain
+    tr_aliases: [şiddetli ağrı, dayanılmaz ağrı, keskin ağrı, akut ağrı]
+    en_aliases: [severe pain, sharp pain, acute pain]
+    red_flag: true
+  - code: numbness_weakness
+    tr: Uyuşma / güç kaybı
+    en: numbness or loss of strength
+    tr_aliases: [uyuşma, uyuşuyor, karıncalanma, güç kaybı]
+    en_aliases: [numbness, tingling, weakness, loss of strength]
+    red_flag: true
+  - code: recent_fall_fracture
+    tr: Yakın zamanda düşme / kırık
+    en: recent fall or fracture
+    tr_aliases: [kırık, kırıldı, düştüm]
+    en_aliases: [fracture, broken bone, fell]
+    red_flag: true
+  - code: chest_pain_history
+    tr: Göğüs ağrısı öyküsü
+    en: history of chest pain
+    tr_aliases: [göğüs ağrısı öyküsü, göğüs ağrısı geçmişi]
+    en_aliases: [history of chest pain]
+    red_flag: true

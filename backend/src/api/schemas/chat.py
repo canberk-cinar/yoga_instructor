@@ -11,6 +11,9 @@ class ChatRequest(BaseModel):
     thread_id: str | None = Field(
         None, pattern=r"^[A-Za-z0-9_-]{1,64}$", description="Continue a conversation; omitted = new thread"
     )
+    user_id: uuid.UUID | None = Field(
+        None, description="Pseudonymous user id; needed for consent. Anonymous = no personal health processing"
+    )
 
 
 class CitationOut(BaseModel):
@@ -24,10 +27,14 @@ class CitationOut(BaseModel):
 class ChatResponse(BaseModel):
     thread_id: str
     reply: str = Field(description="Markdown; citations as [n]")
-    reply_kind: str = Field(description="answer | abstain | emergency | refusal | fallback | general_mode | error")
+    reply_kind: str = Field(description="answer | abstain | emergency | refusal | fallback | general_mode | referral | error"
+    )
     language: str
     intent: str | None
     personal_health_context: bool
+    privacy: dict[str, Any] = Field(
+        description="personal_health, consented, conditions (codes), red_flags, pii (kinds masked), blocked"
+    )
     route_source: str | None = Field(description="llm | rules (rules = LLM router failed)")
     citations: list[CitationOut]
     sufficiency: dict[str, Any]
@@ -36,3 +43,31 @@ class ChatResponse(BaseModel):
     model: str | None
     trace: list[dict[str, Any]]
     errors: list[dict[str, str]]
+
+
+# --- consent -------------------------------------------------------------------
+
+
+class ConsentTextOut(BaseModel):
+    scope: str
+    version: str
+    lang: str
+    sha256: str
+    text: str
+
+
+class ConsentGrantIn(BaseModel):
+    scope: str = Field(pattern=r"^(health_data|cross_border_llm)$")
+    text_version: str
+    text_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+class ConsentStatusOut(BaseModel):
+    user_id: uuid.UUID
+    scopes: dict[str, dict[str, Any]] = Field(description="active consents per scope: text_version, granted_at")
+    health_processing_allowed: bool
+
+
+class ErasureOut(BaseModel):
+    withdrawn: int
+    threads_deleted: int

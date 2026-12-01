@@ -1,6 +1,6 @@
 import logging
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 import anyio.to_thread
 from fastapi import FastAPI
@@ -44,17 +44,31 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.llm = get_llm(settings)  # no network call here; credentials are checked on first use
         log.info("LLM provider: %s (strong=%s)", app.state.llm.name, app.state.llm.model_for(Tier.strong))
     app.state.agent = None
+    stack = AsyncExitStack()
     if app.state.llm is not None:
         from src.agent.graph import AgentContext
-        from src.agent.service import ChatAgent
+        from src.agent.service import ChatAgent, postgres_checkpointer
+        from src.privacy.conditions import ConditionCoder
+        from src.privacy.repo import load_conditions
 
+        async with app.state.sessionmaker() as session:
+            conditions = await load_conditions(session)
+        # No conditions loaded -> coder None -> personal health is always blocked (fail-closed).
+        coder = ConditionCoder(conditions) if conditions else None
+        log.info("Condition coder: %d conditions", len(conditions))
+        checkpointer = None
+        if settings.agent_checkpointer == "postgres":
+            checkpointer = await stack.enter_async_context(postgres_checkpointer(settings.database_url))
         app.state.agent = ChatAgent(
             AgentContext(sessionmaker=app.state.sessionmaker, llm=app.state.llm,
-                         embedder=app.state.embedder, bridge=app.state.bridge)
+                         embedder=app.state.embedder, bridge=app.state.bridge, coder=coder),
+            checkpointer=checkpointer,
         )
+        log.info("Chat agent ready (checkpointer=%s)", settings.agent_checkpointer)
     log.info("Application started (env=%s)", settings.env)
     try:
         yield
     finally:
+        await stack.aclose()
         await engine.dispose()
         log.info("Database connections closed")

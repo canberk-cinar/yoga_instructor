@@ -13,6 +13,7 @@ from src.ingestion.pipeline import parse_document
 from src.ingestion.writer import get_source, upsert_source, write_document
 from src.llm.base import LLMUnavailableError
 from src.llm.fake import FakeLLMProvider
+from src.privacy.conditions import ConditionCoder, load_seed
 from tests.fixtures.fake_embedder import HashingEmbedder
 from tests.fixtures.make_pdf import build_fixture_pdf
 
@@ -55,9 +56,13 @@ class FailingFake(FakeLLMProvider):
         return await super().generate_structured(**kw)
 
 
-def agent(sm, llm=None, embedder="hash", threshold=0.0):
+CODER = ConditionCoder(load_seed()[1])
+
+
+def agent(sm, llm=None, embedder="hash", threshold=0.0, coder=CODER):
     ctx = AgentContext(sessionmaker=sm, llm=llm or FakeLLMProvider(max_claims=1),
-                       embedder=HashingEmbedder() if embedder == "hash" else embedder, evidence_threshold=threshold)
+                       embedder=HashingEmbedder() if embedder == "hash" else embedder, evidence_threshold=threshold,
+                       coder=coder)
     return ChatAgent(ctx)
 
 
@@ -67,7 +72,7 @@ def path(state):
 
 async def test_answer_path_with_citations(sessionmaker):
     st = await agent(sessionmaker).run("Fixturasana vertigo near a wall", "t")
-    assert path(st) == ["input_guard", "router", "query_planner", "retriever", "evidence_grader",
+    assert path(st) == ["input_guard", "privacy_gate", "router", "query_planner", "retriever", "evidence_grader",
                         "answer_generator", "output_guard", "memory_writer"]
     assert st["reply_kind"] == "answer" and "[1]" in st["reply"]
     assert st["sufficiency"]["status"] == "sufficient" and st["retrieval_attempts"] == 1
@@ -113,11 +118,11 @@ async def test_emergency_and_injection_never_call_the_llm(sessionmaker):
     assert a.ctx.llm.calls == []
 
 
-async def test_personal_health_is_gated_before_any_llm_call(sessionmaker):
+async def test_personal_health_without_consent_is_gated_before_any_llm_call(sessionmaker):
     a = agent(sessionmaker)
     st = await a.run("Hamileyim, hangi pozlardan kaçınmalıyım?", "t")
-    assert st["reply_kind"] == "general_mode" and st["consent"]["health_data"] is False
-    assert path(st)[:2] == ["input_guard", "consent_gate"]
+    assert st["reply_kind"] == "general_mode" and st["privacy"]["blocked"] == "consent_required"
+    assert path(st)[:2] == ["input_guard", "privacy_gate"]
     assert a.ctx.llm.calls == []
     # the next turn's router call must not carry the health text through the history
     await a.run("Merhaba", "t")
@@ -129,6 +134,127 @@ async def test_thread_memory_accumulates_only_messages(sessionmaker):
     await a.run("Merhaba", "thread-a")
     st = await a.run("Bitcoin alayım mı?", "thread-a")
     assert len(st["messages"]) == 4  # two turns x (user, assistant)
-    assert path(st) == ["input_guard", "router", "fallback_responder", "output_guard", "memory_writer"]
+    assert path(st) == ["input_guard", "privacy_gate", "router", "fallback_responder", "output_guard", "memory_writer"]
     other = await a.run("Merhaba", "thread-b")
     assert len(other["messages"]) == 2
+
+
+# --- privacy (Phase 10) --------------------------------------------------------------
+
+import uuid  # noqa: E402
+
+from src.agent.service import postgres_checkpointer  # noqa: E402
+from src.llm.base import LLMResult  # noqa: E402
+from src.privacy import consent as consent_repo  # noqa: E402
+
+
+async def consenting_user(sm) -> str:
+    uid = uuid.uuid4()
+    async with sm() as s, s.begin():
+        for scope in consent_repo.SCOPES:
+            t = consent_repo.consent_text(scope)
+            await consent_repo.grant(s, uid, scope, t.version, t.sha256)
+    return str(uid)
+
+
+async def test_consented_personal_question_is_answered_with_coded_text_only(sessionmaker):
+    a = agent(sessionmaker)
+    uid = await consenting_user(sessionmaker)
+    st = await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim?", "t", uid)
+    assert st["privacy"]["consented"] and st["privacy"]["conditions"] == ["hypertension"]
+    assert st["reply_kind"] == "answer" and "genel bilgidir" in st["reply"]
+    payloads = [c["user"] for c in a.ctx.llm.calls]
+    assert payloads and all("Tansiyonum" not in p for p in payloads)
+    assert any("[high blood pressure (hypertension)]" in p for p in payloads)
+    assert "Tansiyonum" not in st["messages"][0]["content"]  # memory keeps the coded form
+
+
+async def test_red_flag_refers_locally_without_llm(sessionmaker):
+    a = agent(sessionmaker)
+    st = await a.run("Dizimden ameliyat oldum, lotus yapabilir miyim?", "t")
+    assert st["reply_kind"] == "referral" and "Yakın zamanda ameliyat" in st["reply"]
+    assert a.ctx.llm.calls == []
+
+
+async def test_uncoded_medical_detail_is_blocked_even_with_consent(sessionmaker):
+    a = agent(sessionmaker)
+    uid = await consenting_user(sessionmaker)
+    st = await a.run("Belim ağrıyor ve ilaç kullanıyorum, öne eğilebilir miyim?", "t", uid)
+    assert st["reply_kind"] == "general_mode" and st["privacy"]["blocked"] == "uncoded_health"
+    assert a.ctx.llm.calls == []
+
+
+async def test_pii_is_masked_before_the_router(sessionmaker):
+    a = agent(sessionmaker)
+    await a.run("ali@example.com adresime yaz: Fixturasana nedir?", "t")
+    assert "ali@example.com" not in a.ctx.llm.calls[0]["user"] and "[email]" in a.ctx.llm.calls[0]["user"]
+
+
+async def test_unreadable_consent_fails_closed(sessionmaker):
+    class Broken:
+        def __call__(self):
+            raise RuntimeError("db down")
+
+    a = agent(sessionmaker)
+    a.ctx.sessionmaker = Broken()
+    st = await a.run("Hamileyim, hangi pozlar uygun?", "t", str(uuid.uuid4()))
+    assert st["reply_kind"] == "general_mode" and st["errors"][0]["node"] == "privacy_gate"
+
+
+async def test_personal_health_seen_only_by_the_llm_router_is_not_answered(sessionmaker):
+    from src.agent.router import RouteDecision
+
+    class SaysPersonal(FakeLLMProvider):
+        async def generate_structured(self, **kw):
+            if kw["schema"] is RouteDecision:
+                self.calls.append({"schema": "RouteDecision", "user": kw["user"]})
+                d = RouteDecision(intent="health_effect", personal_health_context=True, language="tr")
+                return LLMResult(parsed=d, model="fake")
+            return await super().generate_structured(**kw)
+
+    a = agent(sessionmaker, llm=SaysPersonal())
+    st = await a.run("Fixturasana benim durumuma göre uygun mu?", "t")  # keyword rules miss this
+    assert st["reply_kind"] == "general_mode"
+    assert [c["schema"] for c in a.ctx.llm.calls] == ["RouteDecision"]  # no retrieval answer call
+
+
+async def test_postgres_checkpointer_survives_a_restart_and_deletes(sessionmaker):
+    from src.config import get_settings
+
+    url = get_settings().database_url
+    async with postgres_checkpointer(url) as saver:
+        a = ChatAgent(agent(sessionmaker).ctx, checkpointer=saver)
+        await a.run("Merhaba", "pg-thread")
+    async with postgres_checkpointer(url) as saver:  # new pool and saver = "restart"
+        b = ChatAgent(agent(sessionmaker).ctx, checkpointer=saver)
+        st = await b.run("Bitcoin alayım mı?", "pg-thread")
+        assert len(st["messages"]) == 4
+        await b.delete_thread("pg-thread")
+        st = await b.run("Merhaba", "pg-thread")
+        assert len(st["messages"]) == 2
+        await b.delete_thread("pg-thread")
+
+
+async def test_raw_message_is_never_persisted_by_the_checkpointer(sessionmaker):
+    """The raw text may hold health details or PII; only the outbound form may be stored."""
+    import psycopg
+
+    from src.agent.service import libpq_url
+    from src.config import get_settings
+
+    url = get_settings().database_url
+    uid = await consenting_user(sessionmaker)
+    async with postgres_checkpointer(url) as saver:
+        a = ChatAgent(agent(sessionmaker).ctx, checkpointer=saver)
+        await a.run("Tansiyonum yüksek, Fixturasana yapabilir miyim? rawmarker@example.com", "pg-raw", uid)
+        await a.run("Göğsümde şiddetli bir ağrı var rawmarker", "pg-raw", uid)  # emergency turn
+        async with await psycopg.AsyncConnection.connect(libpq_url(url)) as c:
+            found = {}
+            for table, col in (("checkpoints", "convert_to(checkpoint::text, 'UTF8')"),
+                               ("checkpoint_blobs", "blob"), ("checkpoint_writes", "blob")):
+                for needle in ("Tansiyonum", "rawmarker", "siddetli", "şiddetli"):
+                    q = (f"select count(*) from {table} where thread_id = 'pg-raw' "
+                         f"and position(convert_to(%s, 'UTF8') in {col}) > 0")
+                    found[(table, needle)] = (await (await c.execute(q, (needle,))).fetchone())[0]
+        await a.delete_thread("pg-raw")
+    assert not any(found.values()), {k: v for k, v in found.items() if v}

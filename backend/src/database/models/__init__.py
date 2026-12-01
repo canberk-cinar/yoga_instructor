@@ -13,6 +13,7 @@ from src.database.models.enums import (
     PostureGroup,
     ReviewStatus,
 )
+from src.database.models.privacy import ChatThread, Condition, Consent
 from src.database.models.source import Source
 
 __all__ = [
@@ -21,7 +22,10 @@ __all__ = [
     "Chunk",
     "ChunkAsset",
     "ChunkAssetRole",
+    "ChatThread",
     "ChunkEmbedding",
+    "Condition",
+    "Consent",
     "Collection",
     "DocStatus",
     "Document",

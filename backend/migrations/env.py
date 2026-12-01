@@ -20,10 +20,20 @@ def _database_url() -> str:
     return context.get_x_argument(as_dictionary=True).get("db_url") or get_settings().database_url
 
 
+# Tables owned by LangGraph's Postgres checkpointer (created by AsyncPostgresSaver.setup(),
+# versioned in its own checkpoint_migrations table). Alembic must neither create nor drop them.
+EXTERNAL_TABLES = {"checkpoints", "checkpoint_blobs", "checkpoint_writes", "checkpoint_migrations"}
+
+
+def include_object(obj, name, type_, reflected, compare_to) -> bool:
+    return not (type_ == "table" and name in EXTERNAL_TABLES)
+
+
 def run_migrations_offline() -> None:
     context.configure(
         url=_database_url(),
         target_metadata=target_metadata,
+        include_object=include_object,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
@@ -32,7 +42,9 @@ def run_migrations_offline() -> None:
 
 
 def _do_run_migrations(connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata, compare_type=True)
+    context.configure(
+        connection=connection, target_metadata=target_metadata, compare_type=True, include_object=include_object
+    )
     with context.begin_transaction():
         context.run_migrations()
 

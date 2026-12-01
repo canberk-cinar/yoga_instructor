@@ -107,7 +107,10 @@ class QueryBridge:
         self._index.sort(key=lambda e: -len(e[0]))  # longest alias first
 
     def match(self, query: str) -> list[Match]:
-        q = tokenize(query)
+        return self.match_tokens(tokenize(query))
+
+    def match_tokens(self, q: list[str]) -> list[Match]:
+        """Match on already-tokenized text (callers that need token -> character spans)."""
         covered = [False] * len(q)
         found: list[Match] = []
         for toks, term, alias in self._index:

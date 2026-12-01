@@ -29,29 +29,33 @@ class AgentState(TypedDict, total=False):
     # across turns
     messages: Annotated[list[dict[str, str]], operator.add]  # {"role": "user"|"assistant", "content": ...}
     # this turn
-    message: str
+    user_id: str | None
+    # The raw user text is NOT in the state: the checkpointer persists every step, and the raw
+    # text may hold health details or PII. It reaches the two local nodes that need it
+    # (input_guard, privacy_gate) through the per-turn runtime context (AgentContext.message).
+    outbound_message: str  # what LLM nodes may use: PII masked, health words coded (src/privacy/egress.py)
+    privacy: dict[str, Any]  # {personal_health, consented, conditions, red_flags, red_flag_labels, pii, blocked}
     language: str  # tr | en
-    guard: dict[str, Any]  # {status, matched}
+    guard: dict[str, Any]  # {status} — the matched text is not kept (it may be health text)
     intent: str
     personal_health_context: bool
     route_source: str  # llm | rules
-    consent: dict[str, Any]
     queries: list[str]
     retrieval_attempts: int
     evidence: list[EvidenceItem]
     sufficiency: dict[str, Any]  # {status, top_score, threshold, degraded}
     draft: dict[str, Any] | None  # verified answer: {answerable, claims, missing_information, abstain_reason, model, usage}
     reply: str
-    reply_kind: str  # answer | abstain | emergency | refusal | fallback | general_mode | error
+    reply_kind: str  # answer | abstain | emergency | refusal | fallback | general_mode | referral | error
     trace: list[dict[str, Any]]  # [{node, ms}]
     errors: list[dict[str, str]]  # [{node, type, message}]
 
 
-def turn_input(message: str) -> AgentState:
-    """Input for one turn: the new message plus a reset of every per-turn field."""
+def turn_input(user_id: str | None = None) -> AgentState:
+    """Input for one turn: a reset of every per-turn field (the message itself goes in the context)."""
     return {
-        "message": message, "language": "tr", "guard": {}, "intent": "", "personal_health_context": False,
-        "route_source": "", "consent": {}, "queries": [], "retrieval_attempts": 0, "evidence": [],
+        "user_id": user_id, "outbound_message": "", "privacy": {}, "language": "tr",
+        "guard": {}, "intent": "", "personal_health_context": False, "route_source": "", "queries": [], "retrieval_attempts": 0, "evidence": [],
         "sufficiency": {}, "draft": None, "reply": "", "reply_kind": "", "trace": [], "errors": [],
     }
 
