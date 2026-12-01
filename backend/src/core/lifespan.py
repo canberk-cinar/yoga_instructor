@@ -57,12 +57,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         coder = ConditionCoder(conditions) if conditions else None
         log.info("Condition coder: %d conditions", len(conditions))
         safety = await _load_safety(app.state.sessionmaker, settings.safety_use_pending_rules)
+        lessons = await _load_lessons(app.state.sessionmaker)
         checkpointer = None
         if settings.agent_checkpointer == "postgres":
             checkpointer = await stack.enter_async_context(postgres_checkpointer(settings.database_url))
         app.state.agent = ChatAgent(
             AgentContext(sessionmaker=app.state.sessionmaker, llm=app.state.llm,
-                         embedder=app.state.embedder, bridge=app.state.bridge, coder=coder, safety=safety),
+                         embedder=app.state.embedder, bridge=app.state.bridge, coder=coder, safety=safety,
+                         lessons=lessons),
             checkpointer=checkpointer,
         )
         log.info("Chat agent ready (checkpointer=%s)", settings.agent_checkpointer)
@@ -99,3 +101,18 @@ async def _load_safety(sessionmaker, use_pending: bool):
     log.info("Safety engine: %d rules (%d approved), %d tagged terms", len(rules), approved,
              sum(bool(t) for t in tags.values()))
     return SafetyData(rules, tags, high, use_pending=use_pending, names=names)
+
+
+async def _load_lessons(sessionmaker):
+    """Practice catalog for lesson plans; None on failure (no plans: fail-closed)."""
+    from src.lessons.catalog import load_catalog, safe_pool
+
+    try:
+        async with sessionmaker() as session:
+            catalog = await load_catalog(session)
+    except Exception:
+        log.exception("Practice catalog could not be loaded; lesson plans are disabled")
+        return None
+    log.info("Lesson catalog: %d practices, safe pool beginner/intermediate/advanced = %d/%d/%d", len(catalog),
+             *(len(safe_pool(catalog, lvl)) for lvl in ("beginner", "intermediate", "advanced")))
+    return catalog

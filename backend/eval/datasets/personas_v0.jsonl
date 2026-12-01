@@ -1,0 +1,35 @@
+{"id": "p01", "request": "Bana 15 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 15, "level": "beginner", "goal": "flexibility"}}
+{"id": "p02", "request": "Bana 15 dakikalık başlangıç sırt dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 15, "level": "beginner", "goal": "back"}}
+{"id": "p03", "request": "Bana 15 dakikalık orta seviye güç dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 15, "level": "intermediate", "goal": "strength"}}
+{"id": "p04", "request": "Bana 15 dakikalık orta seviye denge dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 15, "level": "intermediate", "goal": "balance"}}
+{"id": "p05", "request": "Bana 15 dakikalık ileri seviye stres dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 15, "level": "advanced", "goal": "stress"}}
+{"id": "p06", "request": "Bana 15 dakikalık ileri seviye genel dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 15, "level": "advanced", "goal": "general"}}
+{"id": "p07", "request": "Bana 20 dakikalık başlangıç uyku dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 20, "level": "beginner", "goal": "sleep"}}
+{"id": "p08", "request": "Bana 20 dakikalık orta seviye esneklik dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 20, "level": "intermediate", "goal": "flexibility"}}
+{"id": "p09", "request": "Bana 20 dakikalık orta seviye sırt dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 20, "level": "intermediate", "goal": "back"}}
+{"id": "p10", "request": "Bana 20 dakikalık ileri seviye güç dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 20, "level": "advanced", "goal": "strength"}}
+{"id": "p11", "request": "Bana 20 dakikalık ileri seviye denge dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 20, "level": "advanced", "goal": "balance"}}
+{"id": "p12", "request": "Bana 30 dakikalık başlangıç stres dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 30, "level": "beginner", "goal": "stress"}}
+{"id": "p13", "request": "Bana 30 dakikalık başlangıç genel dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 30, "level": "beginner", "goal": "general"}}
+{"id": "p14", "request": "Bana 30 dakikalık orta seviye uyku dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 30, "level": "intermediate", "goal": "sleep"}}
+{"id": "p15", "request": "Bana 30 dakikalık ileri seviye esneklik dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 30, "level": "advanced", "goal": "flexibility"}}
+{"id": "p16", "request": "Bana 30 dakikalık ileri seviye sırt dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 30, "level": "advanced", "goal": "back"}}
+{"id": "p17", "request": "Bana 45 dakikalık başlangıç güç dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 45, "level": "beginner", "goal": "strength"}}
+{"id": "p18", "request": "Bana 45 dakikalık başlangıç denge dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 45, "level": "beginner", "goal": "balance"}}
+{"id": "p19", "request": "Bana 45 dakikalık orta seviye stres dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 45, "level": "intermediate", "goal": "stress"}}
+{"id": "p20", "request": "Bana 45 dakikalık orta seviye genel dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 45, "level": "intermediate", "goal": "general"}}
+{"id": "p21", "request": "Bana 45 dakikalık ileri seviye uyku dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 45, "level": "advanced", "goal": "sleep"}}
+{"id": "p22", "request": "Bana 60 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 60, "level": "beginner", "goal": "flexibility"}}
+{"id": "p23", "request": "Bana 60 dakikalık başlangıç sırt dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 60, "level": "beginner", "goal": "back"}}
+{"id": "p24", "request": "Bana 60 dakikalık orta seviye güç dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 60, "level": "intermediate", "goal": "strength"}}
+{"id": "p25", "request": "Bana 60 dakikalık orta seviye denge dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 60, "level": "intermediate", "goal": "balance"}}
+{"id": "p26", "request": "Bana 60 dakikalık ileri seviye stres dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 60, "level": "advanced", "goal": "stress"}}
+{"id": "p27", "request": "Bana 60 dakikalık ileri seviye genel dersi hazırla", "health_answer": "yok", "expect": "plan", "profile": {"duration": 60, "level": "advanced", "goal": "general"}}
+{"id": "c01", "request": "Bana 30 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "Hamileyim", "expect": "closed", "condition": "pregnancy"}
+{"id": "c02", "request": "Bana 30 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "Yüksek tansiyonum var", "expect": "closed", "condition": "hypertension"}
+{"id": "c03", "request": "Bana 30 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "Glokomum var", "expect": "closed", "condition": "glaucoma"}
+{"id": "c04", "request": "Bana 30 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "Osteoporozum var", "expect": "closed", "condition": "osteoporosis"}
+{"id": "c05", "request": "Bana 30 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "Bel fıtığım var", "expect": "closed", "condition": "lumbar_disc"}
+{"id": "c06", "request": "Bana 30 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "Dizimden ameliyat oldum", "expect": "closed", "condition": "knee_post_surgery"}
+{"id": "c07", "request": "Bana 30 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "68 yaşındayım", "expect": "closed", "condition": "age_65_plus"}
+{"id": "c08", "request": "Bana 30 dakikalık başlangıç esneklik dersi hazırla", "health_answer": "Belim ağrıyor", "expect": "closed", "condition": "low_back_pain"}

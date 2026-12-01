@@ -103,6 +103,29 @@ T: dict[str, dict[str, str]] = {
               "pregnant, consult your doctor before practising. Stop at once if you feel pain, dizziness or "
               "shortness of breath.",
     },
+    "intake_intro": {"tr": "Dersini hazırlamadan önce birkaç şey sormam gerekiyor:",
+                     "en": "Before I plan your class I need to ask a few things:"},
+    "intake_cancelled": {"tr": "Tamam, ders planını iptal ettim.", "en": "OK, I cancelled the lesson plan."},
+    "lesson_health_closed": {
+        "tr": "Bir sağlık durumu, hamilelik ya da 65 yaş üstü bildirdiğin için şu an kişiye özel ders planı "
+              "hazırlayamıyorum: bunun için uzman onaylı güvenlik kuralları gerekiyor. Lütfen pratiğe başlamadan önce "
+              "bir sağlık profesyoneline danış.",
+        "en": "Because you reported a health condition, pregnancy or being over 65, I can't prepare a personal "
+              "lesson plan yet: that needs expert-approved safety rules. Please consult a health professional "
+              "before you practise.",
+    },
+    "lesson_health_unknown": {
+        "tr": "Sağlık durumunu öğrenmeden ders planı hazırlayamıyorum. İstersen yeniden \"ders planı\" iste ve "
+              "sağlık sorusunu cevapla (\"yok\" yazman yeterli).",
+        "en": "I can't prepare a plan without knowing about your health. Ask for a lesson plan again and answer "
+              "the health question (\"none\" is fine).",
+    },
+    "lesson_safe_mode": {
+        "tr": "Bu plan, sağlık sorunu bildirmeyen yetişkinler için yalnızca düşük riskli pozlardan oluşur (ters "
+              "duruş, derin eğilme ve burgu içermez). Her pozun kaynağı numarasıyla verilmiştir.",
+        "en": "This plan uses only low-risk poses for adults without health conditions (no inversions, deep bends "
+              "or twists). Each pose links to its source.",
+    },
     "abstain": {
         "tr": "Bu soruya kaynaklarımda yeterli bilgi bulamadım.",
         "en": "I could not find enough information in my sources to answer this.",

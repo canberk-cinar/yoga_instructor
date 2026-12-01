@@ -46,6 +46,8 @@ async def chat(agent: AgentDep, session: SessionDep, req: ChatRequest) -> ChatRe
     citations = []
     if st.get("reply_kind") == "answer" and draft:
         _, citations = render_answer(draft, st["evidence"], st.get("language", "tr"))
+    elif st.get("reply_kind") == "lesson_plan":
+        citations = st["lesson"].get("citations", [])
     return ChatResponse(
         thread_id=thread_id,
         reply=st["reply"],
@@ -58,6 +60,8 @@ async def chat(agent: AgentDep, session: SessionDep, req: ChatRequest) -> ChatRe
         citations=[CitationOut(**c) for c in citations],
         sufficiency=st.get("sufficiency", {}),
         safety=st.get("safety") or {},
+        lesson={k: v for k, v in (st.get("lesson") or {}).items() if k != "citations"},
+        intake=st.get("intake") or {},
         removed_claims=draft.get("removed_claims", []),
         retrieval_attempts=st.get("retrieval_attempts", 0),
         abstain_reason=draft.get("abstain_reason"),

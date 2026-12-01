@@ -28,6 +28,8 @@ class EvidenceItem(TypedDict):
 class AgentState(TypedDict, total=False):
     # across turns
     messages: Annotated[list[dict[str, str]], operator.add]  # {"role": "user"|"assistant", "content": ...}
+    thread_language: str  # last detected language; kept for short answers without a signal ("20", "iptal")
+    intake: dict[str, Any]  # lesson-plan intake across turns: {active, rounds, profile} — parsed fields only
     # this turn
     user_id: str | None
     # The raw user text is NOT in the state: the checkpointer persists every step, and the raw
@@ -44,10 +46,11 @@ class AgentState(TypedDict, total=False):
     retrieval_attempts: int
     evidence: list[EvidenceItem]
     sufficiency: dict[str, Any]  # {status, top_score, threshold, degraded}
+    lesson: dict[str, Any]  # lesson plan of this turn: {plan, source, attempts, violations, profile, defaulted}
     safety: dict[str, Any]  # screener result: {mode, decisions, uncovered_conditions, practices, ...}
     draft: dict[str, Any] | None  # verified answer: {answerable, claims, missing_information, abstain_reason, model, usage}
     reply: str
-    reply_kind: str  # answer | abstain | emergency | refusal | fallback | general_mode | referral | error
+    reply_kind: str  # answer | lesson_plan | question | abstain | emergency | refusal | fallback | general_mode | referral | error
     trace: list[dict[str, Any]]  # [{node, ms}]
     errors: list[dict[str, str]]  # [{node, type, message}]
 
@@ -57,7 +60,7 @@ def turn_input(user_id: str | None = None) -> AgentState:
     return {
         "user_id": user_id, "outbound_message": "", "privacy": {}, "language": "tr",
         "guard": {}, "intent": "", "personal_health_context": False, "route_source": "", "queries": [], "retrieval_attempts": 0, "evidence": [],
-        "sufficiency": {}, "safety": {}, "draft": None, "reply": "", "reply_kind": "", "trace": [], "errors": [],
+        "sufficiency": {}, "safety": {}, "lesson": {}, "draft": None, "reply": "", "reply_kind": "", "trace": [], "errors": [],
     }
 
 

@@ -40,6 +40,8 @@ def test_language_detection():
     assert detect_lang("Dizimden ameliyat oldum, lotus yapabilir miyim?") == "tr"  # no Turkish letters
     assert detect_lang("Is headstand okay for me?") == "en"
     assert detect_lang("Fixturasana vertigo riskleri nelerdir?") == "tr"
+    assert detect_lang("45", previous="tr") == "tr" and detect_lang("45") == "en"  # no signal: keep the thread's
+    assert detect_lang("iptal", previous="en") == "tr"
 
 
 @pytest.mark.parametrize(

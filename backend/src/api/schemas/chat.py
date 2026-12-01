@@ -39,6 +39,10 @@ class ChatResponse(BaseModel):
     citations: list[CitationOut]
     sufficiency: dict[str, Any]
     safety: dict[str, Any] = Field(description="Screener result for consented personal-health questions: mode, decisions")
+    lesson: dict[str, Any] = Field(
+        description="Lesson plan turn: profile, defaulted fields, plan, source (llm|baseline), attempts, violations"
+    )
+    intake: dict[str, Any] = Field(description="Open lesson intake: rounds asked, fields collected so far")
     removed_claims: list[dict[str, str]] = Field(description="Claims dropped by the output guard, with the reason")
     retrieval_attempts: int
     abstain_reason: str | None

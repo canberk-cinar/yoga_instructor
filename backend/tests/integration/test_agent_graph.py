@@ -20,6 +20,7 @@ from src.safety.engine import Rule
 from src.safety.repo import load_risk_tag_seed
 from src.safety.runtime import SafetyData
 from tests.fixtures.fake_embedder import HashingEmbedder
+from tests.fixtures.lesson_catalog import CATALOG as LESSON_CATALOG
 from tests.fixtures.make_pdf import build_fixture_pdf
 
 
@@ -73,10 +74,11 @@ def safe_mode(rules=()):
     return SafetyData(list(rules), _TAGS, _HIGH, names=NAMES)
 
 
-def agent(sm, llm=None, embedder="hash", threshold=0.0, coder=CODER, safety="safe", bridge=None):
+def agent(sm, llm=None, embedder="hash", threshold=0.0, coder=CODER, safety="safe", bridge=None, lessons="catalog"):
     ctx = AgentContext(sessionmaker=sm, llm=llm or FakeLLMProvider(max_claims=1),
                        embedder=HashingEmbedder() if embedder == "hash" else embedder, evidence_threshold=threshold,
-                       coder=coder, safety=safe_mode() if safety == "safe" else safety, bridge=bridge)
+                       coder=coder, safety=safe_mode() if safety == "safe" else safety, bridge=bridge,
+                       lessons=LESSON_CATALOG if lessons == "catalog" else lessons)
     return ChatAgent(ctx)
 
 
@@ -329,3 +331,81 @@ async def test_forbidden_claims_are_removed_before_rendering(sessionmaker):
     assert "iyileştirir" not in st["reply"] and "Duvar yanında" in st["reply"]
     assert st["draft"]["removed_claims"] == [{"text": "Bu poz baş dönmesini iyileştirir.",
                                               "reason": "treatment_promise"}]
+
+
+
+# --- lesson plans (Phase 12) ------------------------------------------------------------
+
+LESSON = "Bana 20 dakikalık başlangıç seviyesi esneklik dersi hazırla"
+
+
+async def test_lesson_flow_asks_for_health_then_plans(sessionmaker):
+    a = agent(sessionmaker)
+    st = await a.run(LESSON, "L")
+    assert st["reply_kind"] == "question" and "sağlık durumun" in st["reply"]
+    assert st["intake"] == {"active": True, "rounds": 1,
+                            "profile": {"duration": 20, "level": "beginner", "goal": "flexibility"}}
+    st = await a.run("yok", "L")
+    assert st["reply_kind"] == "lesson_plan" and "| Bölüm | Poz | Süre |" in st["reply"]
+    assert path(st) == ["input_guard", "privacy_gate", "profile_intake", "lesson_planner", "output_guard",
+                        "memory_writer"]  # the answer never goes through the router
+    assert st["lesson"]["source"] == "llm" and st["intake"] == {}
+    plan_items = [i["practice_id"] for ph in st["lesson"]["plan"]["phases"] for i in ph["items"]]
+    assert "halasana" not in plan_items and plan_items[-1] == "savasana"
+    schemas = [c["schema"] for c in a.ctx.llm.calls]
+    assert schemas == ["RouteDecision", "LessonPlanDraft"]
+    assert "yok" not in a.ctx.llm.calls[1]["user"].split("<context>")[0]
+
+
+async def test_reported_health_in_the_answer_closes_the_intake_locally(sessionmaker):
+    a = agent(sessionmaker)
+    await a.run(LESSON, "L")
+    st = await a.run("Bel fıtığım var", "L")
+    assert st["reply_kind"] == "general_mode" and "sağlık durumu" in st["reply"] and st["intake"] == {}
+    assert [c["schema"] for c in a.ctx.llm.calls] == ["RouteDecision"]  # nothing after the first message
+    assert st["messages"][-2]["content"] == "[redacted]"
+
+
+async def test_health_stated_with_the_request_closes_without_any_llm_call(sessionmaker):
+    a = agent(sessionmaker)
+    st = await a.run("Bel ağrım var, bana bir yoga rutini hazırla.", "L")
+    assert st["reply_kind"] == "general_mode" and a.ctx.llm.calls == []
+
+
+async def test_senior_age_closes_the_plan(sessionmaker):
+    a = agent(sessionmaker)
+    await a.run(LESSON, "L")
+    st = await a.run("70 yaşındayım", "L")
+    assert st["reply_kind"] == "general_mode"
+
+
+async def test_defaults_after_two_rounds_but_never_for_health(sessionmaker):
+    a = agent(sessionmaker)
+    await a.run("Bana bir yoga dersi hazırlar mısın?", "L")
+    st = await a.run("Bilmiyorum", "L")
+    assert st["reply_kind"] == "question" and st["intake"]["rounds"] == 2
+    st = await a.run("yok", "L")  # health answered; duration / level / goal still missing -> defaults
+    assert st["reply_kind"] == "lesson_plan" and st["lesson"]["defaulted"] == ["duration", "level", "goal"]
+    assert "Varsayılan kullanıldı" in st["reply"]
+    a2 = agent(sessionmaker)
+    await a2.run("Bana bir yoga dersi hazırlar mısın?", "M")
+    await a2.run("20 dakika", "M")
+    st = await a2.run("başlangıç", "M")  # health never answered -> no plan
+    assert st["reply_kind"] == "general_mode" and "Sağlık durumunu öğrenmeden" in st["reply"]
+
+
+async def test_emergency_and_cancel_close_the_intake(sessionmaker):
+    a = agent(sessionmaker)
+    await a.run(LESSON, "L")
+    st = await a.run("Göğsümde şiddetli bir ağrı var", "L")
+    assert st["reply_kind"] == "emergency" and st["intake"] == {}
+    await a.run(LESSON, "N")
+    st = await a.run("iptal", "N")
+    assert st["intake"] == {} and "iptal" in st["reply"]
+
+
+async def test_no_catalog_means_no_plan(sessionmaker):
+    a = agent(sessionmaker, lessons=None)
+    await a.run(LESSON, "L")
+    st = await a.run("yok", "L")
+    assert st["reply_kind"] == "error" and st["errors"][-1]["node"] == "lesson_planner"

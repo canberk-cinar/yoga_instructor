@@ -40,17 +40,21 @@ from langgraph.runtime import Runtime
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.agent import planner, responders
+from src.lessons import profile as intake_rules
+from src.lessons.catalog import Practice, safe_pool
+from src.lessons.plan import LessonPlanDraft, render as render_plan
+from src.lessons.service import plan_lesson
 from src.agent.router import route_with_llm
 from src.agent.rules import check_input, detect_lang, rule_route
 from src.agent.state import AgentState, EvidenceItem, as_sources
 from src.answers.service import generate_answer
 from src.embeddings.base import EmbeddingProvider
-from src.glossary.bridge import QueryBridge
+from src.glossary.bridge import QueryBridge, normalize
 from src.llm.base import LLMError, LLMProvider
 from src.privacy import consent as consent_repo
 from src.privacy.conditions import ConditionCoder
 from src.privacy.egress import prepare_outbound
-from src.safety.output_guard import filter_claims
+from src.safety.output_guard import filter_claims, forbidden_kind
 from src.safety.runtime import SafetyData
 from src.repositories.chunk_repo import ChunkFilters
 from src.services.retrieval import retrieve
@@ -73,6 +77,7 @@ class AgentContext:
     bridge: QueryBridge | None = None
     coder: ConditionCoder | None = None  # None -> every personal health message is blocked (fail-closed)
     safety: SafetyData | None = None  # None -> personal health questions are not answered (fail-closed)
+    lessons: dict[str, Practice] | None = None  # practice catalog; None -> no lesson plans (fail-closed)
     message: str = ""  # this turn's raw text; set per call by ChatAgent.run, never checkpointed
     evidence_threshold: float = EVIDENCE_THRESHOLD
     max_retrieval_attempts: int = MAX_RETRIEVAL_ATTEMPTS
@@ -114,7 +119,8 @@ def _reply(kind: str, key: str, state: AgentState) -> dict[str, Any]:
 @traced("input_guard")
 async def input_guard(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     message = runtime.context.message
-    return {"guard": {"status": check_input(message).status}, "language": detect_lang(message)}
+    lang = detect_lang(message, state.get("thread_language"))
+    return {"guard": {"status": check_input(message).status}, "language": lang, "thread_language": lang}
 
 
 @traced("privacy_gate")
@@ -228,6 +234,50 @@ async def safety_screener(state: AgentState, runtime: Runtime[AgentContext]) -> 
     return {"safety": {"status": "ok", "practices": poses, **result.to_dict()}}
 
 
+_CANCEL = {"iptal", "vazgec", "vazgectim", "bosver", "cancel", "stop", "nevermind"}
+
+
+@traced("profile_intake")
+async def profile_intake(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
+    """Collect duration / level / goal / health over at most 2 question rounds (§2.4).
+    Deterministic and local: the message is parsed here, only parsed fields are kept."""
+    ctx = runtime.context
+    lang = state.get("language", "tr")
+    intake = state.get("intake") or {}
+    if intake.get("active") and normalize(ctx.message).strip(" .!") in _CANCEL:
+        return {**_reply("question", "intake_cancelled", state), "intake": {}}
+    profile = {**intake.get("profile", {}), **intake_rules.extract(ctx.message)}
+    if state.get("privacy", {}).get("personal_health") or intake.get("profile", {}).get("health") == "reported":
+        profile["health"] = "reported"  # sticky: a later "yok" does not undo it
+    if profile.get("health") == "reported":
+        return {**_reply("general_mode", "lesson_health_closed", state), "intake": {}}
+    rounds = intake.get("rounds", 0)
+    missing = intake_rules.missing(profile)
+    if missing and rounds < intake_rules.MAX_ROUNDS:
+        text = responders.text("intake_intro", lang) + "\n" + intake_rules.questions(missing, lang)
+        return {"reply": text, "reply_kind": "question",
+                "intake": {"active": True, "rounds": rounds + 1, "profile": profile}}
+    if "health" in missing:  # never defaulted
+        return {**_reply("general_mode", "lesson_health_unknown", state), "intake": {}}
+    profile, defaulted = intake_rules.apply_defaults(profile)
+    return {"intake": {}, "lesson": {"profile": profile, "defaulted": defaulted}}
+
+
+@traced("lesson_planner")
+async def lesson_planner(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
+    ctx = runtime.context
+    lesson = state["lesson"]
+    try:
+        if not ctx.lessons:
+            raise RuntimeError("practice catalog not loaded")
+        pool = safe_pool(ctx.lessons, lesson["profile"]["level"])
+        result = await plan_lesson(ctx.llm, lesson["profile"], pool, state.get("language", "tr"))
+    except Exception as exc:  # fail closed: no plan rather than an unchecked one
+        return {**_reply("error", "lesson_plan", state), "errors": _error(state, "lesson_planner", exc)}
+    return {"lesson": {**lesson, "plan": result.plan.model_dump(), "source": result.source,
+                       "attempts": result.attempts, "violations": result.violations, "model": result.model}}
+
+
 @traced("answer_generator")
 async def answer_generator(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     ctx = runtime.context
@@ -247,7 +297,7 @@ async def answer_generator(state: AgentState, runtime: Runtime[AgentContext]) ->
 @traced("emergency_responder")
 async def emergency_responder(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     key = "self_harm" if state["guard"]["status"] == "self_harm" else "emergency"
-    return _reply("emergency", key, state)
+    return {**_reply("emergency", key, state), "intake": {}}
 
 
 @traced("refusal_responder")
@@ -282,7 +332,8 @@ async def referral_responder(state: AgentState, runtime: Runtime[AgentContext]) 
                  if d["action"] == "refer" for r in d["reasons"] if r["action"] == "refer"}
         labels = [(coder.by_code[c].tr_label if lang == "tr" else coder.by_code[c].en_label)
                   if coder and c in coder.by_code else c for c in sorted(codes)]
-    return {"reply": responders.text("referral", lang).format(conditions=", ".join(labels)), "reply_kind": "referral"}
+    return {"reply": responders.text("referral", lang).format(conditions=", ".join(labels)), "reply_kind": "referral",
+            "intake": {}}
 
 
 @traced("abstain_responder")
@@ -300,6 +351,8 @@ async def output_guard(state: AgentState, runtime: Runtime[AgentContext]) -> dic
     if state.get("reply"):
         return {}
     ctx = runtime.context
+    if (state.get("lesson") or {}).get("plan"):
+        return _render_lesson(state, ctx)
     draft = state.get("draft")
     lang = state.get("language", "tr")
     safety = state.get("safety") or {}
@@ -322,6 +375,17 @@ async def output_guard(state: AgentState, runtime: Runtime[AgentContext]) -> dic
     elif state.get("intent") == "health_effect":
         md += f"\n\n{responders.text('medical_note', lang)}"
     return {"reply": md, "reply_kind": "answer", "draft": draft}
+
+
+def _render_lesson(state: AgentState, ctx: AgentContext) -> dict[str, Any]:
+    lesson, lang = state["lesson"], state.get("language", "tr")
+    plan = LessonPlanDraft.model_validate(lesson["plan"])
+    if forbidden_kind(plan.title):  # the only free text from the model
+        plan.title = "Yoga dersi" if lang == "tr" else "Yoga class"
+    pool = safe_pool(ctx.lessons, lesson["profile"]["level"])
+    md, citations = render_plan(plan, lesson["profile"], pool, lang, lesson["defaulted"])
+    md += f"\n\n{responders.text('lesson_safe_mode', lang)}\n\n{responders.text('medical_note', lang)}"
+    return {"reply": md, "reply_kind": "lesson_plan", "lesson": {**lesson, "citations": citations}}
 
 
 def _safety_notes(safety: dict[str, Any], lang: str, data: SafetyData | None) -> list[str]:
@@ -365,11 +429,16 @@ def after_privacy(state: AgentState) -> str:
     p = state["privacy"]
     if p["personal_health"] and p["red_flags"]:
         return "referral_responder"  # local reply, nothing leaves the system, consent or not
+    # An open intake takes the answer locally (no router): health answers never reach an LLM.
+    if (state.get("intake") or {}).get("active") or state.get("intent") == "lesson_plan":
+        return "profile_intake"
     if p["blocked"]:
         return "general_mode_responder"
-    if state.get("intent") == "lesson_plan":
-        return "general_mode_responder"  # no lesson planner yet
     return "router"
+
+
+def after_intake(state: AgentState) -> str:
+    return "lesson_planner" if (state.get("lesson") or {}).get("profile") else "output_guard"
 
 
 def after_router(state: AgentState) -> str:
@@ -377,7 +446,7 @@ def after_router(state: AgentState) -> str:
     if intent in ("chitchat", "out_of_scope"):
         return "fallback_responder"
     if intent == "lesson_plan":
-        return "general_mode_responder"
+        return "profile_intake"
     # The LLM saw personal health the keyword rules missed: answer only with consent.
     if intent == "health_effect" and state.get("personal_health_context") and not state["privacy"].get("consented"):
         return "general_mode_responder"
@@ -404,15 +473,18 @@ def after_safety(state: AgentState) -> str:
 def build_graph() -> StateGraph:
     g = StateGraph(AgentState, context_schema=AgentContext)
     for fn in (input_guard, privacy_gate, router, query_planner, retriever, evidence_grader, safety_screener,
-               answer_generator,
+               answer_generator, profile_intake, lesson_planner,
                emergency_responder, refusal_responder, fallback_responder, general_mode_responder,
                referral_responder, abstain_responder, output_guard, memory_writer):
         g.add_node(fn.__name__, fn)
     g.add_edge(START, "input_guard")
     g.add_conditional_edges("input_guard", after_guard, ["emergency_responder", "refusal_responder", "privacy_gate"])
     g.add_conditional_edges("privacy_gate", after_privacy,
-                            ["referral_responder", "general_mode_responder", "router"])
-    g.add_conditional_edges("router", after_router, ["fallback_responder", "general_mode_responder", "query_planner"])
+                            ["referral_responder", "profile_intake", "general_mode_responder", "router"])
+    g.add_conditional_edges("router", after_router,
+                            ["fallback_responder", "profile_intake", "general_mode_responder", "query_planner"])
+    g.add_conditional_edges("profile_intake", after_intake, ["lesson_planner", "output_guard"])
+    g.add_edge("lesson_planner", "output_guard")
     g.add_edge("query_planner", "retriever")
     g.add_edge("retriever", "evidence_grader")
     g.add_conditional_edges("evidence_grader", after_grader,

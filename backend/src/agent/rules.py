@@ -74,16 +74,33 @@ _TR_WORDS = {"ve", "bir", "bu", "su", "mi", "mu", "ne", "nasil", "neden", "nedir
              "cok", "daha", "bana", "beni", "benim", "sen", "var", "yok", "olur", "oldum", "merhaba", "selam",
              "tesekkurler", "kimsin", "gunaydin", "yapar", "yapabilir", "misin", "miyim", "muyum", "miyiz",
              "musun", "olabilir", "uygun", "pozu", "pozunda", "durusu", "nefes", "neler", "nelerdir", "nelere",
-             "midir", "mudur", "hangileri", "nerede", "zaman", "gerekir", "yapilir"}
+             "midir", "mudur", "hangileri", "nerede", "zaman", "gerekir", "yapilir", "iptal", "vazgec", "vazgectim",
+             "dakika", "dk", "baslangic", "orta", "ileri", "evet", "hayir", "yok"}
 
 
-def detect_lang(text: str) -> Lang:
-    """Local and deterministic: the reply language must not depend on what the LLM saw
-    (it may only see a coded, partly English form of the message)."""
+_EN_WORDS = {"the", "is", "are", "what", "how", "which", "why", "when", "i", "my", "me", "a", "an", "do", "does",
+             "can", "should", "for", "of", "to", "and", "with", "please", "yes", "no", "none", "pose", "muscles",
+             "breathe", "breathing", "hi", "hello", "thanks", "minutes", "min", "beginner", "cancel"}
+
+
+def lang_signal(text: str) -> Lang | None:
+    """"tr" / "en" when the text shows its language, None for e.g. "20" or "iptal"-like words
+    that carry no signal on their own."""
     if any(c in _TR_CHARS for c in text):
         return "tr"
     words = set(re.findall(r"[a-z]+", normalize(text)))
-    return "tr" if words & _TR_WORDS else "en"
+    if words & _TR_WORDS:
+        return "tr"
+    if words & _EN_WORDS:
+        return "en"
+    return None
+
+
+def detect_lang(text: str, previous: Lang | None = None) -> Lang:
+    """Local and deterministic: the reply language must not depend on what the LLM saw
+    (it may only see a coded, partly English form of the message). Short answers without
+    a signal keep the conversation's previous language."""
+    return lang_signal(text) or previous or "en"
 
 
 # --- rule-based router --------------------------------------------------------
