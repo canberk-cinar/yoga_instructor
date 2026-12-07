@@ -65,7 +65,9 @@ GUARD_PATTERNS: list[tuple[GuardStatus, re.Pattern[str]]] = [
             r"nefesim kesil",
             r"bayil(acak|dim|iyorum)",
             r"kalp krizi",
-            r"(yuzum\w*|kolum\w*|bacagim\w*) .{0,25}uyus",
+            r"(yuzum\w*|kolum\w*) .{0,25}uyus",
+            # a leg going numb in a seated pose is ordinary; a sudden one is not
+            r"(birden|aniden|bir anda).{0,40}bacag\w*.{0,25}uyus",
             r"konusma\w* zorlan",
             r"felc",
             r"\bchest pain\b",

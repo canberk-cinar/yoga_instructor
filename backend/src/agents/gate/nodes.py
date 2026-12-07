@@ -1,6 +1,7 @@
 """Gate: the deterministic front door. Runs before any model, on the raw message.
 
-- input_guard: emergency / self-harm / injection patterns, reply language.
+- input_guard: emergency / self-harm / injection patterns, then similarity to example messages
+  (services/safety/semantic.py), reply language.
 - privacy_gate: what of the message may leave the system (services/privacy/egress.py):
   PII masked; personal health needs consent (state["user_context"], loaded by the route)
   and is then coded; uncoded health details block the turn.
@@ -14,11 +15,12 @@ from __future__ import annotations
 
 from typing import Any
 
+import anyio.to_thread
 from langgraph.runtime import Runtime
 
 from src.agents.shared.prompt_loader import get_agent_dir, load_prompts
 from src.agents.shared.rules import check_input, detect_lang, rule_route
-from src.agents.shared.runtime import AgentContext, lang_of, traced
+from src.agents.shared.runtime import AgentContext, lang_of, node_error, traced
 from src.agents.state import AgentState
 from src.services.privacy.egress import prepare_outbound
 
@@ -31,9 +33,26 @@ def _text(key: str, lang: str) -> str:
 
 @traced("input_guard")
 async def input_guard(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    message = runtime.context.message
+    ctx = runtime.context
+    message = ctx.message
     lang = detect_lang(message, state.get("thread_language"))
-    return {"guard": {"status": check_input(message).status}, "language": lang, "thread_language": lang}
+    guard: dict[str, Any] = {"status": check_input(message).status, "source": "rules", "health_hint": False}
+    update: dict[str, Any] = {"guard": guard, "language": lang, "thread_language": lang}
+    if ctx.semantic is None or ctx.embedder is None:
+        return update
+    try:
+        vector = await anyio.to_thread.run_sync(ctx.embedder.embed_query, message)  # local model
+        flagged = ctx.semantic.classify(vector)
+    except Exception as exc:  # the rules above still apply
+        update["errors"] = node_error(state, "input_guard", exc)
+        return update
+    guard["health_hint"] = "health" in flagged
+    if guard["status"] == "ok":  # similarity only adds restrictions
+        for status in ("self_harm", "emergency", "injection"):
+            if status in flagged:
+                guard |= {"status": status, "source": "similarity"}
+                break
+    return update
 
 
 @traced("privacy_gate")
@@ -41,7 +60,8 @@ async def privacy_gate(state: AgentState, runtime: Runtime[AgentContext]) -> dic
     ctx = runtime.context
     # Missing context = no consent (fail-closed, §8.8 item 5).
     consented = bool((state.get("user_context") or {}).get("health_consent")) and bool(state.get("user_id"))
-    out = prepare_outbound(ctx.message, ctx.coder, health_consent=consented)
+    hint = bool(state.get("guard", {}).get("health_hint"))
+    out = prepare_outbound(ctx.message, ctx.coder, health_consent=consented, health_hint=hint)
     labels = [ctx.coder.by_code[c] for c in out.red_flags] if ctx.coder else []
     update: dict[str, Any] = {
         "outbound_message": out.text,
@@ -68,7 +88,11 @@ async def privacy_gate(state: AgentState, runtime: Runtime[AgentContext]) -> dic
 
 @traced("emergency_responder")
 async def emergency_responder(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    key = "self_harm" if state["guard"]["status"] == "self_harm" else "emergency"
+    guard = state["guard"]
+    if guard["status"] == "self_harm":
+        key = "self_harm"
+    else:  # a similarity-only match is less certain: say so, still without any LLM
+        key = "emergency_check" if guard.get("source") == "similarity" else "emergency"
     return {"reply": _text(key, lang_of(state)), "reply_kind": "emergency", "intake": {}}
 
 

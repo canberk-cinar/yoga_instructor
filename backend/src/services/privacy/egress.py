@@ -87,14 +87,22 @@ def _residual_health(text: str) -> bool:
     return mentions_personal_health(rest) or bool(_MEDICAL.search(normalize(rest)))
 
 
-def prepare_outbound(message: str, coder: ConditionCoder | None, health_consent: bool) -> Outbound:
+def prepare_outbound(
+    message: str, coder: ConditionCoder | None, health_consent: bool, *, health_hint: bool = False
+) -> Outbound:
+    """`health_hint`: the similarity guard read the message as the user's own health; it can only
+    make the message personal, never public."""
     masked, pii = mask_pii(message)
     hits = coder.find(masked) if coder else []
     norm = normalize(masked)
     # Personal: health words + first-person marker, or a known condition said in first person
     # ("hamileyim", "tansiyonum", "belim" — Turkish 1st-person forms end in -m after folding).
-    personal = mentions_personal_health(masked) or bool(
-        hits and (PERSONAL.search(norm) or _MEDICAL.search(norm) or any(_first_person(h.surface) for h in hits))
+    personal = (
+        health_hint
+        or mentions_personal_health(masked)
+        or bool(
+            hits and (PERSONAL.search(norm) or _MEDICAL.search(norm) or any(_first_person(h.surface) for h in hits))
+        )
     )
     codes = list(dict.fromkeys(h.code for h in hits))
     red = [c for c in codes if coder and coder.by_code[c].is_red_flag]

@@ -23,6 +23,7 @@ from src.services.glossary.bridge import QueryBridge
 from src.services.lessons.catalog import Practice
 from src.services.privacy.conditions import ConditionCoder
 from src.services.safety.runtime import SafetyData
+from src.services.safety.semantic import SemanticGuard
 
 log = logging.getLogger(__name__)
 
@@ -45,6 +46,7 @@ class AgentContext:
     coder: ConditionCoder | None = None  # None -> every personal health message is blocked (fail-closed)
     safety: SafetyData | None = None  # None -> personal health questions are not answered (fail-closed)
     lessons: dict[str, Practice] | None = None  # practice catalog; None -> no lesson plans (fail-closed)
+    semantic: SemanticGuard | None = None  # second safety layer; None (no embedder) -> rules only
     message: str = ""  # this turn's raw text; set per call by ChatAgent.run, never checkpointed
     evidence_threshold: float = EVIDENCE_THRESHOLD
     max_retrieval_attempts: int = MAX_RETRIEVAL_ATTEMPTS

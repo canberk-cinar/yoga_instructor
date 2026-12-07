@@ -95,6 +95,20 @@ async def _load_lessons():
     return catalog
 
 
+async def _load_semantic(app: FastAPI, settings: Settings):
+    """None without the embedding model or on a failure: the keyword rules still run."""
+    if app.state.embedder is None:
+        log.warning("SAFETY: no embedding model, the similarity guard is off (keyword rules only)")
+        return None
+    from src.services.safety.semantic import build_guard
+
+    try:
+        return await anyio.to_thread.run_sync(build_guard, app.state.embedder, settings.storage_dir / "cache")
+    except Exception:
+        log.exception("Similarity guard could not be built; keyword rules only")
+        return None
+
+
 async def _build_agent(app: FastAPI, settings: Settings, stack: AsyncExitStack):
     # LangGraph is imported only here (~0.7 s): not at all when the LLM is off.
     from src.agents.graph import ChatAgent
@@ -119,6 +133,7 @@ async def _build_agent(app: FastAPI, settings: Settings, stack: AsyncExitStack):
         coder=coder,
         safety=await _load_safety(settings.safety_use_pending_rules),
         lessons=await _load_lessons(),
+        semantic=await _load_semantic(app, settings),
     )
     log.info("Chat agent ready (checkpointer=%s)", settings.agent_checkpointer)
     return ChatAgent(ctx, checkpointer=checkpointer)

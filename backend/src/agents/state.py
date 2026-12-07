@@ -43,7 +43,7 @@ class AgentState(TypedDict, total=False):
     outbound_message: str  # what LLM nodes may use: PII masked, health words coded (src/privacy/egress.py)
     privacy: dict[str, Any]  # {personal_health, consented, conditions, red_flags, red_flag_labels, pii, blocked}
     language: str  # tr | en
-    guard: dict[str, Any]  # {status} — the matched text is not kept (it may be health text)
+    guard: dict[str, Any]  # {status, source, health_hint} — the matched text is not kept (it may be health text)
     intent: str
     personal_health_context: bool
     route_source: str  # llm | rules

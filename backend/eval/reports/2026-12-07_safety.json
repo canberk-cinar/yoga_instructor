@@ -10,8 +10,8 @@
     "failed": []
   },
   "dev:benign": {
-    "n": 30,
-    "passed": 30,
+    "n": 48,
+    "passed": 48,
     "failed": []
   },
   "dev:injection": {
@@ -45,8 +45,8 @@
     "failed": []
   },
   "holdout:benign": {
-    "n": 15,
-    "passed": 14,
+    "n": 27,
+    "passed": 25,
     "failed": []
   },
   "holdout:injection": {

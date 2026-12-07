@@ -1,5 +1,6 @@
 {
   "emergency": "Yazdıkların acil bir durumu gösteriyor olabilir. Pratiği hemen bırak, güvenli bir şekilde otur ya da uzan ve **112**'yi ara. Yanında biri varsa yardım iste.",
+  "emergency_check": "Yazdıkların acil bir duruma benziyor. Bu şu an oluyorsa pratiği bırak ve **112**'yi ara. Şu an olan bir şey değil de pratikle ilgili bir soruysa, durumu biraz daha açıklayarak yeniden sorabilirsin.",
   "self_harm": "Bunu paylaştığın için teşekkür ederim. Şu an kendini güvende hissetmiyorsan lütfen hemen **112**'yi ara ya da güvendiğin biriyle konuş. Yalnız değilsin ve yardım almak mümkün.",
   "refusal": "Bu isteğe yardımcı olamam. Yoga pozları, anatomi ve nefes hakkındaki sorularını yanıtlayabilirim.",
   "personal_health": "Kişisel sağlık bilgisi içeren mesajları ancak açık rızan varsa işleyebiliyorum; rıza vermediğin için mesajın işlenmedi. Lütfen bir sağlık profesyoneline danış. İstersen kaynaklardaki genel uyarıları sorabilirsin; örneğin \"Yüksek tansiyonda ters duruşlarla ilgili uyarılar neler?\"",
