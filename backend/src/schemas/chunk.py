@@ -5,7 +5,7 @@ from typing import Any
 
 from pydantic import Field
 
-from src.database.models import PostureGroup
+from src.database.models import Collection, PostureGroup
 from src.schemas.asset import AssetOut
 from src.schemas.common import FromOrm
 
@@ -13,6 +13,8 @@ from src.schemas.common import FromOrm
 class ChunkSummaryOut(FromOrm):
     chunk_id: uuid.UUID
     document_id: uuid.UUID
+    source_id: str
+    collection: Collection
     parent_chunk_id: uuid.UUID | None
     chunk_level: int
     asana_sanskrit: str | None

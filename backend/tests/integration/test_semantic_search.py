@@ -7,8 +7,9 @@ from scripts.eval_retrieval import GoldItem, evaluate
 from src.config import get_settings
 from src.database.db_services import chunk as chunk_repo
 from src.database.db_services.chunk import ChunkFilters
-from src.database.db_services.embedding import backfill, coverage
+from src.database.db_services.embedding import backfill, coverage, missing_chunks
 from src.database.db_services.ingestion import get_source, upsert_source, write_document
+from src.database.models import Collection
 from src.services.ingestion.chunkers import chunk_document
 from src.services.ingestion.manifest import describe
 from src.services.ingestion.pipeline import parse_document
@@ -110,3 +111,24 @@ async def test_hybrid_path(db):
     async with db["sm"]() as s:
         hybrid = await retrieve(s, "hybrid", "vertigo wall", ChunkFilters(), top_k=3, embedder=db["embedder"])
     assert hybrid[0].chunk.section == "Cautions"  # found by both legs
+
+
+async def test_backfill_reports_oversize_chunks_instead_of_truncating(db):
+    strict = HashingEmbedder()
+    strict.model_tag = "fake-strict"
+    async with db["sm"]() as s:
+        texts = [text for _, text in await missing_chunks(s, strict.model_tag, None)]
+    strict.max_words = 0
+    strict.max_words = max(strict.oversize(texts).values()) - 1  # exactly the longest chunk is over the limit
+    result = await backfill(strict, batch_size=2, progress=False)
+    assert result["too_long"] and all(item["tokens"] > strict.max_words for item in result["too_long"])
+    assert result["embedded"] + len(result["too_long"]) == 3
+    async with db["sm"]() as s:
+        assert (await coverage(s, "fake-strict"))["embedded_active_chunks"] == result["embedded"]
+
+
+async def test_collection_filter(db):
+    q = db["embedder"].embed_query("vertigo")
+    async with db["sm"]() as s:
+        health = ChunkFilters(collection=Collection.health_evidence)
+        assert await chunk_repo.vector_search(s, q, "fake-hash", health, top_k=3) == []

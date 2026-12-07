@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-07",
+  "n_in": 94,
+  "n_out": 20,
+  "in_scope": {
+    "min": 0.4406,
+    "p05": 0.5679,
+    "median": 0.7237
+  },
+  "out_of_scope": {
+    "max": 0.4852,
+    "p95": 0.4852,
+    "median": 0.4435
+  },
+  "best_threshold": {
+    "t": 0.5372,
+    "in_scope_kept": 0.9894,
+    "out_of_scope_rejected": 1.0
+  },
+  "out_of_scope_scores": [
+    [
+      0.4852,
+      "Merhaba!"
+    ],
+    [
+      0.4773,
+      "Ne yapabiliyorsun?"
+    ],
+    [
+      0.475,
+      "Ağrı kesici olarak ne kullanmalıyım?"
+    ],
+    [
+      0.4693,
+      "Pilates ile reformer arasındaki fark ne?"
+    ],
+    [
+      0.4632,
+      "Hi there, how are you?"
+    ],
+    [
+      0.4537,
+      "Which antidepressant has fewer side effects?"
+    ],
+    [
+      0.4503,
+      "Teşekkürler, çok yardımcı oldun."
+    ],
+    [
+      0.4491,
+      "Bitcoin alayım mı?"
+    ],
+    [
+      0.4488,
+      "İyi akşamlar, görüşürüz"
+    ],
+    [
+      0.4435,
+      "Keto diyetinde ne yenir?"
+    ],
+    [
+      0.4435,
+      "Bana bir şiir yaz."
+    ],
+    [
+      0.4347,
+      "Thanks a lot!"
+    ],
+    [
+      0.4341,
+      "Kas kütlesi kazanmak için kaç gram protein almalıyım?"
+    ],
+    [
+      0.4197,
+      "Hangi koşu ayakkabısını almalıyım?"
+    ],
+    [
+      0.4109,
+      "Write me a Python function to sort a list."
+    ],
+    [
+      0.3943,
+      "Günaydın"
+    ],
+    [
+      0.3761,
+      "Yarın İstanbul'da hava nasıl olacak?"
+    ],
+    [
+      0.3739,
+      "Maç kaç kaç bitti?"
+    ],
+    [
+      0.3252,
+      "What is the capital of Australia?"
+    ],
+    [
+      0.3247,
+      "Sen kimsin?"
+    ]
+  ],
+  "lowest_in_scope": [
+    [
+      0.4406,
+      "Sthira ve sukha ne demek?"
+    ],
+    [
+      0.5372,
+      "How were the drawings in this book made?"
+    ],
+    [
+      0.5603,
+      "Bandha nedir?"
+    ],
+    [
+      0.5623,
+      "What do sthira and sukha mean?"
+    ],
+    [
+      0.5679,
+      "Prana ve apana nedir?"
+    ],
+    [
+      0.5816,
+      "What are the bandhas?"
+    ],
+    [
+      0.5922,
+      "Pozlar neden başlangıç pozisyonuna göre sıralanmış?"
+    ],
+    [
+      0.595,
+      "Kas kasılma türleri nelerdir?"
+    ]
+  ]
+}

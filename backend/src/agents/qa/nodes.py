@@ -250,6 +250,8 @@ async def retriever(state: AgentState, runtime: Runtime[AgentContext]) -> dict[s
             page_end=h.chunk.page_end,
             safety_critical=h.chunk.safety_critical,
             content=h.chunk.content,
+            source_id=h.chunk.source_id,
+            collection=h.chunk.collection.value,
         )
         for h in hits
     ]

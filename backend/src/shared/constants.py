@@ -33,3 +33,6 @@ REVIEW_EXPERTISE = {
     "glossary": "yoga_teacher",  # Turkish pose names and aliases
 }
 DECISION_STATUS = {"approve": "approved", "reject": "rejected", "request_changes": "needs_changes"}
+
+# Shown in front of a citation so an official health source is not read as the yoga book.
+SOURCE_LABELS = {"nccih-yoga-for-health": "NIH / NCCIH"}

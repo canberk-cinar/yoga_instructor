@@ -19,6 +19,8 @@ class CitationOut(BaseModel):
     section_path: list[str]
     pages: str
     safety_critical: bool
+    source: str | None = Field(None, description="Label of an official source; null for book chunks")
+    collection: str | None = None
 
 
 class ChatResponse(BaseModel):

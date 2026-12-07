@@ -15,6 +15,10 @@ Phase 2:
     python -m scripts.ingest ingest data/ --source-id yoga-anatomy --dry-run
     python -m scripts.ingest ingest data/ --source-id yoga-anatomy
 
+Markdown sources (clean text with YAML front matter, e.g. data/health):
+    python -m scripts.ingest ingest-markdown data/health --source-id nccih-yoga-for-health \\
+        --book-title "Yoga for Health" --dry-run
+
 `ingest` parses, chunks and writes documents, chunks, figures and links to the
 database (PNGs go to settings.storage_dir). With --dry-run nothing is written to
 the database or storage; chunks are dumped as JSON under --out for inspection.
@@ -36,6 +40,7 @@ from typing import Any
 from src.config import BACKEND_DIR, get_settings
 from src.database.models import Collection
 from src.services.ingestion.manifest import discover
+from src.services.ingestion.markdown import chunk_markdown, discover_markdown, parse_markdown
 from src.services.ingestion.pipeline import parse_document
 
 
@@ -211,6 +216,59 @@ def cmd_ingest(args: argparse.Namespace) -> int:
     return asyncio.run(_ingest(args))
 
 
+async def _ingest_markdown(args: argparse.Namespace) -> int:
+    from src.database.db import SessionLocal, dispose_engine
+    from src.database.db_services.ingestion import count_rows, get_source, write_markdown_document
+
+    files = discover_markdown(args.target, get_settings().data_dir)
+    if not files:
+        print(f"No Markdown files found under {args.target}", file=sys.stderr)
+        return 1
+
+    # Parse and chunk everything first: a broken file stops the run before any write.
+    chunked = []
+    for path, rel_path in files:
+        doc = parse_markdown(path, rel_path)
+        chunked.append((doc, chunk_markdown(doc, args.source_id, args.book_title)))
+
+    all_drafts = [d for _, drafts in chunked for d in drafts]
+    report: dict[str, Any] = {
+        "mode": "dry-run" if args.dry_run else "write",
+        "source_id": args.source_id,
+        "files": len(chunked),
+        "chunks": len(all_drafts),
+        "safety_critical": sum(d.safety_critical for d in all_drafts),
+        "token_buckets": dict(sorted(collections.Counter(_token_bucket(d.token_count) for d in all_drafts).items())),
+    }
+    out_dir: Path = args.out.resolve()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    if args.dry_run:
+        dump = {doc.rel_path: [_draft_json(d) for d in drafts] for doc, drafts in chunked}
+        (out_dir / "markdown_chunks.json").write_text(json.dumps(dump, indent=2), encoding="utf-8")
+    else:
+        try:
+            async with SessionLocal() as session:
+                source = await get_source(session, args.source_id)
+            wrong = [doc.rel_path for doc, _ in chunked if doc.collection != source.collection.value]
+            if wrong:
+                print(f"Collection differs from source {args.source_id!r}: {wrong}", file=sys.stderr)
+                return 1
+            for doc, drafts in chunked:
+                async with SessionLocal() as session:  # one commit per file
+                    result = await write_markdown_document(session, source, doc, drafts)
+                print(f"{doc.rel_path:<75} chunks={result.chunks:<3} deactivated={result.deactivated_chunks}")
+            async with SessionLocal() as session:
+                report["db_totals"] = await count_rows(session)
+        finally:
+            await dispose_engine()
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+def cmd_ingest_markdown(args: argparse.Namespace) -> int:
+    return asyncio.run(_ingest_markdown(args))
+
+
 async def _seed_source(args: argparse.Namespace) -> int:
     from src.database.db import SessionLocal, dispose_engine
     from src.database.db_services.ingestion import upsert_source
@@ -266,6 +324,14 @@ def build_parser() -> argparse.ArgumentParser:
     i.add_argument("--out", type=Path, default=BACKEND_DIR / "out" / "ingest")
     i.add_argument("--dpi", type=int, default=get_settings().figure_dpi)
     i.set_defaults(func=cmd_ingest)
+
+    m = sub.add_parser("ingest-markdown", help="Chunk Markdown files with front matter and write them")
+    m.add_argument("target", type=Path, help="A .md file or a directory of them")
+    m.add_argument("--source-id", required=True)
+    m.add_argument("--book-title", required=True, help="First element of every section path")
+    m.add_argument("--dry-run", action="store_true", help="no database writes")
+    m.add_argument("--out", type=Path, default=BACKEND_DIR / "out" / "ingest")
+    m.set_defaults(func=cmd_ingest_markdown)
     return parser
 
 

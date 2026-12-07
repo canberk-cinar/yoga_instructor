@@ -26,6 +26,12 @@ class HashingEmbedder:
         norm = math.sqrt(sum(x * x for x in v)) or 1.0
         return [x / norm for x in v]
 
+    max_words = 1024  # stands in for the real model's token limit
+
+    def oversize(self, texts: list[str]) -> dict[int, int]:
+        counts = ((i, len(_WORD.findall(t))) for i, t in enumerate(texts))
+        return {i: n for i, n in counts if n > self.max_words}
+
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         self.calls += 1
         return [self._vec(t) for t in texts]

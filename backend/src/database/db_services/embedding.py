@@ -44,6 +44,10 @@ async def backfill(
 ) -> dict:
     async with SessionLocal() as session:
         todo = await missing_chunks(session, provider.model_tag, limit)
+    # A chunk the model would truncate gets no vector and is reported; the rest are embedded.
+    oversize = await asyncio.to_thread(provider.oversize, [text for _, text in todo])
+    too_long = [{"chunk_id": str(todo[i][0]), "tokens": n} for i, n in oversize.items()]
+    todo = [row for i, row in enumerate(todo) if i not in oversize]
     # Similar lengths in one batch: a batch is padded to its longest text, so mixing
     # a 20-token and a 700-token chunk makes the short one cost 700 tokens of compute.
     todo.sort(key=lambda row: len(row[1]))
@@ -69,6 +73,7 @@ async def backfill(
     return {
         "model": provider.model_tag,
         "embedded": written,
+        "too_long": too_long,
         "seconds": round(time.perf_counter() - started, 1),
         "chunks_per_second": round(written / max(time.perf_counter() - started, 1e-9), 2),
     }

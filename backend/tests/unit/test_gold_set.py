@@ -4,7 +4,9 @@ from collections import Counter
 
 import pytest
 
-from scripts.eval_retrieval import load_gold, normalize_path
+from scripts.eval_retrieval import GOLD_PATH, load_gold, normalize_path
+from src.config import get_settings
+from src.services.ingestion.markdown import chunk_markdown, discover_markdown, parse_markdown
 
 TYPES = {"anatomy", "classification", "breathing", "safety", "etymology", "concept"}
 
@@ -47,3 +49,21 @@ def test_normalize_path_drops_only_a_trailing_part():
     assert normalize_path(["A", "B", "part 2"]) == ("A", "B")
     assert normalize_path(["A", "part 1", "B"]) == ("A", "part 1", "B")
     assert normalize_path(["A"]) == ("A",)
+
+
+def test_health_gold_paths_exist_in_the_chunked_chapters():
+    """Needs the local data/health folder (not committed); skipped without it."""
+    folder = get_settings().data_dir / "health"
+    files = discover_markdown(folder, get_settings().data_dir) if folder.is_dir() else []
+    if not files:
+        pytest.skip("data/health is not present")
+    known = {
+        normalize_path(d.section_path)
+        for path, rel in files
+        for d in chunk_markdown(parse_markdown(path, rel), "s", "Yoga for Health")
+    }
+    items = load_gold(GOLD_PATH.parent / "gold_health_v0.jsonl")
+    assert len({i.id for i in items}) == len(items) >= 20
+    for item in items:
+        assert any(grade == 2 for _, grade in item.relevant), item.id
+        assert [p for p, _ in item.relevant if p not in known] == [], item.id

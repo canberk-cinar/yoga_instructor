@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import TSQUERY
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.elements import ColumnElement
 
-from src.database.models import Asset, Chunk, ChunkAsset, ChunkEmbedding, PostureGroup
+from src.database.models import Asset, Chunk, ChunkAsset, ChunkEmbedding, Collection, PostureGroup
 
 # ts_headline options: short fragments around the matches, matches wrapped in **…**
 HEADLINE_OPTIONS = "StartSel=**, StopSel=**, MaxWords=35, MinWords=12, MaxFragments=2"
@@ -25,6 +25,7 @@ class ChunkFilters:
     safety_critical: bool | None = None
     level: int | None = None
     document_id: uuid.UUID | None = None
+    collection: Collection | None = None
     include_inactive: bool = False
 
     def clauses(self) -> list[ColumnElement[bool]]:
@@ -43,6 +44,8 @@ class ChunkFilters:
             out.append(Chunk.chunk_level == self.level)
         if self.document_id is not None:
             out.append(Chunk.document_id == self.document_id)
+        if self.collection is not None:
+            out.append(Chunk.collection == self.collection)
         return out
 
 

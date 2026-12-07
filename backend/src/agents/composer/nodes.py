@@ -24,6 +24,7 @@ from src.agents.shared.runtime import AgentContext, lang_of, traced
 from src.agents.state import AgentState
 from src.services.safety.output_guard import filter_claims
 from src.services.safety.runtime import SafetyData
+from src.shared.constants import SOURCE_LABELS
 
 _AGENT_DIR = get_agent_dir(__file__)
 
@@ -56,9 +57,15 @@ def render_answer(draft: dict[str, Any], evidence: Sequence[Mapping[str, Any]], 
                 "section_path": e["section_path"],
                 "pages": str(pages),
                 "safety_critical": e["safety_critical"],
+                # .get: evidence checkpointed before these keys existed
+                "source": SOURCE_LABELS.get(e.get("source_id", "")),
+                "collection": e.get("collection"),
             }
         )
-    refs = [f"[{c['n']}] {' › '.join(c['section_path'])} ({text('pages', lang)} {c['pages']})" for c in citations]
+    refs = [
+        f"[{c['n']}] {' › '.join(filter(None, [c['source'], *c['section_path']]))} ({text('pages', lang)} {c['pages']})"
+        for c in citations
+    ]
     md = "\n".join(lines) + f"\n\n**{text('sources', lang)}**\n" + "\n".join(refs)
     if any(c["safety_critical"] for c in citations):
         md += f"\n\n{text('safety_note', lang)}"

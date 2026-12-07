@@ -23,6 +23,8 @@ class EvidenceItem(TypedDict):
     page_end: int | None
     safety_critical: bool
     content: str
+    source_id: str
+    collection: str
 
 
 class AgentState(TypedDict, total=False):

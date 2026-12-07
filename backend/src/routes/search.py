@@ -21,6 +21,7 @@ def to_filters(f: SearchFilters) -> ChunkFilters:
         asana=f.asana,
         section=f.section,
         safety_critical=f.safety_critical,
+        collection=f.collection,
         include_inactive=f.include_inactive,
     )
 

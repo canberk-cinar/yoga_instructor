@@ -9,10 +9,11 @@ import pytest
 from sqlalchemy import func, select, text
 
 from scripts import ingest as cli
-from src.database.db_services.ingestion import get_source, upsert_source, write_document
+from src.database.db_services.ingestion import get_source, upsert_source, write_document, write_markdown_document
 from src.database.models import Asset, Chunk, ChunkAsset, DocStatus, Document, Source
 from src.services.ingestion.chunkers import chunk_document
 from src.services.ingestion.manifest import describe
+from src.services.ingestion.markdown import chunk_markdown, parse_markdown
 from src.services.ingestion.pipeline import parse_document
 from src.shared.errors import NotFoundError
 from tests.fixtures.make_pdf import build_fixture_pdf
@@ -155,3 +156,44 @@ async def test_cli_seed_and_ingest_end_to_end(session, fixture_pdf, tmp_path, mo
     assert list((tmp_path / "storage" / "assets").rglob("*.png"))
     async with session.begin():
         assert (await session.get(Source, "cli-src")).is_approved is False
+
+
+MD = """---
+chapter: 4
+title: "How Safe Is Yoga?"
+pages: [9, 10]
+language: en
+collection: anatomy
+safety_critical: true
+---
+
+# How Safe Is Yoga?
+
+Yoga is generally considered safe.
+
+## Tips
+
+Start slowly.
+"""
+
+
+async def test_write_markdown_is_idempotent_and_replaces_changed_sections(session, tmp_path):
+    await upsert_source(session, **SOURCE)
+    path = tmp_path / "04.md"
+
+    async def write(text: str):
+        path.write_text(text, encoding="utf-8")
+        doc = parse_markdown(path, "health/04.md")
+        source = await get_source(session, SOURCE["source_id"])
+        return await write_markdown_document(session, source, doc, chunk_markdown(doc, source.source_id, "Book"))
+
+    first = await write(MD)
+    again = await write(MD)
+    assert (first.chunks, again.document_id, again.deactivated_chunks) == (2, first.document_id, 0)
+    assert await _count(session, Chunk) == 2
+
+    changed = await write(MD.replace("Start slowly.", "Start slowly and learn the basics."))
+    assert (changed.deactivated_chunks, changed.superseded_documents) == (1, 1)
+    assert await _count(session, Chunk, Chunk.is_active.is_(True)) == 2
+    assert await _count(session, Chunk, Chunk.is_active.is_(True), Chunk.safety_critical.is_(True)) == 2
+    assert await _count(session, Document, Document.status == DocStatus.active) == 1

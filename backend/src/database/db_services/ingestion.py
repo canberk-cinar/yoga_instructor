@@ -34,6 +34,7 @@ from src.database.models import (
 )
 from src.services.ingestion.chunkers.common import ChunkDraft
 from src.services.ingestion.manifest import SourceFile
+from src.services.ingestion.markdown import PARSER, PIPELINE_VERSION, MarkdownDocument
 from src.services.ingestion.pipeline import ParsedDocument, ParsedFigure
 from src.shared.errors import NotFoundError
 
@@ -64,54 +65,44 @@ async def get_source(session: AsyncSession, source_id: str) -> Source:
     return source
 
 
-async def write_document(
-    session: AsyncSession,
-    source: Source,
-    src: SourceFile,
-    doc: ParsedDocument,
-    drafts: list[ChunkDraft],
-    links: list[tuple[int, list[int]]],
-) -> WriteResult:
-    # 1. Document row (upsert on its natural key).
-    first_page = next((p.book_page for p in doc.pages if p.book_page is not None), None)
-    doc_stmt = (
+async def _upsert_document(session: AsyncSession, **values) -> tuple[uuid.UUID, list[uuid.UUID]]:
+    """Upsert on the natural key and supersede older versions of the same file. No commit."""
+    stmt = (
         insert(Document)
-        .values(
-            document_id=uuid.uuid4(),
-            source_id=source.source_id,
-            file_path=doc.rel_path,
-            title=_title(doc, drafts),
-            posture_group=PostureGroup(doc.posture_group) if doc.posture_group else None,
-            book_page_start=first_page,
-            page_count=doc.page_count,
-            content_sha256=doc.content_sha256,
-            pipeline_version=doc.pipeline_version,
-            parser=doc.parser,
-            status=DocStatus.active,
-        )
+        .values(document_id=uuid.uuid4(), status=DocStatus.active, **values)
         .on_conflict_do_update(
             constraint="uq_documents_source_id",
-            set_={"status": DocStatus.active, "title": _title(doc, drafts)},
+            set_={"status": DocStatus.active, "title": values["title"]},
         )
         .returning(Document.document_id)
     )
-    document_id = (await session.execute(doc_stmt)).scalar_one()
-
-    # 2. Older versions of the same file are superseded.
+    document_id = (await session.execute(stmt)).scalar_one()
     superseded = await session.execute(
         update(Document)
         .where(
-            Document.source_id == source.source_id,
-            Document.file_path == doc.rel_path,
+            Document.source_id == values["source_id"],
+            Document.file_path == values["file_path"],
             Document.document_id != document_id,
             Document.status == DocStatus.active,
         )
         .values(status=DocStatus.superseded)
         .returning(Document.document_id)
     )
-    superseded_ids = list(superseded.scalars())
+    return document_id, list(superseded.scalars())
 
-    # 3. Chunks. Unchanged chunks keep their id and are re-pointed to this document.
+
+async def _upsert_chunks(
+    session: AsyncSession,
+    source: Source,
+    document_id: uuid.UUID,
+    superseded_ids: list[uuid.UUID],
+    drafts: list[ChunkDraft],
+    *,
+    posture_group: PostureGroup | None,
+    language: str,
+) -> int:
+    """Upsert the document's chunks (unchanged ones keep their id and are re-pointed here) and
+    deactivate those this run no longer produces. Returns how many were deactivated. No commit."""
     chunk_rows = [
         {
             "chunk_id": d.chunk_id,
@@ -121,7 +112,7 @@ async def write_document(
             "ordinal": d.ordinal,
             "source_id": source.source_id,
             "collection": source.collection,
-            "posture_group": PostureGroup(doc.posture_group) if doc.posture_group else None,
+            "posture_group": posture_group,
             "asana_sanskrit": d.asana_sanskrit,
             "asana_en": d.asana_en,
             "variation": d.variation,
@@ -129,7 +120,7 @@ async def write_document(
             "section_path": d.section_path,
             "page_start": d.page_start,
             "page_end": d.page_end,
-            "language": "en",
+            "language": language,
             "content": d.content,
             "content_for_embedding": d.content_for_embedding,
             "content_sha256": d.content_sha256,
@@ -182,7 +173,35 @@ async def write_document(
         .values(is_active=False)
         .returning(Chunk.chunk_id)
     )
-    deactivated_count = len(list(deactivated.scalars()))
+    return len(list(deactivated.scalars()))
+
+
+async def write_document(
+    session: AsyncSession,
+    source: Source,
+    src: SourceFile,
+    doc: ParsedDocument,
+    drafts: list[ChunkDraft],
+    links: list[tuple[int, list[int]]],
+) -> WriteResult:
+    posture_group = PostureGroup(doc.posture_group) if doc.posture_group else None
+    first_page = next((p.book_page for p in doc.pages if p.book_page is not None), None)
+    document_id, superseded_ids = await _upsert_document(
+        session,
+        source_id=source.source_id,
+        file_path=doc.rel_path,
+        title=_title(doc, drafts),
+        posture_group=posture_group,
+        book_page_start=first_page,
+        page_count=doc.page_count,
+        content_sha256=doc.content_sha256,
+        pipeline_version=doc.pipeline_version,
+        parser=doc.parser,
+    )
+    deactivated_count = await _upsert_chunks(
+        session, source, document_id, superseded_ids, drafts, posture_group=posture_group, language="en"
+    )
+    new_ids = [d.chunk_id for d in drafts]
 
     # 4. Assets (deduplicated by PNG hash) and their links to chunks.
     asset_ids: list[uuid.UUID] = []
@@ -233,6 +252,29 @@ async def write_document(
         deactivated_chunks=deactivated_count,
         superseded_documents=len(superseded_ids),
     )
+
+
+async def write_markdown_document(
+    session: AsyncSession, source: Source, doc: MarkdownDocument, drafts: list[ChunkDraft]
+) -> WriteResult:
+    """Same guarantees as `write_document` for a Markdown file: no figures, one commit."""
+    document_id, superseded_ids = await _upsert_document(
+        session,
+        source_id=source.source_id,
+        file_path=doc.rel_path,
+        title=doc.title,
+        posture_group=None,
+        book_page_start=doc.page_start,
+        page_count=doc.page_end - doc.page_start + 1,
+        content_sha256=doc.content_sha256,
+        pipeline_version=PIPELINE_VERSION,
+        parser=PARSER,
+    )
+    deactivated = await _upsert_chunks(
+        session, source, document_id, superseded_ids, drafts, posture_group=None, language=doc.language
+    )
+    await session.commit()
+    return WriteResult(document_id, len(drafts), 0, 0, deactivated, len(superseded_ids))
 
 
 def _title(doc: ParsedDocument, drafts: list[ChunkDraft]) -> str | None:

@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from src.database.models import PostureGroup
+from src.database.models import Collection, PostureGroup
 from src.schemas.chunk import ChunkSummaryOut
 
 
@@ -18,6 +18,7 @@ class SearchFilters(BaseModel):
     )
     section: str | None = Field(None, max_length=100, description="Section name, case-insensitive (e.g. 'Cautions')")
     safety_critical: bool | None = None
+    collection: Collection | None = None
     include_inactive: bool = False
 
 

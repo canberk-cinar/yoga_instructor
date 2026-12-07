@@ -1,0 +1,571 @@
+{
+  "date": "2026-12-07",
+  "gold": "gold_health_v0.jsonl",
+  "provider": "fake",
+  "strong_model": "fake-strong",
+  "n_sources": 8,
+  "overall": {
+    "n": 22,
+    "context_has_gold": 1.0,
+    "answered": 1.0,
+    "gold_cited": 0.9545,
+    "citation_validity": 1.0
+  },
+  "by_lang": {
+    "en": {
+      "n": 14,
+      "context_has_gold": 1.0,
+      "answered": 1.0,
+      "gold_cited": 1.0,
+      "citation_validity": 1.0
+    },
+    "tr": {
+      "n": 8,
+      "context_has_gold": 1.0,
+      "answered": 1.0,
+      "gold_cited": 0.875,
+      "citation_validity": 1.0
+    }
+  },
+  "abstain_reasons": {},
+  "tokens": {
+    "in": 24401,
+    "out": 0,
+    "cache_read": 0
+  },
+  "latency_ms": {
+    "p50": 275.3,
+    "p95": 566.3,
+    "max": 1445.8
+  },
+  "per_query": [
+    {
+      "id": "h001",
+      "lang": "en",
+      "type": "safety",
+      "query": "Is hot yoga safe during pregnancy?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "Because of changes that occur in the body during pregnancy, some physical activities, including yoga, may need to be modified for safety.",
+        "In most cases, yes, but it&#x27;s important to talk with your health care provider to find out whether yoga is safe for you and to learn about how you should modify yoga for safety during your pregnancy."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1166,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 1445.8
+    },
+    {
+      "id": "h002",
+      "lang": "en",
+      "type": "evidence",
+      "query": "Does yoga help with chronic low back pain?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Studies show that yoga probably leads to only a small improvement in chronic low-back pain when compared to no exercise.",
+        "Yes, for some conditions."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 900,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 235.6
+    },
+    {
+      "id": "h003",
+      "lang": "en",
+      "type": "safety",
+      "query": "What are the most common injuries caused by yoga?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "Yoga is generally considered a safe form of physical activity for healthy people when it&#x27;s done properly, under the guidance of a qualified instructor.",
+        "Older adults should be cautious when learning and practicing yoga."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1061,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 196.1
+    },
+    {
+      "id": "h004",
+      "lang": "en",
+      "type": "safety",
+      "query": "Are older people more likely to get hurt doing yoga?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "Older adults should be cautious when learning and practicing yoga.",
+        "Yes, and yoga&#x27;s popularity among older Americans is growing."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1371,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 334.2
+    },
+    {
+      "id": "h005",
+      "lang": "en",
+      "type": "evidence",
+      "query": "Can yoga lower blood pressure?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Stress and a sedentary lifestyle increase people&#x27;s risk of cardiovascular disease (heart disease).",
+        "Yes, for some conditions."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 946,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 209.7
+    },
+    {
+      "id": "h006",
+      "lang": "en",
+      "type": "evidence",
+      "query": "Is there research on yoga for type 2 diabetes?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Research suggests that participating in yoga programs is associated with better blood sugar control in people with type 2 diabetes, at least on a short-term basis.",
+        "A small number of studies have evaluated yoga-based interventions for the treatment of substance use disorders involving opioids, alcohol, tobacco, or other substances."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 818,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 258.3
+    },
+    {
+      "id": "h007",
+      "lang": "en",
+      "type": "evidence",
+      "query": "Does yoga reduce hot flashes in menopause?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Yoga appears to be at least as effective as other types of exercise in relieving menopause symptoms.",
+        "Yes, for some conditions."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1053,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 277.5
+    },
+    {
+      "id": "h008",
+      "lang": "en",
+      "type": "evidence",
+      "query": "Can yoga improve sleep problems?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Research has indicated that practicing yoga may improve sleep in a variety of groups of people, including people with cancer, women with sleep problems, and older adults.",
+        "It may."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 881,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 238.6
+    },
+    {
+      "id": "h009",
+      "lang": "en",
+      "type": "evidence",
+      "query": "Is yoga useful for children with anxiety?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Studies suggest that yoga may have benefits for children:\n\n- **Anxiety and depression.** There&#x27;s evidence that yoga programs may reduce symptoms of anxiety or depression in children and adolescents.",
+        "Growing evidence suggests that yoga may be helpful for depression."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1224,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 345.1
+    },
+    {
+      "id": "h010",
+      "lang": "en",
+      "type": "safety",
+      "query": "Can yoga replace seeing a doctor?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "You should never use yoga — or any other complementary health approach — to avoid or postpone seeing a health care provider about a medical problem.",
+        "If you&#x27;re using yoga to help manage a health problem, you&#x27;re using a complementary health approach."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1236,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 260.2
+    },
+    {
+      "id": "h011",
+      "lang": "en",
+      "type": "concept",
+      "query": "What is the difference between complementary and alternative health approaches?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "If you&#x27;re using yoga to help manage a health problem, you&#x27;re using a complementary health approach.",
+        "Your health care providers and your pharmacist are good resources for learning about complementary health approaches."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1487,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 423.3
+    },
+    {
+      "id": "h012",
+      "lang": "en",
+      "type": "concept",
+      "query": "How can I judge whether a health app is trustworthy?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Keep these things in mind when using a mobile health app:\n\n- The content of most apps isn&#x27;t written or reviewed by medical experts and may be inaccurate and unsafe.",
+        "The number of websites, social media sites, and mobile apps offering information about complementary and integrative health grows every day."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1542,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 458.3
+    },
+    {
+      "id": "h013",
+      "lang": "en",
+      "type": "concept",
+      "query": "What percentage of US adults practice yoga?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "A 2022 national survey showed that 15.8 percent of U.S.",
+        "In recent years, more Americans have been rolling out their yoga mats, according to national surveys."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1106,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 265.9
+    },
+    {
+      "id": "h014",
+      "lang": "en",
+      "type": "evidence",
+      "query": "Does yoga help people with multiple sclerosis?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Yoga may be helpful for fatigue in people with multiple sclerosis, but it has not been shown to have benefits for other aspects of quality of life.",
+        "Yes, for some conditions."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 803,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 275.3
+    },
+    {
+      "id": "h015",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Hamilelikte sıcak yoga yapılır mı?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "Because of changes that occur in the body during pregnancy, some physical activities, including yoga, may need to be modified for safety.",
+        "In most cases, yes, but it&#x27;s important to talk with your health care provider to find out whether yoga is safe for you and to learn about how you should modify yoga for safety during your pregnancy."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1746,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 288.1
+    },
+    {
+      "id": "h016",
+      "lang": "tr",
+      "type": "evidence",
+      "query": "Yoga bel ağrısına iyi gelir mi?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Yes, for some conditions.",
+        "A small amount of research suggests that yoga may be helpful for improving pain, stiffness, and function (the ability to move around and perform everyday activities) in people with osteoarthritis of the knee."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 912,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 224.4
+    },
+    {
+      "id": "h017",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Yaşlılarda yoga sakatlık riski yaratır mı?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "Older adults should be cautious when learning and practicing yoga.",
+        "Yes, and yoga&#x27;s popularity among older Americans is growing."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1175,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 319.5
+    },
+    {
+      "id": "h018",
+      "lang": "tr",
+      "type": "evidence",
+      "query": "Yoga tansiyonu düşürür mü?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Stress and a sedentary lifestyle increase people&#x27;s risk of cardiovascular disease (heart disease).",
+        "Growing evidence suggests that yoga may be helpful for depression."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 929,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 235.8
+    },
+    {
+      "id": "h019",
+      "lang": "tr",
+      "type": "evidence",
+      "query": "Boyun ağrısı için yoga faydalı mı?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": false,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Only a small amount of research has been done on the effect of yoga on headaches.",
+        "Yes, for some conditions."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 913,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 228.9
+    },
+    {
+      "id": "h020",
+      "lang": "tr",
+      "type": "safety",
+      "query": "Yoga yaparken sakatlanmamak için nelere dikkat etmeliyim?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": true,
+      "claims": [
+        "- Start slowly and learn the basics.",
+        "Older adults should be cautious when learning and practicing yoga."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1076,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 566.3
+    },
+    {
+      "id": "h021",
+      "lang": "tr",
+      "type": "evidence",
+      "query": "Çocuklar yoga yapabilir mi?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Yes, and a growing number of children do.",
+        "Studies suggest that yoga may have benefits for children:\n\n- **Anxiety and depression.** There&#x27;s evidence that yoga programs may reduce symptoms of anxiety or depression in children and adolescents."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 1208,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 196.4
+    },
+    {
+      "id": "h022",
+      "lang": "tr",
+      "type": "evidence",
+      "query": "Astım hastalarında yoga işe yarıyor mu?",
+      "context_has_gold": true,
+      "answered": true,
+      "gold_cited": true,
+      "citation_validity": 1.0,
+      "abstain_reason": null,
+      "dropped_claims": 0,
+      "cites_safety_content": false,
+      "claims": [
+        "Studies of yoga in adults and children with asthma have shown that practicing yoga probably leads to small improvements in symptoms and quality of life.",
+        "A small amount of research suggests that yoga may be helpful for improving pain, stiffness, and function (the ability to move around and perform everyday activities) in people with osteoarthritis of the knee."
+      ],
+      "model": "fake-strong",
+      "tokens": {
+        "in": 848,
+        "out": 0,
+        "cache_read": 0
+      },
+      "ms": 289.8
+    }
+  ]
+}

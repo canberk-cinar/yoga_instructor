@@ -77,7 +77,15 @@ class BgeM3Provider:
             out.extend(vecs.tolist())
         return out
 
+    def oversize(self, texts: list[str]) -> dict[int, int]:
+        counts = ((i, self.count_tokens(t)) for i, t in enumerate(texts))
+        return {i: n for i, n in counts if n > self.max_length}
+
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        # A truncated document vector silently drops the end of the chunk from search.
+        # Queries are still truncated: their length is capped by the API schemas.
+        if too_long := self.oversize(texts):
+            raise ValueError(f"Texts over {self.max_length} tokens (index: tokens): {too_long}")
         return self._encode(texts)
 
     def embed_query(self, text: str) -> list[float]:

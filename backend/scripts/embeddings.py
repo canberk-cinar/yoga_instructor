@@ -66,6 +66,9 @@ async def _run(args: argparse.Namespace) -> int:
             "peak_rss_mb": _peak_rss_mb(),
         }
         print(json.dumps(result, indent=2))
+        if result["too_long"]:
+            print("Some chunks exceed the model's token limit and have no vector; split them.", file=sys.stderr)
+            return 1
         return 0
     finally:
         await dispose_engine()
