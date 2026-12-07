@@ -221,3 +221,26 @@ async def test_reviewer_account_deletion_keeps_the_audit(client, items):
         cond = await db.get(Condition, items["cond"])
     assert len(rows) == 1 and rows[0].reviewer_id is None and rows[0].reviewer_expertise == "health_professional"
     assert cond.review_status.value == "approved" and cond.reviewed_by is None
+
+
+async def test_a_rejected_condition_is_still_recognised_as_health_data(test_database):
+    """The coder also guards the consent gate, so review decisions must never narrow detection."""
+    from sqlalchemy import update
+
+    from src.database.db import SessionLocal
+    from src.database.db_services import condition as condition_db
+    from src.database.models import Condition, ReviewStatus
+    from src.services.privacy.conditions import load_seed
+
+    version, seed = load_seed()
+    async with SessionLocal() as db:
+        await condition_db.upsert_conditions(db, version, seed)
+        await db.execute(
+            update(Condition).where(Condition.condition_code == "asthma").values(review_status=ReviewStatus.rejected)
+        )
+        await db.commit()
+        assert "asthma" in {c.code for c in await condition_db.load_conditions(db)}
+        await db.execute(
+            update(Condition).where(Condition.condition_code == "asthma").values(review_status=ReviewStatus.pending)
+        )
+        await db.commit()

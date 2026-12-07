@@ -49,7 +49,9 @@ def test_pending_rules_are_ignored_unless_enabled():
     rules = [rule("hypertension", "caution", tag="head_below_heart", status="pending")]
     off = screen(["hypertension"], PRACTICES, rules, HIGH)
     assert off.active_rules == 0 and off.uncovered_conditions == ["hypertension"]
-    assert off.decisions["uttanasana"].action == "allow"  # not high-risk: conservative mode leaves it
+    # the draft is not applied, but the combination it names is unjudged: conservative exclusion
+    assert off.decisions["uttanasana"].action == "exclude"
+    assert off.decisions["uttanasana"].reasons[0]["source"] == "conservative"
     on = screen(["hypertension"], PRACTICES, rules, HIGH, use_pending=True)
     assert on.decisions["uttanasana"].action == "caution"
     assert on.decisions["salamba_sirsasana"].action == "exclude"  # inversion still unreviewed -> conservative

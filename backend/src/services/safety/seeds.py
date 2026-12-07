@@ -29,6 +29,18 @@ def rule_id(basis: str, condition: str, target: str, action: str, chunk_id: str 
     return uuid.uuid5(_NS, f"{basis}|{condition}|{target}|{action}|{chunk_id}")
 
 
+def matrix_sources(path: Path = MATRIX_PATH) -> dict[uuid.UUID, tuple[str, ...]]:
+    """rule_id -> section path of the sentence the rule quotes (resolved to chunk ids by the seed script)."""
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return {
+        rule_id("design_matrix", r["condition"], r.get("term") or f"tag:{r['risk_tag']}", r["action"]): tuple(
+            r["source_path"]
+        )
+        for r in data["rules"]
+        if r.get("source_path")
+    }
+
+
 def matrix_rules(path: Path = MATRIX_PATH) -> list[dict]:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     out = []
@@ -41,8 +53,8 @@ def matrix_rules(path: Path = MATRIX_PATH) -> list[dict]:
                 "term_id": r.get("term"),
                 "risk_tag": r.get("risk_tag"),
                 "action": r["action"],
-                "basis": "design_matrix",
-                "evidence_text": None,
+                "basis": "corpus" if r.get("evidence") else "design_matrix",
+                "evidence_text": r.get("evidence"),
                 "source_chunk_ids": [],
             }
         )

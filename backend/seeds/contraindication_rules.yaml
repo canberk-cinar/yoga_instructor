@@ -35,7 +35,17 @@ rules:
   - {condition: pregnancy, risk_tag: deep_twist, action: exclude}
   - {condition: pregnancy, risk_tag: abdominal_compression, action: exclude}
   - {condition: pregnancy, risk_tag: breath_retention, action: exclude}
-  - {condition: pregnancy, risk_tag: heated, action: exclude}
+  # With a source sentence: shown to the reviewer as evidence (basis becomes `corpus`).
+  - condition: pregnancy
+    risk_tag: heated
+    action: exclude
+    evidence: Hot yoga should be avoided.
+    source_path: [Yoga for Health, Yoga in Pregnancy, Safety Modifications During Pregnancy]
+  - condition: pregnancy
+    risk_tag: supine_hold
+    action: exclude
+    evidence: Yoga poses that require you to be still or lie on your back for long periods should be avoided during pregnancy.
+    source_path: [Yoga for Health, Yoga in Pregnancy, Safety Modifications During Pregnancy]
   - {condition: pregnancy, risk_tag: balance, action: modify}
   - {condition: vertigo_balance_disorder, risk_tag: balance, action: modify}
   - {condition: vertigo_balance_disorder, risk_tag: inversion, action: exclude}

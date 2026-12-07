@@ -52,3 +52,10 @@ def test_only_approved_warning_texts_are_added_to_notes():
     tr = safety_notes(safety, "tr", data)
     assert tr.count("Onaylı uyarı metni.") == 1 and not any("pending" in n for n in tr)
     assert "Onaylı uyarı metni." not in safety_notes(safety, "en", data)  # Turkish-only texts
+
+
+def test_health_is_not_read_as_heal():
+    from src.services.safety.output_guard import forbidden_kind
+
+    assert forbidden_kind("Talk with your health care provider about your health.") is None
+    assert forbidden_kind("This pose heals the spine.") == "treatment_promise"

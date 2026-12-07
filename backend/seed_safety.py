@@ -12,12 +12,13 @@ from __future__ import annotations
 import asyncio
 
 from src.database.db import SessionLocal, dispose_engine
+from src.database.db_services import chunk as chunk_db
 from src.database.db_services import condition as condition_db
 from src.database.db_services import safety as safety_db
 from src.services.glossary.bridge import normalize
 from src.services.privacy.conditions import ConditionCoder
 from src.services.safety.extract import extract
-from src.services.safety.seeds import load_risk_tag_seed, matrix_rules, rule_id
+from src.services.safety.seeds import load_risk_tag_seed, matrix_rules, matrix_sources, rule_id
 
 
 async def main() -> None:
@@ -28,6 +29,13 @@ async def main() -> None:
             print(f"risk tags: {n} terms tagged; high-risk tags: {sorted(high)}")
 
             matrix = matrix_rules()
+            paths = matrix_sources()
+            chunk_paths = [(str(cid), tuple(path)) for cid, path in await chunk_db.active_section_paths(db)]
+            for row in matrix:
+                if source := paths.get(row["rule_id"]):
+                    row["source_chunk_ids"] = [cid for cid, path in chunk_paths if path[: len(source)] == source]
+                    if not row["source_chunk_ids"]:
+                        print(f"warning: source section not ingested: {' > '.join(source)}")
             coder = ConditionCoder(await condition_db.load_conditions(db))
             chunks = await safety_db.list_safety_chunks(db)
             poses = {normalize(name): t for t, name in (await safety_db.asana_display_names(db)).items() if name}
@@ -49,7 +57,7 @@ async def main() -> None:
     finally:
         await dispose_engine()
     print(
-        f"rules: {len(matrix)} design-matrix + {len(cands)} corpus candidates from {len(chunks)} safety chunks "
+        f"rules: {len(matrix)} from the seed file + {len(cands)} corpus candidates from {len(chunks)} safety chunks "
         f"(all pending); skipped (pose not in glossary): {sorted(set(skipped))}"
     )
     for c in cands:

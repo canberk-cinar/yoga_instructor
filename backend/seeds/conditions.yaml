@@ -10,7 +10,7 @@
 # flags of §2.4. `is_red_flag: true` = no practice advice, referral only.
 #
 # EVERYTHING HERE IS PENDING REVIEW by a medical professional (review_status = pending).
-version: 1
+version: 2
 conditions:
   - code: hypertension
     tr: Yüksek tansiyon
@@ -82,7 +82,7 @@ conditions:
   - code: shoulder_injury
     tr: Omuz sakatlığı
     en: shoulder injury (incl. rotator cuff)
-    tr_aliases: [omuz sakatlığı, rotator manşet, donuk omuz, omzum ağrıyor, omuz ağrısı]
+    tr_aliases: [omuz sakatlığı, rotator manşet, donuk omuz, omzum ağrıyor, omuz ağrısı, omzumda sakatlık, omzumda ağrı]
     en_aliases: [shoulder injury, rotator cuff, frozen shoulder, shoulder pain]
   - code: wrist_carpal_tunnel
     tr: Bilek sorunu / karpal tünel

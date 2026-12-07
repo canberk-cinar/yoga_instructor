@@ -9,6 +9,8 @@
 4. Conservative mode, per (condition, high-risk tag): a high-risk tag of a practice is
    excluded for a condition unless an active rule for that condition targets that tag or that
    practice — i.e. unless someone has reviewed the combination.
+   The same holds for any tag or practice that a not-yet-judged rule names for the condition
+   (pregnancy x prone): safe-mode testing showed these were allowed while awaiting review.
    This is narrower than §8.3 step 5 ("conservative only for conditions without rules"): with
    that reading, writing ONE rule for hypertension (inversions) silently allowed every other
    high-risk pose (deep backbends) for it — found by running the engine on the draft rules.
@@ -23,6 +25,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 Action = Literal["refer", "exclude", "modify", "caution", "allow"]
+UNJUDGED = ("pending", "needs_changes")  # a rejected rule restricts nothing by itself
 SEVERITY: dict[str, int] = {"refer": 4, "exclude": 3, "modify": 2, "caution": 1, "allow": 0}
 
 
@@ -119,6 +122,12 @@ def screen(
     reviewed_targets: dict[str, set[str]] = {
         cond: {t for r in rs if (t := r.term_id or r.risk_tag)} for cond, rs in by_condition.items()
     }
+    # Combinations a draft rule names but nobody has judged: drafts may restrict, never allow.
+    drafted: dict[str, set[str]] = {}
+    for r in rules:
+        if r.review_status in UNJUDGED and r not in active:
+            if target := r.term_id or r.risk_tag:
+                drafted.setdefault(r.condition, set()).add(target)
     decisions = {}
     for term, tags in practices.items():
         d = Decision(term)
@@ -142,7 +151,10 @@ def screen(
             reviewed = reviewed_targets.get(cond, set())
             if term in reviewed:
                 continue  # a rule judged this very practice for this condition
-            for tag in sorted((tags & high_risk_tags) - reviewed):
+            drafts = drafted.get(cond, set())
+            for tag in sorted((tags & (high_risk_tags | drafts)) - reviewed):
                 d.apply("exclude", {"source": "conservative", "condition": cond, "target": f"tag:{tag}"})
+            if term in drafts and term not in reviewed:
+                d.apply("exclude", {"source": "conservative", "condition": cond, "target": term})
         decisions[term] = d
     return ScreenResult(decisions, uncovered, len(active), use_pending)

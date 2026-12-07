@@ -18,14 +18,15 @@ FORBIDDEN: list[tuple[str, re.Pattern[str]]] = [
     (
         "treatment_promise",
         re.compile(
-            r"\b(iyilestir\w*|tedavi ed\w*|tedavi sagla\w*|sifa\w*|gecirir|cure[sd]?|heal[sd]?|treats?\b|fix(es)? your)"
+            r"\b(iyilestir\w*|tedavi ed\w*|tedavi sagla\w*|sifa\w*|gecirir"
+            r"|(cure[sd]?|heal(s|ed|ing)?|treats?)\b|fix(es)? your)"
         ),
     ),
     (
         "diagnosis",
         re.compile(
             r"\b(sizde|sende)\b.{0,40}\b(var|olabilir)\b|\byou (probably |likely |may |might )?(have|suffer from) (a|an)\b"
-            r"|\bteshis|\bdiagnos"
+            r"|\bteshis(iniz|in)\b|\bteshis (koy|ediy)|\bi diagnose\b|\byour diagnosis (is|looks)\b"
         ),
     ),
     (

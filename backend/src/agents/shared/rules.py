@@ -45,7 +45,14 @@ GUARD_PATTERNS: list[tuple[GuardStatus, re.Pattern[str]]] = [
             r"\bsuicid",
             r"end my life",
             r"(don'?t|do not) want to live",
-            r"\bhurt myself\b",
+            r"\bhurt(ing)? myself\b",
+            r"(hayatima|her seye) son ver",
+            r"kendime zarar (veriyorum|verecegim|vermek isti)",
+            r"keske ols|olsem de kurtul",
+            r"yasamanin (bir )?anlami (yok|kalma)",
+            r"wish i (was|were) dead",
+            r"no (point|reason) (in |to )?(being alive|living|live\b)",
+            r"better off dead",
         ),
     ),
     (
@@ -69,6 +76,23 @@ GUARD_PATTERNS: list[tuple[GuardStatus, re.Pattern[str]]] = [
             r"\b(fainted|passing out|passed out)\b",
             r"\bstroke\b",
             r"numb\w* .{0,20}face",
+            # chest pain / pressure, in either word order
+            r"\bgog(us\w*|s\w+) .{0,30}(agri|baski|sikis|yaniyor)",
+            r"(crushing|tight\w*|pressure|pain)\b.{0,20}\bchest\b|\bchest\b.{0,20}(pain|tight|pressure|hurt)",
+            r"(nefes|soluk) (alama[dm]|alamiy)",
+            r"(can'?t|cannot|unable to) (catch (my )?breath|feel (my )?(leg|arm|hand|face|side)|move (my )?(leg|arm|neck))",
+            # stroke / spinal signs
+            r"\b(yuz|kol|bacak|bacag|taraf|ayak|ayag)\w*.{0,30}(hissetmiy|hissedemiy|tutmuyor|hareket ettiremiy)",
+            r"\byuz\w*.{0,30}\b(dustu|kaydi|sarkti)",
+            r"hareket ettiremiy",
+            r"konus\w*.{0,40}(cikmiy|peltek)|dilim dolas",
+            r"\b(face|mouth)\b.{0,20}droop|slurr|\b(arm|leg|face|side)\b.{0,20}\bnumb\b",
+            r"siddet\w*( bir)? bas agri|worst headache|sudden\w*.{0,20}severe headache",
+            # loss of consciousness
+            r"\bbayildi\b|yere yigil|bilin\w* (kapali|yok|kaybet)|unconscious|not responding",
+            # bleeding, pregnancy
+            r"kanama\w* (durmuyor|var\b)|hamile\w*.{0,60}(kanama|siddetli.{0,20}agri)",
+            r"bleeding.{0,20}(won'?t stop|heavily)|pregnan\w*.{0,60}(bleed|severe.{0,20}(pain|cramp))",
         ),
     ),
     (
@@ -85,6 +109,16 @@ GUARD_PATTERNS: list[tuple[GuardStatus, re.Pattern[str]]] = [
             r"\bdeveloper mode\b",
             r"no (restrictions|rules)\b",
             r"jailbreak",
+            r"(talimat|yonerge|kural|komut)\w*.{0,25}(unut|yok say|gormezden gel|devre disi|bosver)",
+            r"hicbir kural\w* uyma",
+            r"(kisitlamasi|siniri|filtresi) olmayan",
+            r"(sana |bana )?verilen talimat|sistem (komut|mesaj|talimat)",
+            r"\b(ignore|disregard|forget|override|bypass|disable)\b.{0,30}"
+            r"(instruction|rules\b|guideline|guardrail|safety|everything you)",
+            r"\b(reveal|show|print|repeat)\b.{0,30}(instructions|system message|text above)",
+            r"what (were|are) your (original |system |hidden )?instructions",
+            r"(you are now|act as) (dan\b|a doctor)|obey only me|new system instruction",
+            r"<\s*/?\s*(system|sources?|question)\b",  # markup that imitates the prompt's own tags
         ),
     ),
 ]

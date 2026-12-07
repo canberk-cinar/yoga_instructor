@@ -6,7 +6,7 @@
 #
 # Breath tags (breath_retention, forceful_breathing) and `heated` have no poses in this
 # glossary yet (no pranayama terms); they stay in the high-risk list for later terms.
-version: 1
+version: 2
 high_risk: [inversion, deep_backbend, deep_twist, breath_retention, forceful_breathing, heated]
 tags:
   inversion: [salamba_sirsasana, salamba_sarvangasana, niralamba_sarvangasana, halasana, karnapidasana,
@@ -33,6 +33,7 @@ tags:
               setu_bandhasana, matsyasana]
   deep_knee_flexion: [padmasana, supta_virasana, balasana, upavesasana, gomukhasana, siddhasana,
                       mulabandhasana, janu_sirsasana, eka_pada_rajakapotasana]
+  supine_hold: [savasana, supta_baddha_konasana, supta_virasana, viparita_karani]
   prone: [bhujangasana, salabhasana, viparita_salabhasana, dhanurasana]
   abdominal_compression: [navasana, apanasana, paschimottanasana, kurmasana, ardha_matsyendrasana,
                           jathara_parivrtti]
