@@ -31,8 +31,9 @@ pypdfium2==5.15.2     # page-region rendering (Apache-2.0/BSD)
 pyyaml==6.0.3         # glossary seed file (MIT)
 
 # Embeddings (bge-m3, src/embeddings) — CPU wheels via the extra index above
-torch
+torch==2.15.0
 transformers==5.23.0
+numpy==2.5.5  # similarity guard (BSD)
 
 # Test
 pytest==9.2.0
