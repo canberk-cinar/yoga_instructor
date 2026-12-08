@@ -20,8 +20,10 @@ from fastapi import FastAPI
 
 from src.config import Settings, get_settings
 from src.database.db import SessionLocal, dispose_engine
+from src.database.db_services import monitoring as monitoring_db
 from src.observability import RequestContextMiddleware, configure_logging
 from src.routes import (
+    admin_metrics,
     admin_users,
     answers,
     assets,
@@ -30,6 +32,7 @@ from src.routes import (
     chunks,
     consent,
     documents,
+    feedback,
     health,
     me,
     review,
@@ -109,6 +112,17 @@ async def _load_semantic(app: FastAPI, settings: Settings):
         return None
 
 
+async def _purge_monitoring() -> None:
+    """Retention: drop old turn events and feedback. A failure must not stop the application."""
+    try:
+        async with SessionLocal() as db:
+            removed = await monitoring_db.purge(db)
+        if removed:
+            log.info("Monitoring: %d turn events past retention removed", removed)
+    except Exception:
+        log.exception("Monitoring purge failed")
+
+
 async def _build_agent(app: FastAPI, settings: Settings, stack: AsyncExitStack):
     # LangGraph is imported only here (~0.7 s): not at all when the LLM is off.
     from src.agents.graph import ChatAgent
@@ -159,6 +173,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             app.state.llm = get_llm(settings)  # no network call here; credentials are checked on first use
             log.info("LLM provider: %s (strong=%s)", app.state.llm.name, app.state.llm.model_for(Tier.strong))
             app.state.agent = await _build_agent(app, settings, stack)
+        await _purge_monitoring()
         log.info("Application started", extra={"env": settings.env})
         yield
     finally:
@@ -174,7 +189,22 @@ def create_app() -> FastAPI:
     app.state.limiter = limiter  # slowapi reads it from here; 429 body set in routes/errors.py
     register_exception_handlers(app)
     app.add_middleware(RequestContextMiddleware)
-    for r in (health, auth, me, documents, chunks, assets, search, answers, chat, consent, review, admin_users):
+    for r in (
+        health,
+        auth,
+        me,
+        documents,
+        chunks,
+        assets,
+        search,
+        answers,
+        chat,
+        consent,
+        review,
+        admin_users,
+        admin_metrics,
+        feedback,
+    ):
         app.include_router(r.router)
     return app
 

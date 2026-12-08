@@ -25,6 +25,7 @@ class CitationOut(BaseModel):
 
 class ChatResponse(BaseModel):
     thread_id: str
+    turn_id: uuid.UUID | None = Field(None, description="For /feedback; null if the turn could not be recorded")
     reply: str = Field(description="Markdown; citations as [n]")
     reply_kind: str = Field(
         description="answer | abstain | emergency | refusal | fallback | general_mode | referral | error"

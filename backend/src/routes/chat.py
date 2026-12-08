@@ -6,6 +6,7 @@ user who opened it; anyone else gets 404.
 
 from __future__ import annotations
 
+import time
 import uuid
 
 from fastapi import APIRouter, Request
@@ -15,6 +16,7 @@ from src.config import get_settings
 from src.database.db_services import chat_thread as thread_db
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
+from src.database.db_services import monitoring as monitoring_db
 from src.routes.deps import AgentDep, DbDep
 from src.schemas.chat import ChatRequest, ChatResponse, CitationOut
 from src.services.rate_limit import limiter
@@ -38,10 +40,28 @@ async def chat(request: Request, user: CurrentUser, agent: AgentDep, db: DbDep, 
     await usage_db.claim(db, user.user_id, "chat", get_settings().llm_daily_request_limit)  # 429 when used up
     # The agent never reads the DB for context: load it here (both consent scopes active?).
     user_context = {"health_consent": await consent_db.has_health_consent(db, user.user_id)}
+    started = time.perf_counter()
     st = await agent.run(req.message, thread_id, str(user.user_id), user_context)
     result = st["result"]
+    guard = st.get("guard") or {}
+    turn_id = await monitoring_db.record_turn(  # outcome only: no user, thread or text
+        db,
+        reply_kind=result["reply_kind"],
+        language=result["language"],
+        intent=st.get("intent") or None,
+        guard_status=guard.get("status", "ok"),
+        guard_source=guard.get("source", "rules"),
+        route_source=st.get("route_source") or None,
+        retrieval_attempts=st.get("retrieval_attempts", 0),
+        abstain_reason=result["abstain_reason"],
+        removed_claims=len(result["removed_claims"]),
+        error_nodes=[e["node"] for e in st.get("errors", [])],
+        duration_ms=round((time.perf_counter() - started) * 1000),
+        model=result["model"],
+    )
     return ChatResponse(
         thread_id=thread_id,
+        turn_id=turn_id,
         reply=result["reply"],
         reply_kind=result["reply_kind"],
         language=result["language"],

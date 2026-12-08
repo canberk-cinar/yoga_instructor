@@ -16,6 +16,7 @@ from src.database.models.enums import (
     UserRole,
 )
 from src.database.models.glossary import GlossaryAlias, GlossaryTerm
+from src.database.models.monitoring import Feedback, TurnEvent
 from src.database.models.privacy import ChatThread, Condition, Consent
 from src.database.models.review import ReviewDecision
 from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
@@ -38,6 +39,7 @@ __all__ = [
     "DocStatus",
     "Document",
     "Expertise",
+    "Feedback",
     "GlossaryAlias",
     "GlossaryTerm",
     "LLMRequestLog",
@@ -48,6 +50,7 @@ __all__ = [
     "ReviewStatus",
     "RuleAction",
     "Source",
+    "TurnEvent",
     "User",
     "UserRole",
 ]
