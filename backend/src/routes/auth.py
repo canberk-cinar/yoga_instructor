@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Request, status
+from fastapi import APIRouter, status
 
 from src.auth.jwt import (
     create_access_token,
@@ -18,9 +18,8 @@ from src.config import get_settings
 from src.database.db_services import refresh_token as token_db
 from src.database.db_services import user as user_db
 from src.database.models import User
-from src.routes.deps import DbDep
+from src.routes.deps import DbDep, rate_limit
 from src.schemas.auth import LoginIn, RefreshIn, RegisterIn, TokenOut
-from src.services.rate_limit import limiter
 from src.shared.errors import AuthError
 
 router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
@@ -41,17 +40,20 @@ def _token_out(user_id: uuid.UUID, jti: uuid.UUID, expires_at) -> TokenOut:
     )
 
 
-@router.post("/register", response_model=TokenOut, status_code=status.HTTP_201_CREATED)
-@limiter.limit("5/minute")
-async def register(request: Request, db: DbDep, payload: RegisterIn) -> TokenOut:
+@router.post(
+    "/register",
+    response_model=TokenOut,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[rate_limit("register", "5/minute")],
+)
+async def register(db: DbDep, payload: RegisterIn) -> TokenOut:
     """Always creates a `member` (admins come from seed_admin.py). Duplicate e-mail -> 409."""
     user = await user_db.create(db, email=payload.email, hashed_password=await hash_password_async(payload.password))
     return await _tokens_for(db, user)
 
 
-@router.post("/login", response_model=TokenOut)
-@limiter.limit("10/minute")
-async def login(request: Request, db: DbDep, payload: LoginIn) -> TokenOut:
+@router.post("/login", response_model=TokenOut, dependencies=[rate_limit("login", "10/minute")])
+async def login(db: DbDep, payload: LoginIn) -> TokenOut:
     user = await user_db.get_by_email(db, payload.email)
     ok = await verify_password_async(payload.password, user.hashed_password if user else None)
     if user is None or not ok or not user.is_active:
@@ -60,9 +62,8 @@ async def login(request: Request, db: DbDep, payload: LoginIn) -> TokenOut:
     return await _tokens_for(db, user)
 
 
-@router.post("/refresh", response_model=TokenOut)
-@limiter.limit("30/minute")
-async def refresh(request: Request, db: DbDep, payload: RefreshIn) -> TokenOut:
+@router.post("/refresh", response_model=TokenOut, dependencies=[rate_limit("refresh", "30/minute")])
+async def refresh(db: DbDep, payload: RefreshIn) -> TokenOut:
     """Rotation: the presented token is consumed and a new pair is issued in the same family.
     A token that was already rotated away revokes the whole family (it was copied)."""
     decoded = decode_refresh_token(payload.refresh_token)

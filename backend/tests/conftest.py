@@ -48,12 +48,12 @@ async def client(test_database: str) -> AsyncIterator[AsyncClient]:
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _rate_limits_off():
-    """Per-IP limits would trip across tests (one client IP); test_auth enables them where tested."""
-    from src.services.rate_limit import limiter
-
-    limiter.enabled = False
+def _rate_limits_off(test_database):
+    """Per-IP limits would trip across tests (one client IP); the rate-limit tests enable them."""
+    settings = get_settings()
+    settings.rate_limit_enabled = False
     yield
+    settings.rate_limit_enabled = True
 
 
 @pytest.fixture(scope="session")

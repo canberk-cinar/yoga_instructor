@@ -1,0 +1,56 @@
+"""Periodic cleanup of rows that are only useful for a limited time.
+
+Each purge owns its session and commits; `run_once` isolates failures so one broken purge never
+blocks the others (or the application)."""
+
+from __future__ import annotations
+
+import logging
+from datetime import UTC, datetime
+from typing import cast
+
+from sqlalchemy import CursorResult, delete
+
+from src.database.db import SessionLocal
+from src.database.db_services import monitoring as monitoring_db
+from src.database.db_services import rate_limit as rate_limit_db
+from src.database.db_services import refresh_token as token_db
+from src.database.db_services.llm_usage import WINDOW
+from src.database.models import LLMRequestLog
+
+log = logging.getLogger(__name__)
+
+
+async def purge_quota_log() -> int:
+    """Quota rows older than the rolling window (plus a day of margin) count for nothing."""
+    async with SessionLocal() as db:
+        result = await db.execute(
+            delete(LLMRequestLog).where(LLMRequestLog.created_at < datetime.now(UTC) - WINDOW * 2)
+        )
+        await db.commit()
+        return cast(CursorResult, result).rowcount or 0
+
+
+async def _purge_monitoring() -> int:
+    async with SessionLocal() as db:
+        return await monitoring_db.purge(db)
+
+
+async def run_once() -> dict[str, int]:
+    """Run every purge; returns rows removed per job (-1 for a job that failed)."""
+    jobs = {
+        "refresh_tokens": token_db.purge_expired,
+        "llm_request_logs": purge_quota_log,
+        "rate_limit_hits": rate_limit_db.purge,
+        "monitoring": _purge_monitoring,
+    }
+    removed: dict[str, int] = {}
+    for name, job in jobs.items():
+        try:
+            removed[name] = await job()
+        except Exception:
+            log.exception("Housekeeping job failed", extra={"job": name})
+            removed[name] = -1
+    if any(n > 0 for n in removed.values()):
+        log.info("Housekeeping removed rows: %s", {k: v for k, v in removed.items() if v > 0})
+    return removed

@@ -42,11 +42,10 @@ class Settings(BaseSettings):
     admin_email: str = ""
     admin_password: SecretStr | None = None
 
-    # Abuse limits (Phase 13). memory:// is per process: fine with the single worker this app
-    # runs (the embedding model is loaded per worker); use redis:// before adding workers.
-    rate_limit_storage_uri: str = "memory://"
+    # Abuse limits (Phase 13). Per-client counters live in Postgres (db_services/rate_limit.py).
     rate_limit_enabled: bool = True
     llm_daily_request_limit: int = 50  # per user, rolling 24 h, /chat + /answer
+    housekeeping_interval_hours: float = 6  # expired tokens, old quota and limit rows, monitoring retention
 
     # Embedding. When enabled, the API loads the model once at startup (lifespan).
     # The tag is stored with every vector: change it whenever model or dtype change,

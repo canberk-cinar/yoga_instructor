@@ -9,7 +9,7 @@ from __future__ import annotations
 import time
 import uuid
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 
 from src.auth.dependencies import CurrentUser
 from src.config import get_settings
@@ -17,9 +17,8 @@ from src.database.db_services import chat_thread as thread_db
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import monitoring as monitoring_db
-from src.routes.deps import AgentDep, DbDep
+from src.routes.deps import AgentDep, DbDep, rate_limit
 from src.schemas.chat import ChatRequest, ChatResponse, CitationOut
-from src.services.rate_limit import limiter
 from src.shared.errors import ServiceUnavailableError
 
 router = APIRouter(prefix="/api/v1/chat", tags=["chat"])
@@ -31,9 +30,8 @@ def require_agent(agent):
     return agent
 
 
-@router.post("", response_model=ChatResponse)
-@limiter.limit("20/minute")
-async def chat(request: Request, user: CurrentUser, agent: AgentDep, db: DbDep, req: ChatRequest) -> ChatResponse:
+@router.post("", response_model=ChatResponse, dependencies=[rate_limit("chat", "20/minute")])
+async def chat(user: CurrentUser, agent: AgentDep, db: DbDep, req: ChatRequest) -> ChatResponse:
     agent = require_agent(agent)
     thread_id = req.thread_id or uuid.uuid4().hex
     await thread_db.claim(db, thread_id, user.user_id)  # another user's thread -> 404 (not 403)

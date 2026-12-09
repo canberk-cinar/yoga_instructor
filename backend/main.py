@@ -11,6 +11,7 @@ that need it answer 503, and personal-health / lesson features fail closed.
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
@@ -20,7 +21,7 @@ from fastapi import FastAPI
 
 from src.config import Settings, get_settings
 from src.database.db import SessionLocal, dispose_engine
-from src.database.db_services import monitoring as monitoring_db
+from src.database.db_services import housekeeping as housekeeping_db
 from src.observability import RequestContextMiddleware, configure_logging
 from src.routes import (
     admin_metrics,
@@ -39,7 +40,6 @@ from src.routes import (
     search,
 )
 from src.routes.errors import register_exception_handlers
-from src.services.rate_limit import limiter
 from src.shared.constants import LEVELS
 
 log = logging.getLogger(__name__)
@@ -112,15 +112,18 @@ async def _load_semantic(app: FastAPI, settings: Settings):
         return None
 
 
-async def _purge_monitoring() -> None:
-    """Retention: drop old turn events and feedback. A failure must not stop the application."""
-    try:
-        async with SessionLocal() as db:
-            removed = await monitoring_db.purge(db)
-        if removed:
-            log.info("Monitoring: %d turn events past retention removed", removed)
-    except Exception:
-        log.exception("Monitoring purge failed")
+async def _housekeeping_loop(interval_hours: float) -> None:
+    """Cleanup now, then every `interval_hours`, until cancelled at shutdown."""
+    while True:
+        await housekeeping_db.run_once()
+        await anyio.sleep(interval_hours * 3600)
+
+
+async def _stop_task(task: asyncio.Task) -> None:
+    task.cancel()
+    await asyncio.gather(
+        task, return_exceptions=True
+    )  # let an in-flight purge finish unwinding before the engine closes
 
 
 async def _build_agent(app: FastAPI, settings: Settings, stack: AsyncExitStack):
@@ -173,7 +176,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             app.state.llm = get_llm(settings)  # no network call here; credentials are checked on first use
             log.info("LLM provider: %s (strong=%s)", app.state.llm.name, app.state.llm.model_for(Tier.strong))
             app.state.agent = await _build_agent(app, settings, stack)
-        await _purge_monitoring()
+        housekeeping = asyncio.create_task(_housekeeping_loop(settings.housekeeping_interval_hours))
+        stack.push_async_callback(_stop_task, housekeeping)
         log.info("Application started", extra={"env": settings.env})
         yield
     finally:
@@ -186,7 +190,6 @@ def create_app() -> FastAPI:
     settings = get_settings()
     configure_logging(settings.log_level, json_logs=settings.log_json)
     app = FastAPI(title="Yoga Instructor", version="0.1.0", lifespan=lifespan)
-    app.state.limiter = limiter  # slowapi reads it from here; 429 body set in routes/errors.py
     register_exception_handlers(app)
     app.add_middleware(RequestContextMiddleware)
     for r in (

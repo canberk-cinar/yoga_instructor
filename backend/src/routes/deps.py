@@ -4,19 +4,25 @@ Routes only pass `db` through to db_services; they never call methods on it."""
 
 from __future__ import annotations
 
+import logging
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Annotated
 
-from fastapi import Depends, Request
+from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.agents.shared.llm_client import LLMProvider
 from src.config import Settings, get_settings
 from src.database.db import get_db
+from src.database.db_services import rate_limit as rate_limit_db
 from src.services.embedding.base import EmbeddingProvider
 from src.services.glossary.bridge import QueryBridge
+from src.services.rate_limit import Limit, bucket_for
 
 if TYPE_CHECKING:  # importing the agent pulls in LangGraph (~0.7 s): only when the LLM is on
     from src.agents.graph import ChatAgent
+
+log = logging.getLogger(__name__)
 
 DbDep = Annotated[AsyncSession, Depends(get_db)]
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -42,3 +48,31 @@ EmbedderDep = Annotated[EmbeddingProvider | None, Depends(get_embedder)]
 BridgeDep = Annotated[QueryBridge | None, Depends(get_bridge)]
 LLMDep = Annotated[LLMProvider | None, Depends(get_llm)]
 AgentDep = Annotated["ChatAgent | None", Depends(get_agent)]
+
+
+def rate_limit(name: str, spec: str):
+    """Route dependency: at most `spec` ("5/minute") requests per client address and `name`.
+    Over the limit -> 429 with Retry-After. If the counter cannot be reached the request is
+    let through (and logged): a database hiccup must not lock everyone out."""
+    limit = Limit.parse(spec)
+
+    async def check(request: Request) -> None:
+        settings = get_settings()
+        if not settings.rate_limit_enabled:
+            return
+        now = datetime.now(UTC)
+        address = request.client.host if request.client else "unknown"
+        bucket = bucket_for(name, address, settings.jwt_secret_key.get_secret_value())
+        try:
+            used = await rate_limit_db.hit(bucket, limit.window_start(now))
+        except Exception:
+            log.exception("Rate limit counter unavailable; request allowed", extra={"limit": name})
+            return
+        if used > limit.hits:
+            raise HTTPException(
+                status.HTTP_429_TOO_MANY_REQUESTS,
+                f"Too many requests ({spec}). Try again in {limit.retry_after(now)} seconds.",
+                headers={"Retry-After": str(limit.retry_after(now))},
+            )
+
+    return Depends(check)

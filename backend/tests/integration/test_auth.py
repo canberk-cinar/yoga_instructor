@@ -12,8 +12,8 @@ from src.agents.shared.runtime import AgentContext
 from src.composition import agent_ports
 from src.config import get_settings
 from src.database.db import SessionLocal
+from src.database.db_services import rate_limit as rate_limit_db
 from src.database.models import ChatThread, Consent, RefreshToken, User
-from src.services.rate_limit import limiter
 from tests.factories import PASSWORD, make_user
 
 
@@ -120,18 +120,17 @@ async def test_daily_llm_quota(client, chat_agent, monkeypatch):
     assert (await client.post("/api/v1/chat", json={"message": "Merhaba"}, headers=other)).status_code == 200
 
 
-async def test_login_rate_limit(client):
-    limiter.enabled = True
-    limiter.reset()
+async def test_login_rate_limit(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "rate_limit_enabled", True)
+    await rate_limit_db.reset()
     try:
-        codes = [
-            (await client.post("/api/v1/auth/login", json={"email": _email(), "password": "x"})).status_code
-            for _ in range(11)
+        responses = [
+            await client.post("/api/v1/auth/login", json={"email": _email(), "password": "x"}) for _ in range(11)
         ]
     finally:
-        limiter.enabled = False
-        limiter.reset()
-    assert codes[:10] == [401] * 10 and codes[10] == 429
+        await rate_limit_db.reset()
+    assert [r.status_code for r in responses[:10]] == [401] * 10 and responses[10].status_code == 429
+    assert 1 <= int(responses[10].headers["Retry-After"]) <= 60
 
 
 async def test_delete_account_erases_everything(client, chat_agent):
