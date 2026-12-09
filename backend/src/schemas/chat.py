@@ -11,6 +11,11 @@ class ChatRequest(BaseModel):
     thread_id: str | None = Field(
         None, pattern=r"^[A-Za-z0-9_-]{1,64}$", description="Continue a conversation; omitted = new thread"
     )
+    coach: str | None = Field(
+        None,
+        max_length=16,
+        description="Coach slug (GET /coaches). New thread: omitted = lina. Existing thread: omitted or the same one.",
+    )
 
 
 class CitationOut(BaseModel):
@@ -25,6 +30,7 @@ class CitationOut(BaseModel):
 
 class ChatResponse(BaseModel):
     thread_id: str
+    coach: str
     turn_id: uuid.UUID | None = Field(None, description="For /feedback; null if the turn could not be recorded")
     reply: str = Field(description="Markdown; citations as [n]")
     reply_kind: str = Field(

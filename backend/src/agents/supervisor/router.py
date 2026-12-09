@@ -40,16 +40,21 @@ def after_guard(state: AgentState) -> str:
     return "privacy_gate"
 
 
-def after_privacy(state: AgentState) -> str:
+def after_privacy(state: AgentState, runtime: Runtime[AgentContext]) -> str:
     p = state["privacy"]
+    coach = runtime.context.coach
     if p["personal_health"] and p["red_flags"]:
         return "referral_responder"  # local reply, nothing leaves the system, consent or not
+    if p["personal_health"] and not coach.personal_health:
+        return "general_mode_responder"  # this coach has no condition safety matrix: general advice only
+    if not (state.get("user_context") or {}).get("coach_ready", True):
+        return "abstain_responder"  # no sources for this coach yet: local reply, no LLM call
     # An open intake takes the answer locally (no router): health answers never reach an LLM.
     if (state.get("intake") or {}).get("active") or state.get("intent") == "lesson_plan":
         return "profile_intake"
     if p["blocked"]:
         return "general_mode_responder"
-    return "router"
+    return "router" if coach.intent_router else "query_planner"
 
 
 def after_router(state: AgentState) -> str:

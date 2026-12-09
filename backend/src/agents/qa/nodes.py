@@ -32,6 +32,7 @@ from src.agents.shared.schemas import GroundedAnswer, QueryRewrite
 from src.agents.state import AgentState, EvidenceItem, as_sources
 from src.services.glossary.bridge import QueryBridge
 from src.services.retrieval import prepare_query
+from src.shared.coaches import Coach, get_coach
 from src.shared.errors import ServiceUnavailableError
 
 _AGENT_DIR = get_agent_dir(__file__)
@@ -140,13 +141,15 @@ class GeneratedAnswer:
     dropped_claims: int = 0
 
 
-async def generate_answer(llm: LLMProvider, question: str, sources: list) -> GeneratedAnswer:
+async def generate_answer(
+    llm: LLMProvider, question: str, sources: list, coach: Coach | None = None
+) -> GeneratedAnswer:
     """One strong-tier call + deterministic verification. Raises LLMError except refusals,
     which become an abstention. `sources` are chunk-like (chunk_id, content, section_path, pages)."""
     try:
         result = await llm.generate_structured(
             tier=Tier.strong,
-            system=load_prompts(_AGENT_DIR)["answer_system_prompt"],
+            system=answer_prompt(coach or get_coach(None)),
             user=build_user_message(question, sources),
             schema=GroundedAnswer,
         )
@@ -171,6 +174,13 @@ async def generate_answer(llm: LLMProvider, question: str, sources: list) -> Gen
         dropped_citations,
         dropped_claims,
     )
+
+
+def answer_prompt(coach: Coach) -> str:
+    """The shared grounding rules behind the coach's own first paragraph."""
+    prompt = load_prompts(_AGENT_DIR)["answer_system_prompt"]
+    _, rules = prompt.split("\n\nHow to answer:", 1)
+    return f"{coach.intro()}\n\nHow to answer:{rules}"
 
 
 async def answer_from_sources(
@@ -240,7 +250,7 @@ async def retriever(state: AgentState, runtime: Runtime[AgentContext]) -> dict[s
     # Embedding model off -> lexical only (§2.7); its scores are not cosine, so the grader is told.
     mode = "semantic" if ctx.embedder is not None else "lexical_any"
     queries = state.get("queries", [])
-    hits = await ctx.retrieve(queries, mode=mode, top_k=ctx.n_sources) if queries else []
+    hits = await ctx.retrieve(queries, mode=mode, top_k=ctx.n_sources, domain=ctx.coach.domain) if queries else []
     evidence = [
         EvidenceItem(
             chunk_id=str(h.chunk.chunk_id),
@@ -283,7 +293,7 @@ async def evidence_grader(state: AgentState, runtime: Runtime[AgentContext]) -> 
 async def answer_generator(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     ctx = runtime.context
     try:
-        g = await generate_answer(ctx.llm, state["outbound_message"], as_sources(state["evidence"]))
+        g = await generate_answer(ctx.llm, state["outbound_message"], as_sources(state["evidence"]), ctx.coach)
     except LLMError as exc:
         return {
             "reply": load_prompts(_AGENT_DIR, lang_of(state))["error"],

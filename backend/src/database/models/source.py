@@ -22,6 +22,8 @@ class Source(Base):
     attribution: Mapped[str] = mapped_column(Text)
     publisher: Mapped[str | None] = mapped_column(Text)
     authors: Mapped[list[str]] = mapped_column(ARRAY(Text), server_default="{}")
+    # Which coach may cite this source (shared/coaches.py): yoga | strength | running | nutrition.
+    domain: Mapped[str] = mapped_column(Text, server_default="yoga", index=True)
     is_approved: Mapped[bool] = mapped_column(Boolean, server_default="false")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

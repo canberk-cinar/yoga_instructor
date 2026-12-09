@@ -106,7 +106,10 @@ def _result(state: AgentState, reply: str, kind: str, citations: list[dict], dra
 
 @traced("abstain_responder")
 async def abstain_responder(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    return {"reply": text("abstain", lang_of(state)), "reply_kind": "abstain"}
+    lang = lang_of(state)
+    if not (state.get("user_context") or {}).get("coach_ready", True):
+        return {"reply": text("coach_not_ready", lang).format(name=runtime.context.coach.name), "reply_kind": "abstain"}
+    return {"reply": text("abstain", lang), "reply_kind": "abstain"}
 
 
 @traced("output_guard")

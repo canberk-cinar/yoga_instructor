@@ -10,5 +10,6 @@
   "safety_modify": "⚠️ Only in a modified form (e.g. with support): {poses}.",
   "safety_caution": "⚠️ Practise with caution and gradually: {poses}.",
   "safety_conservative": "There are no expert-approved safety rules for the condition you mentioned yet. Consult your doctor before high-risk practices such as inversions, deep backbends and deep twists.",
-  "safety_draft": "(Draft rules in use — development only.)"
+  "safety_draft": "(Draft rules in use — development only.)",
+  "coach_not_ready": "{name}'s sources have not been added yet, so I cannot give a sourced answer right now. Coming soon; for now you can ask Lina about yoga and mobility."
 }

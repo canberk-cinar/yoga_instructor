@@ -42,6 +42,7 @@ from src.database.models import Collection
 from src.services.ingestion.manifest import discover
 from src.services.ingestion.markdown import chunk_markdown, discover_markdown, parse_markdown
 from src.services.ingestion.pipeline import parse_document
+from src.shared.coaches import COACHES
 
 
 def _peak_rss_mb() -> float:
@@ -285,10 +286,11 @@ async def _seed_source(args: argparse.Namespace) -> int:
                 publisher=args.publisher,
                 authors=args.author or [],
                 is_approved=args.approved,
+                domain=args.domain,
             )
     finally:
         await dispose_engine()
-    print(f"source {args.source_id!r} saved (approved={args.approved})")
+    print(f"source {args.source_id!r} saved (domain={args.domain}, approved={args.approved})")
     return 0
 
 
@@ -314,6 +316,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--attribution", required=True)
     s.add_argument("--publisher")
     s.add_argument("--author", action="append", help="repeat for several authors")
+    s.add_argument(
+        "--domain",
+        default="yoga",
+        choices=sorted({c.domain for c in COACHES.values()}),
+        help="which coach may cite this source (shared/coaches.py)",
+    )
     s.add_argument("--approved", action="store_true", help="license reviewed; allowed for retrieval")
     s.set_defaults(func=cmd_seed_source)
 

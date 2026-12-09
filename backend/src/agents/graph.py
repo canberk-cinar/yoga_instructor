@@ -44,6 +44,7 @@ from src.agents.supervisor.router import (
     after_router,
     after_safety,
 )
+from src.shared.coaches import Coach
 
 RECURSION_LIMIT = 25  # safety net against unexpected loops (the retry loop is capped at 2)
 NODES = (
@@ -67,7 +68,16 @@ def build_graph() -> StateGraph[AgentState, AgentContext, AgentState, AgentState
     g.add_edge(START, "input_guard")
     g.add_conditional_edges("input_guard", after_guard, ["emergency_responder", "refusal_responder", "privacy_gate"])
     g.add_conditional_edges(
-        "privacy_gate", after_privacy, ["referral_responder", "profile_intake", "general_mode_responder", "router"]
+        "privacy_gate",
+        after_privacy,
+        [
+            "referral_responder",
+            "profile_intake",
+            "general_mode_responder",
+            "abstain_responder",
+            "router",
+            "query_planner",
+        ],
     )
     g.add_conditional_edges(
         "router", after_router, ["fallback_responder", "profile_intake", "general_mode_responder", "query_planner"]
@@ -97,11 +107,16 @@ class ChatAgent:
         self.graph = build_graph().compile(checkpointer=self.checkpointer)
 
     async def run(
-        self, message: str, thread_id: str, user_id: str | None = None, user_context: dict | None = None
+        self,
+        message: str,
+        thread_id: str,
+        user_id: str | None = None,
+        user_context: dict | None = None,
+        coach: Coach | None = None,
     ) -> AgentState:
         config: RunnableConfig = {"configurable": {"thread_id": thread_id}, "recursion_limit": RECURSION_LIMIT}
         # The raw message travels in a per-turn copy of the context, not in the (persisted) state.
-        ctx = dataclasses.replace(self.ctx, message=message)
+        ctx = dataclasses.replace(self.ctx, message=message, coach=coach or self.ctx.coach)
         return cast(AgentState, await self.graph.ainvoke(turn_input(user_id, user_context), config, context=ctx))
 
     async def delete_thread(self, thread_id: str) -> None:

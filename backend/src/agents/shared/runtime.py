@@ -24,6 +24,7 @@ from src.services.lessons.catalog import Practice
 from src.services.privacy.conditions import ConditionCoder
 from src.services.safety.runtime import SafetyData
 from src.services.safety.semantic import SemanticGuard
+from src.shared.coaches import COACHES, DEFAULT_COACH, Coach
 
 log = logging.getLogger(__name__)
 
@@ -47,6 +48,7 @@ class AgentContext:
     safety: SafetyData | None = None  # None -> personal health questions are not answered (fail-closed)
     lessons: dict[str, Practice] | None = None  # practice catalog; None -> no lesson plans (fail-closed)
     semantic: SemanticGuard | None = None  # second safety layer; None (no embedder) -> rules only
+    coach: Coach = COACHES[DEFAULT_COACH]  # set per call by ChatAgent.run: scopes sources, features and replies
     message: str = ""  # this turn's raw text; set per call by ChatAgent.run, never checkpointed
     evidence_threshold: float = EVIDENCE_THRESHOLD
     max_retrieval_attempts: int = MAX_RETRIEVAL_ATTEMPTS

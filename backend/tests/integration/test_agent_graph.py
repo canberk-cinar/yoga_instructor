@@ -457,3 +457,15 @@ async def test_no_catalog_means_no_plan(sessionmaker):
     await a.run(LESSON, "L")
     st = await a.run("yok", "L")
     assert st["reply_kind"] == "error" and st["errors"][-1]["node"] == "lesson_planner"
+
+
+async def test_retrieval_is_limited_to_the_coachs_domain(sessionmaker):
+    from src.database.db_services import coach as coach_db
+    from src.shared.coaches import get_coach
+
+    async with sessionmaker() as s:
+        assert await coach_db.ready_domains(s) == {"yoga"}  # strength, running and nutrition have no sources
+    lina = await agent(sessionmaker).run("Fixturasana vertigo near a wall", "t-lina", coach=get_coach("lina"))
+    atlas = await agent(sessionmaker).run("Fixturasana vertigo near a wall", "t-atlas", coach=get_coach("atlas"))
+    assert lina["evidence"] and atlas["evidence"] == []
+    assert atlas["reply_kind"] == "abstain"

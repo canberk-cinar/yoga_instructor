@@ -14,12 +14,14 @@ from fastapi import APIRouter
 from src.auth.dependencies import CurrentUser
 from src.config import get_settings
 from src.database.db_services import chat_thread as thread_db
+from src.database.db_services import coach as coach_db
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import monitoring as monitoring_db
 from src.routes.deps import AgentDep, DbDep, rate_limit
 from src.schemas.chat import ChatRequest, ChatResponse, CitationOut
-from src.shared.errors import ServiceUnavailableError
+from src.shared.coaches import COACHES
+from src.shared.errors import InvalidRequestError, ServiceUnavailableError
 
 router = APIRouter(prefix="/api/v1/chat", tags=["chat"])
 
@@ -34,12 +36,18 @@ def require_agent(agent):
 async def chat(user: CurrentUser, agent: AgentDep, db: DbDep, req: ChatRequest) -> ChatResponse:
     agent = require_agent(agent)
     thread_id = req.thread_id or uuid.uuid4().hex
-    await thread_db.claim(db, thread_id, user.user_id)  # another user's thread -> 404 (not 403)
+    if req.coach is not None and req.coach not in COACHES:
+        raise InvalidRequestError(f"Unknown coach. Choose one of: {', '.join(COACHES)}")
+    # Another user's thread -> 404 (not 403); a thread never changes coach (409).
+    coach = COACHES[await thread_db.claim(db, thread_id, user.user_id, req.coach)]
     await usage_db.claim(db, user.user_id, "chat", get_settings().llm_daily_request_limit)  # 429 when used up
     # The agent never reads the DB for context: load it here (both consent scopes active?).
-    user_context = {"health_consent": await consent_db.has_health_consent(db, user.user_id)}
+    user_context = {
+        "health_consent": await consent_db.has_health_consent(db, user.user_id),
+        "coach_ready": coach.domain in await coach_db.ready_domains(db),
+    }
     started = time.perf_counter()
-    st = await agent.run(req.message, thread_id, str(user.user_id), user_context)
+    st = await agent.run(req.message, thread_id, str(user.user_id), user_context, coach=coach)
     result = st["result"]
     guard = st.get("guard") or {}
     turn_id = await monitoring_db.record_turn(  # outcome only: no user, thread or text
@@ -59,6 +67,7 @@ async def chat(user: CurrentUser, agent: AgentDep, db: DbDep, req: ChatRequest) 
     )
     return ChatResponse(
         thread_id=thread_id,
+        coach=coach.slug,
         turn_id=turn_id,
         reply=result["reply"],
         reply_kind=result["reply_kind"],

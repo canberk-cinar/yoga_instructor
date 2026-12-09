@@ -10,5 +10,6 @@
   "safety_modify": "⚠️ Yalnızca değiştirilmiş biçimde (ör. destekle): {poses}.",
   "safety_caution": "⚠️ Dikkatle ve kademeli yapılmalı: {poses}.",
   "safety_conservative": "Belirttiğin durum için uzman onaylı güvenlik kuralı henüz yok. Ters duruşlar, derin geriye eğilmeler ve derin burgular gibi yüksek riskli pratiklerden önce hekimine danış.",
-  "safety_draft": "(Taslak kurallar kullanıldı — yalnızca geliştirme ortamı.)"
+  "safety_draft": "(Taslak kurallar kullanıldı — yalnızca geliştirme ortamı.)",
+  "coach_not_ready": "{name} için kaynaklar henüz eklenmedi, bu yüzden şu an kaynaklı cevap veremiyorum. Yakında burada olacak; şimdilik Lina'ya yoga ve mobilite sorularını sorabilirsin."
 }

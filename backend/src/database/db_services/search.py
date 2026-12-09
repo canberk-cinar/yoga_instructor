@@ -88,13 +88,15 @@ async def retrieve_for_agent(
     mode: str,
     top_k: int,
     embedder: EmbeddingProvider | None,
+    domain: str | None = None,
 ) -> list[ChunkHit]:
     """Agent port: the agent never holds a Session. Runs every query in its own short session,
-    keeps the best score per chunk and returns the top_k."""
+    keeps the best score per chunk and returns the top_k.
+    `domain` limits the sources to one coach's knowledge area."""
     best: dict[uuid.UUID, ChunkHit] = {}
     async with SessionLocal() as db:
         for q in queries:
-            for h in await retrieve(db, mode, q, ChunkFilters(), top_k=top_k, embedder=embedder):
+            for h in await retrieve(db, mode, q, ChunkFilters(domain=domain), top_k=top_k, embedder=embedder):
                 if h.chunk.chunk_id not in best or h.score > best[h.chunk.chunk_id].score:
                     best[h.chunk.chunk_id] = h
     return sorted(best.values(), key=lambda h: -h.score)[:top_k]

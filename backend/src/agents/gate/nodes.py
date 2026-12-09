@@ -98,12 +98,18 @@ async def emergency_responder(state: AgentState, runtime: Runtime[AgentContext])
 
 @traced("refusal_responder")
 async def refusal_responder(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
-    return {"reply": _text("refusal", lang_of(state)), "reply_kind": "refusal"}
+    lang = lang_of(state)
+    coach = runtime.context.coach
+    topic = coach.topic_tr[:1].upper() + coach.topic_tr[1:] if lang == "tr" else coach.topic_en
+    return {"reply": _text("refusal", lang).format(topic=topic), "reply_kind": "refusal"}
 
 
 @traced("general_mode_responder")
 async def general_mode_responder(state: AgentState, runtime: Runtime[AgentContext]) -> dict[str, Any]:
     """Personal health without consent, or with details that cannot be coded: nothing was sent."""
+    coach = runtime.context.coach
+    if not coach.personal_health:  # a coach without the condition safety matrix never uses health details
+        return {"reply": _text("coach_no_health", lang_of(state)).format(name=coach.name), "reply_kind": "general_mode"}
     key = "uncoded_health" if state.get("privacy", {}).get("blocked") == "uncoded_health" else "personal_health"
     return {"reply": _text(key, lang_of(state)), "reply_kind": "general_mode"}
 
