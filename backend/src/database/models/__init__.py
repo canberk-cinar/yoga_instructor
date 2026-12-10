@@ -1,5 +1,6 @@
 """All models are imported here so Alembic autogenerate sees the full metadata."""
 
+from src.database.models.account import AuthCode, UserProfile
 from src.database.models.asset import Asset, ChunkAsset
 from src.database.models.chunk import Chunk
 from src.database.models.document import Document
@@ -28,6 +29,7 @@ __all__ = [
     "ApprovedWarning",
     "Asset",
     "AssetKind",
+    "AuthCode",
     "ChatThread",
     "Chunk",
     "ChunkAsset",
@@ -54,5 +56,6 @@ __all__ = [
     "Source",
     "TurnEvent",
     "User",
+    "UserProfile",
     "UserRole",
 ]

@@ -17,6 +17,7 @@ from src.database.db import get_db
 from src.database.db_services import rate_limit as rate_limit_db
 from src.services.embedding.base import EmbeddingProvider
 from src.services.glossary.bridge import QueryBridge
+from src.services.mail import Mailer
 from src.services.rate_limit import Limit, bucket_for
 
 if TYPE_CHECKING:  # importing the agent pulls in LangGraph (~0.7 s): only when the LLM is on
@@ -44,6 +45,11 @@ def get_agent(request: Request) -> ChatAgent | None:
     return getattr(request.app.state, "agent", None)
 
 
+def get_mailer(request: Request) -> Mailer:
+    return request.app.state.mailer
+
+
+MailerDep = Annotated[Mailer, Depends(get_mailer)]
 EmbedderDep = Annotated[EmbeddingProvider | None, Depends(get_embedder)]
 BridgeDep = Annotated[QueryBridge | None, Depends(get_bridge)]
 LLMDep = Annotated[LLMProvider | None, Depends(get_llm)]

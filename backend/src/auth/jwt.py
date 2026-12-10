@@ -51,17 +51,23 @@ async def verify_password_async(plain: str, hashed: str | None) -> bool:
     return await anyio.to_thread.run_sync(verify_password, plain, hashed)
 
 
-def _encode(sub: uuid.UUID, token_type: TokenType, ttl: timedelta, jti: uuid.UUID | None = None) -> str:
+def _encode(
+    sub: uuid.UUID, token_type: TokenType, ttl: timedelta, jti: uuid.UUID | None = None, sid: uuid.UUID | None = None
+) -> str:
     s = get_settings()
     now = datetime.now(UTC)
     payload: dict = {"sub": str(sub), "type": token_type, "iat": now, "exp": now + ttl}
     if jti is not None:
         payload["jti"] = str(jti)
+    if sid is not None:
+        payload["sid"] = str(sid)
     return jwt.encode(payload, s.jwt_secret_key.get_secret_value(), algorithm=s.jwt_algorithm)
 
 
-def create_access_token(user_id: uuid.UUID) -> str:
-    return _encode(user_id, "access", timedelta(minutes=get_settings().access_token_minutes))
+def create_access_token(user_id: uuid.UUID, session_id: uuid.UUID | None = None) -> str:
+    """`session_id` (claim `sid`) is the login's refresh-token family: lets /me/sessions mark the
+    current one and keep it on a password change."""
+    return _encode(user_id, "access", timedelta(minutes=get_settings().access_token_minutes), sid=session_id)
 
 
 def refresh_expiry() -> datetime:
@@ -90,6 +96,14 @@ def decode_access_token(token: str) -> uuid.UUID | None:
     payload = _decode(token, "access")
     try:
         return uuid.UUID(payload["sub"]) if payload else None
+    except ValueError:
+        return None
+
+
+def access_session_id(token: str) -> uuid.UUID | None:
+    payload = _decode(token, "access")
+    try:
+        return uuid.UUID(payload["sid"]) if payload and payload.get("sid") else None
     except ValueError:
         return None
 

@@ -5,11 +5,11 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, true, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.models import Expertise, User, UserRole
+from src.database.models import Expertise, RefreshToken, User, UserRole
 from src.services.review_policy import check_access_change
 from src.shared.errors import ConflictError, NotFoundError
 
@@ -30,7 +30,14 @@ async def get_by_email(db: AsyncSession, email: str) -> User | None:
     return await db.scalar(select(User).where(User.email == normalize_email(email)))
 
 
-async def create(db: AsyncSession, *, email: str, hashed_password: str, role: UserRole = UserRole.member) -> User:
+async def create(
+    db: AsyncSession,
+    *,
+    email: str,
+    hashed_password: str,
+    role: UserRole = UserRole.member,
+    display_name: str | None = None,
+) -> User:
     """Raises EmailTakenError. The unique index decides (no check-then-insert race). Commits."""
     stmt = (
         insert(User)
@@ -39,6 +46,7 @@ async def create(db: AsyncSession, *, email: str, hashed_password: str, role: Us
             email=normalize_email(email),
             hashed_password=hashed_password,
             role=role,
+            display_name=display_name,
             terms_accepted_at=datetime.now(UTC),
         )
         .on_conflict_do_nothing(index_elements=[User.email])
@@ -52,6 +60,37 @@ async def create(db: AsyncSession, *, email: str, hashed_password: str, role: Us
     user = await db.get(User, user_id)
     assert user is not None
     return user
+
+
+async def mark_email_verified(db: AsyncSession, user: User) -> None:
+    user.email_verified_at = user.email_verified_at or datetime.now(UTC)
+    await db.commit()
+
+
+async def set_display_name(db: AsyncSession, user: User, name: str | None) -> None:
+    user.display_name = name
+    await db.commit()
+
+
+async def set_password(
+    db: AsyncSession, user_id: uuid.UUID, hashed_password: str, *, keep_family: uuid.UUID | None = None
+) -> None:
+    """New password; the user's refresh tokens are revoked in the same transaction (all of them, or
+    all but the login `keep_family` the change was made from). Commits."""
+    user = await db.get(User, user_id)
+    if user is None:
+        return
+    user.hashed_password = hashed_password
+    await db.execute(
+        update(RefreshToken)
+        .where(
+            RefreshToken.user_id == user_id,
+            RefreshToken.revoked_at.is_(None),
+            RefreshToken.family_id != keep_family if keep_family else true(),
+        )
+        .values(revoked_at=datetime.now(UTC))
+    )
+    await db.commit()
 
 
 async def mark_login(db: AsyncSession, user: User) -> None:

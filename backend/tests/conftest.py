@@ -28,6 +28,7 @@ def test_database() -> str:
     url = _test_db_url()
     os.environ["YOGA_DATABASE_URL"] = url
     os.environ["YOGA_ENV"] = "test"
+    os.environ["YOGA_MAIL_BACKEND"] = "memory"
     get_settings.cache_clear()
 
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))

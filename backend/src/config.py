@@ -45,6 +45,23 @@ class Settings(BaseSettings):
     admin_email: str = ""
     admin_password: SecretStr | None = None
 
+    # Web sessions (W1): the refresh token travels in an httpOnly cookie for clients that ask for it
+    # (header X-Auth-Transport: cookie). Secure is fine on http://localhost (a secure context).
+    refresh_cookie_secure: bool = True
+    # Links in e-mails (password reset) point at the web app.
+    app_base_url: str = "http://localhost:5173"
+    # Outgoing mail: console (dev, logs codes), smtp (prod), memory (tests), file (browser tests).
+    mail_backend: Literal["console", "smtp", "memory", "file"] = "console"
+    mail_dir: Path = BACKEND_DIR / "storage" / "dev-mail"  # file backend only
+    mail_from: str = "Forma <no-reply@localhost>"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_username: str = ""
+    smtp_password: SecretStr | None = None
+    smtp_starttls: bool = True
+    verify_code_minutes: int = 15
+    reset_link_minutes: int = 30
+
     # Abuse limits (Phase 13). Per-client counters live in Postgres (db_services/rate_limit.py).
     rate_limit_enabled: bool = True
     llm_daily_request_limit: int = 50  # per user, rolling 24 h, /chat + /answer

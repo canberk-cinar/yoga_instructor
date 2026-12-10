@@ -192,7 +192,7 @@ async def test_admin_manages_reviewers(client, admin):
     assert (await client.patch(url, json={"role": "admin"}, headers=admin)).status_code == 422
     r = await client.patch(url, json={"role": "reviewer", "expertise": "yoga_teacher"}, headers=admin)
     assert r.status_code == 200 and r.json()["expertise"] == "yoga_teacher"
-    me = (await client.get("/api/v1/me", headers=headers)).json()
+    me = (await client.get("/api/v1/me", headers=headers)).json()["user"]
     assert me["role"] == "reviewer" and me["expertise"] == "yoga_teacher"  # next request, same token
     listed = (await client.get("/api/v1/admin/users?role=reviewer&limit=200", headers=admin)).json()
     assert str(user.user_id) in {u["user_id"] for u in listed["items"]}

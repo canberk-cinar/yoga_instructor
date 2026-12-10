@@ -1,0 +1,156 @@
+.switch {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 0;
+  padding: 3px;
+  background: var(--color-line-muted);
+  display: flex;
+  cursor: pointer;
+}
+.switch[aria-checked="true"] {
+  background: var(--color-brand);
+  justify-content: flex-end;
+}
+.switch:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.knob {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #fff;
+}
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.check input {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  flex-shrink: 0;
+  accent-color: var(--color-brand);
+}
+.req {
+  color: var(--color-warning-text);
+  font-weight: 600;
+}
+.choice {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--color-line-input);
+  background: var(--color-card);
+  color: var(--color-text);
+  cursor: pointer;
+  min-height: 64px;
+}
+.choice[aria-pressed="true"] {
+  border: 2px solid var(--color-brand);
+  padding: 15px 17px;
+  background: var(--color-brand-light);
+  color: var(--color-brand-on-light);
+}
+.choice:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.choiceTitle {
+  font-weight: 600;
+  font-size: 15px;
+}
+.choiceHint {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.choice[aria-pressed="true"] .choiceHint {
+  color: var(--color-brand-on-light);
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--color-line-input);
+  border-radius: var(--radius-input);
+  background: var(--color-card);
+}
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 20px;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  color: var(--color-line-muted);
+  cursor: not-allowed;
+}
+.stepper output {
+  min-width: 40px;
+  text-align: center;
+  font-weight: 600;
+}
+.bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.bar {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+.reveal {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segmented {
+  display: inline-flex;
+  padding: 4px;
+  gap: 4px;
+  border-radius: var(--radius-input);
+  background: var(--color-subtle);
+}
+.segmented button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+}
+.segmented button[aria-pressed="true"] {
+  background: var(--color-card);
+  color: var(--color-text);
+  font-weight: 600;
+}

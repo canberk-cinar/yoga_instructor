@@ -30,6 +30,7 @@ from src.routes import (
     answers,
     assets,
     auth,
+    catalog,
     chat,
     chunks,
     coaches,
@@ -42,6 +43,7 @@ from src.routes import (
     search,
 )
 from src.routes.errors import register_exception_handlers
+from src.services.mail import build_mailer
 from src.shared.constants import LEVELS
 
 log = logging.getLogger(__name__)
@@ -162,6 +164,7 @@ async def _build_agent(app: FastAPI, settings: Settings, stack: AsyncExitStack):
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     app.state.embedder = app.state.bridge = app.state.llm = app.state.agent = None
+    app.state.mailer = build_mailer(settings)
     stack = AsyncExitStack()
     try:
         if settings.embedding_enabled:
@@ -202,7 +205,7 @@ def create_app() -> FastAPI:
             allow_origins=settings.cors_origins,
             allow_credentials=True,
             allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-            allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+            allow_headers=["Authorization", "Content-Type", "X-Request-ID", "X-Auth-Transport"],
             expose_headers=["X-Request-ID", "Retry-After"],
             max_age=600,
         )
@@ -215,6 +218,7 @@ def create_app() -> FastAPI:
         assets,
         search,
         answers,
+        catalog,
         chat,
         coaches,
         consent,

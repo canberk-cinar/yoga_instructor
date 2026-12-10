@@ -1,27 +1,104 @@
-"""The signed-in user's own account: profile, consents, conversations, deletion (KVKK rights)."""
+"""The signed-in user's own account: profile, preferences, consents, sessions, password, data
+export, conversations and deletion (KVKK rights)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, status
+import uuid
+from typing import Any
+
+from fastapi import APIRouter, Request, status
 
 from src.auth.dependencies import CurrentUser
+from src.auth.jwt import access_session_id, hash_password_async, verify_password_async
+from src.database.db_services import consent as consent_db
+from src.database.db_services import profile as profile_db
+from src.database.db_services import refresh_token as token_db
 from src.database.db_services import user as user_db
 from src.routes.consent import consent_status_out, erase_threads_for, grant_for, withdraw_for
-from src.routes.deps import AgentDep, DbDep
-from src.schemas.auth import UserOut
-from src.schemas.consent import ConsentGrantIn, ConsentStatusOut, ErasureOut
+from src.routes.deps import AgentDep, DbDep, rate_limit
+from src.schemas.auth import ChangePasswordIn, SessionOut, UserOut
+from src.schemas.consent import ConsentGrantIn, ConsentHistoryOut, ConsentStatusOut, ErasureOut
+from src.schemas.profile import MeOut, ProfileOut, ProfileUpdateIn
+from src.shared.errors import AuthError, NotFoundError
 
 router = APIRouter(prefix="/api/v1/me", tags=["me"])
 
 
-@router.get("", response_model=UserOut)
-async def me(user: CurrentUser) -> UserOut:
-    return UserOut.model_validate(user)
+def _session_of(request: Request) -> uuid.UUID | None:
+    auth = request.headers.get("authorization", "")
+    return access_session_id(auth[7:]) if auth.lower().startswith("bearer ") else None
+
+
+async def _me_out(db, user) -> MeOut:
+    profile = await profile_db.get_or_create(db, user.user_id)
+    return MeOut(
+        user=UserOut.model_validate(user),
+        profile=ProfileOut.model_validate(profile),
+        health_processing_allowed=await consent_db.has_health_consent(db, user.user_id),
+    )
+
+
+@router.get("", response_model=MeOut)
+async def me(user: CurrentUser, db: DbDep) -> MeOut:
+    """Account, profile and consent state: the client routes to verify / onboarding / app from this."""
+    return await _me_out(db, user)
+
+
+@router.patch("/profile", response_model=MeOut)
+async def update_profile(user: CurrentUser, db: DbDep, req: ProfileUpdateIn) -> MeOut:
+    """Partial update (onboarding saves each step). Pain areas need the health_data consent (409)."""
+    changes = req.model_dump(exclude_unset=True)
+    if "display_name" in changes:
+        await user_db.set_display_name(db, user, changes.pop("display_name"))
+    if changes:
+        await profile_db.update(db, user.user_id, changes)
+    return await _me_out(db, user)
+
+
+@router.post("/profile/complete", response_model=MeOut)
+async def complete_onboarding(user: CurrentUser, db: DbDep) -> MeOut:
+    await profile_db.complete_onboarding(db, user.user_id)
+    return await _me_out(db, user)
+
+
+@router.post(
+    "/password", status_code=status.HTTP_204_NO_CONTENT, dependencies=[rate_limit("change-password", "5/minute")]
+)
+async def change_password(request: Request, user: CurrentUser, db: DbDep, req: ChangePasswordIn) -> None:
+    """Needs the current password. Every other session is signed out; this one stays."""
+    if not await verify_password_async(req.current_password, user.hashed_password):
+        raise AuthError("The current password is wrong")
+    await user_db.set_password(
+        db, user.user_id, await hash_password_async(req.new_password), keep_family=_session_of(request)
+    )
+
+
+@router.get("/sessions", response_model=list[SessionOut])
+async def my_sessions(request: Request, user: CurrentUser, db: DbDep) -> list[SessionOut]:
+    current = _session_of(request)
+    return [
+        SessionOut(
+            session_id=r.family_id, device=r.user_agent, last_active_at=r.created_at, current=r.family_id == current
+        )
+        for r in await token_db.active_sessions(db, user.user_id)
+    ]
+
+
+@router.delete("/sessions/{session_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def end_session(user: CurrentUser, db: DbDep, session_id: uuid.UUID) -> None:
+    """Signs that login out (its refresh token stops working; its access token expires within 15 min)."""
+    if not await token_db.revoke_family(db, user_id=user.user_id, family_id=session_id):
+        raise NotFoundError("Unknown session")
 
 
 @router.get("/consents", response_model=ConsentStatusOut)
 async def my_consents(user: CurrentUser, db: DbDep) -> ConsentStatusOut:
     return await consent_status_out(db, user.user_id)
+
+
+@router.get("/consents/history", response_model=list[ConsentHistoryOut])
+async def my_consent_history(user: CurrentUser, db: DbDep) -> list[ConsentHistoryOut]:
+    return [ConsentHistoryOut.model_validate(c) for c in await consent_db.history(db, user.user_id)]
 
 
 @router.post("/consents", response_model=ConsentStatusOut, status_code=status.HTTP_201_CREATED)
@@ -32,6 +109,7 @@ async def grant_my_consent(user: CurrentUser, db: DbDep, req: ConsentGrantIn) ->
 
 @router.delete("/consents/{scope}", response_model=ErasureOut)
 async def withdraw_my_consent(user: CurrentUser, agent: AgentDep, db: DbDep, scope: str) -> ErasureOut:
+    """Withdrawing health_data also erases the health fields of the profile and the conversations."""
     return await withdraw_for(agent, db, user.user_id, scope)
 
 
@@ -40,9 +118,28 @@ async def erase_my_threads(user: CurrentUser, agent: AgentDep, db: DbDep) -> Era
     return ErasureOut(withdrawn=0, threads_deleted=await erase_threads_for(agent, db, user.user_id))
 
 
+@router.get("/export", dependencies=[rate_limit("export", "5/minute")])
+async def export_my_data(user: CurrentUser, db: DbDep) -> dict[str, Any]:
+    """Right of access: the account, profile, consent history and sessions as JSON. Conversations are
+    not included: the raw messages are never stored (only masked text inside the agent's memory)."""
+    profile = await profile_db.get_or_create(db, user.user_id)
+    return {
+        "user": UserOut.model_validate(user).model_dump(mode="json"),
+        "profile": ProfileOut.model_validate(profile).model_dump(mode="json"),
+        "consents": [
+            ConsentHistoryOut.model_validate(c).model_dump(mode="json")
+            for c in await consent_db.history(db, user.user_id)
+        ],
+        "sessions": [
+            {"device": r.user_agent, "last_active_at": r.created_at.isoformat()}
+            for r in await token_db.active_sessions(db, user.user_id)
+        ],
+    }
+
+
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_my_account(user: CurrentUser, agent: AgentDep, db: DbDep) -> None:
-    """Right to erasure: conversations (checkpoints) first, then the account; consents, refresh
-    tokens and request logs are deleted with it (ON DELETE CASCADE)."""
+    """Right to erasure: conversations (checkpoints) first, then the account; profile, consents,
+    codes, refresh tokens and request logs are deleted with it (ON DELETE CASCADE)."""
     await erase_threads_for(agent, db, user.user_id)
     await user_db.delete_user(db, user.user_id)

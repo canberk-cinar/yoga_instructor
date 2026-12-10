@@ -12,7 +12,7 @@ from typing import cast
 from sqlalchemy import CursorResult, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.models import Consent
+from src.database.models import Consent, UserProfile
 from src.services.privacy.consent_texts import check_current
 from src.shared.constants import CONSENT_SCOPES
 
@@ -36,12 +36,15 @@ async def grant(
 
 
 async def withdraw(db: AsyncSession, user_id: uuid.UUID, scope: str) -> int:
-    """Marks the active grants of `scope` withdrawn. Commits; returns how many."""
+    """Marks the active grants of `scope` withdrawn. Withdrawing health_data also erases the health
+    fields of the profile, in the same transaction. Commits; returns how many."""
     result = await db.execute(
         update(Consent)
         .where(Consent.user_id == user_id, Consent.scope == scope, Consent.granted, Consent.withdrawn_at.is_(None))
         .values(withdrawn_at=datetime.now(UTC))
     )
+    if scope == "health_data":
+        await db.execute(update(UserProfile).where(UserProfile.user_id == user_id).values(pain_areas=[]))
     await db.commit()
     return cast(CursorResult, result).rowcount or 0
 
@@ -55,6 +58,21 @@ async def active_scopes(db: AsyncSession, user_id: uuid.UUID) -> dict[str, Conse
         )
     ).all()
     return {r.scope: r for r in rows}  # latest per scope wins
+
+
+async def has_scope(db: AsyncSession, user_id: uuid.UUID, scope: str) -> bool:
+    return scope in await active_scopes(db, user_id)
+
+
+async def history(db: AsyncSession, user_id: uuid.UUID, limit: int = 50) -> list[Consent]:
+    """Every grant, newest first (granted_at; withdrawn_at when withdrawn): the user's audit view."""
+    return list(
+        (
+            await db.scalars(
+                select(Consent).where(Consent.user_id == user_id).order_by(Consent.granted_at.desc()).limit(limit)
+            )
+        ).all()
+    )
 
 
 async def has_health_consent(db: AsyncSession, user_id: uuid.UUID | None) -> bool:

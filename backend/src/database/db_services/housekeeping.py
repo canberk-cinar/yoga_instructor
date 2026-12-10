@@ -12,6 +12,7 @@ from typing import cast
 from sqlalchemy import CursorResult, delete
 
 from src.database.db import SessionLocal
+from src.database.db_services import auth_code as auth_code_db
 from src.database.db_services import monitoring as monitoring_db
 from src.database.db_services import rate_limit as rate_limit_db
 from src.database.db_services import refresh_token as token_db
@@ -31,6 +32,11 @@ async def purge_quota_log() -> int:
         return cast(CursorResult, result).rowcount or 0
 
 
+async def _purge_auth_codes() -> int:
+    async with SessionLocal() as db:
+        return await auth_code_db.purge_expired(db)
+
+
 async def _purge_monitoring() -> int:
     async with SessionLocal() as db:
         return await monitoring_db.purge(db)
@@ -42,6 +48,7 @@ async def run_once() -> dict[str, int]:
         "refresh_tokens": token_db.purge_expired,
         "llm_request_logs": purge_quota_log,
         "rate_limit_hits": rate_limit_db.purge,
+        "auth_codes": _purge_auth_codes,
         "monitoring": _purge_monitoring,
     }
     removed: dict[str, int] = {}

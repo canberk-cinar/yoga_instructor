@@ -147,6 +147,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/password/forgot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Forgot Password
+         * @description Always 202, whether or not the e-mail has an account (no account enumeration).
+         */
+        post: operations["forgot_password_api_v1_auth_password_forgot_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/password/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reset Password
+         * @description Sets the new password and signs out every session of the account (all refresh tokens).
+         */
+        post: operations["reset_password_api_v1_auth_password_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
@@ -160,6 +200,7 @@ export interface paths {
          * Refresh
          * @description Rotation: the presented token is consumed and a new pair is issued in the same family.
          *     A token that was already rotated away revokes the whole family (it was copied).
+         *     The token comes from the body, or from the cookie when X-Auth-Transport is `cookie`.
          */
         post: operations["refresh_api_v1_auth_refresh_post"];
         delete?: never;
@@ -180,8 +221,69 @@ export interface paths {
         /**
          * Register
          * @description Always creates a `member` (admins come from seed_admin.py). Duplicate e-mail -> 409.
+         *     Sends a 6-digit verification code; the client shows the verify step next.
          */
         post: operations["register_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/verify-email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Email
+         * @description Checks the 6-digit code sent at registration (5 wrong tries, then ask for a new code).
+         */
+        post: operations["verify_email_api_v1_auth_verify_email_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/verify-email/resend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resend Verification
+         * @description A new code replaces the old one; at most one per minute (429).
+         */
+        post: operations["resend_verification_api_v1_auth_verify_email_resend_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Catalog
+         * @description Public and static per release: cacheable for an hour.
+         */
+        get: operations["get_catalog_api_v1_catalog_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -385,14 +487,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Me */
+        /**
+         * Me
+         * @description Account, profile and consent state: the client routes to verify / onboarding / app from this.
+         */
         get: operations["me_api_v1_me_get"];
         put?: never;
         post?: never;
         /**
          * Delete My Account
-         * @description Right to erasure: conversations (checkpoints) first, then the account; consents, refresh
-         *     tokens and request logs are deleted with it (ON DELETE CASCADE).
+         * @description Right to erasure: conversations (checkpoints) first, then the account; profile, consents,
+         *     codes, refresh tokens and request logs are deleted with it (ON DELETE CASCADE).
          */
         delete: operations["delete_my_account_api_v1_me_delete"];
         options?: never;
@@ -421,6 +526,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/consents/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Consent History */
+        get: operations["my_consent_history_api_v1_me_consents_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/consents/{scope}": {
         parameters: {
             query?: never;
@@ -431,8 +553,126 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Withdraw My Consent */
+        /**
+         * Withdraw My Consent
+         * @description Withdrawing health_data also erases the health fields of the profile and the conversations.
+         */
         delete: operations["withdraw_my_consent_api_v1_me_consents__scope__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export My Data
+         * @description Right of access: the account, profile, consent history and sessions as JSON. Conversations are
+         *     not included: the raw messages are never stored (only masked text inside the agent's memory).
+         */
+        get: operations["export_my_data_api_v1_me_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Password
+         * @description Needs the current password. Every other session is signed out; this one stays.
+         */
+        post: operations["change_password_api_v1_me_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Profile
+         * @description Partial update (onboarding saves each step). Pain areas need the health_data consent (409).
+         */
+        patch: operations["update_profile_api_v1_me_profile_patch"];
+        trace?: never;
+    };
+    "/api/v1/me/profile/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Complete Onboarding */
+        post: operations["complete_onboarding_api_v1_me_profile_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Sessions */
+        get: operations["my_sessions_api_v1_me_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * End Session
+         * @description Signs that login out (its refresh token stops working; its access token expires within 15 min).
+         */
+        delete: operations["end_session_api_v1_me_sessions__session_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -865,6 +1105,16 @@ export interface components {
             /** Width */
             width: number | null;
         };
+        /** ChangePasswordIn */
+        ChangePasswordIn: {
+            /** Current Password */
+            current_password: string;
+            /**
+             * New Password
+             * @description 10–128 characters
+             */
+            new_password: string;
+        };
         /** ChatRequest */
         ChatRequest: {
             /**
@@ -1131,6 +1381,20 @@ export interface components {
             /** Text Version */
             text_version: string;
         };
+        /** ConsentHistoryOut */
+        ConsentHistoryOut: {
+            /**
+             * Granted At
+             * Format: date-time
+             */
+            granted_at: string;
+            /** Scope */
+            scope: string;
+            /** Text Version */
+            text_version: string;
+            /** Withdrawn At */
+            withdrawn_at: string | null;
+        };
         /** ConsentStatusOut */
         ConsentStatusOut: {
             /** Health Processing Allowed */
@@ -1287,6 +1551,14 @@ export interface components {
             /** Advice */
             advice?: string | null;
         };
+        /** ForgotPasswordIn */
+        ForgotPasswordIn: {
+            /**
+             * Email
+             * Format: email
+             */
+            email: string;
+        };
         /** GuardCount */
         GuardCount: {
             /** Count */
@@ -1315,6 +1587,16 @@ export interface components {
             email: string;
             /** Password */
             password: string;
+        };
+        /**
+         * MeOut
+         * @description Everything the client needs after sign-in to decide where to go (verify, onboarding, app).
+         */
+        MeOut: {
+            /** Health Processing Allowed */
+            health_processing_allowed: boolean;
+            profile: components["schemas"]["ProfileOut"];
+            user: components["schemas"]["UserOut"];
         };
         /** MetricsOut */
         MetricsOut: {
@@ -1418,6 +1700,96 @@ export interface components {
          * @enum {string}
          */
         PostureGroup: "standing" | "seated" | "kneeling" | "supine" | "prone" | "arm_support";
+        /** ProfileOut */
+        ProfileOut: {
+            /** City */
+            city: string | null;
+            /** Coach */
+            coach: string | null;
+            /** Days Per Week */
+            days_per_week: number | null;
+            /** Equipment */
+            equipment: {
+                [key: string]: string | null;
+            };
+            /** Goals */
+            goals: string[];
+            /** Level */
+            level: string | null;
+            /** Locale */
+            locale: string;
+            /** Marketing Opt In */
+            marketing_opt_in: boolean;
+            /** Notifications */
+            notifications: {
+                [key: string]: boolean;
+            };
+            /** Onboarding Completed At */
+            onboarding_completed_at: string | null;
+            /**
+             * Pain Areas
+             * @description Health data: only with the health_data consent
+             */
+            pain_areas: string[];
+            /** Phone */
+            phone: string | null;
+            /** Place */
+            place: string | null;
+            /** Session Minutes */
+            session_minutes: number | null;
+            /** Signup Intent */
+            signup_intent: string;
+            /** Sports */
+            sports: string[];
+            /** Theme */
+            theme: string;
+            /** Units */
+            units: string;
+        };
+        /**
+         * ProfileUpdateIn
+         * @description Partial update: only the fields sent are changed.
+         */
+        ProfileUpdateIn: {
+            /** City */
+            city?: string | null;
+            /** Coach */
+            coach?: string | null;
+            /** Days Per Week */
+            days_per_week?: number | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Equipment */
+            equipment?: {
+                [key: string]: string | null;
+            } | null;
+            /** Goals */
+            goals?: string[] | null;
+            /** Level */
+            level?: string | null;
+            /** Locale */
+            locale?: ("tr" | "en") | null;
+            /** Marketing Opt In */
+            marketing_opt_in?: boolean | null;
+            /** Notifications */
+            notifications?: {
+                [key: string]: boolean;
+            } | null;
+            /** Pain Areas */
+            pain_areas?: string[] | null;
+            /** Phone */
+            phone?: string | null;
+            /** Place */
+            place?: string | null;
+            /** Session Minutes */
+            session_minutes?: number | null;
+            /** Sports */
+            sports?: string[] | null;
+            /** Theme */
+            theme?: ("system" | "light" | "dark") | null;
+            /** Units */
+            units?: ("metric" | "imperial") | null;
+        };
         /** QueueItemOut */
         QueueItemOut: {
             /** Review Status */
@@ -1459,13 +1831,40 @@ export interface components {
              * @constant
              */
             accept_terms: true;
+            /** Display Name */
+            display_name?: string | null;
             /**
              * Email
              * Format: email
              */
             email: string;
-            /** Password */
+            /**
+             * Marketing Opt In
+             * @default false
+             */
+            marketing_opt_in: boolean;
+            /**
+             * Password
+             * @description 10–128 characters
+             */
             password: string;
+            /**
+             * Signup Intent
+             * @description 'trainer' leads to the trainer application later; the account is a member
+             * @default member
+             * @enum {string}
+             */
+            signup_intent: "member" | "trainer";
+        };
+        /** ResetPasswordIn */
+        ResetPasswordIn: {
+            /**
+             * Password
+             * @description 10–128 characters
+             */
+            password: string;
+            /** Token */
+            token: string;
         };
         /** ReviewResultOut */
         ReviewResultOut: {
@@ -1590,6 +1989,24 @@ export interface components {
             /** Took Ms */
             took_ms: number;
         };
+        /** SessionOut */
+        SessionOut: {
+            /** Current */
+            current: boolean;
+            /** Device */
+            device: string | null;
+            /**
+             * Last Active At
+             * Format: date-time
+             */
+            last_active_at: string;
+            /**
+             * Session Id
+             * Format: uuid
+             * @description The login (refresh-token family)
+             */
+            session_id: string;
+        };
         /** TokenOut */
         TokenOut: {
             /** Access Token */
@@ -1599,8 +2016,11 @@ export interface components {
              * @description Access token lifetime in seconds
              */
             expires_in: number;
-            /** Refresh Token */
-            refresh_token: string;
+            /**
+             * Refresh Token
+             * @description Null when the client asked for cookie transport (X-Auth-Transport: cookie)
+             */
+            refresh_token: string | null;
             /**
              * Token Type
              * @default bearer
@@ -1630,8 +2050,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /** Display Name */
+            display_name?: string | null;
             /** Email */
             email: string;
+            /** Email Verified */
+            readonly email_verified: boolean;
+            /** Email Verified At */
+            email_verified_at?: string | null;
             /** Expertise */
             expertise?: string | null;
             /** Role */
@@ -1659,6 +2085,11 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /** VerifyEmailIn */
+        VerifyEmailIn: {
+            /** Code */
+            code: string;
         };
         /** WarningCreateIn */
         WarningCreateIn: {
@@ -1884,7 +2315,9 @@ export interface operations {
     login_api_v1_auth_login_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Auth-Transport"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1917,13 +2350,79 @@ export interface operations {
     logout_api_v1_auth_logout_post: {
         parameters: {
             query?: never;
+            header?: {
+                "X-Auth-Transport"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshIn"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forgot_password_api_v1_auth_password_forgot_post: {
+        parameters: {
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["RefreshIn"];
+                "application/json": components["schemas"]["ForgotPasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_password_api_v1_auth_password_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResetPasswordIn"];
             };
         };
         responses: {
@@ -1948,13 +2447,15 @@ export interface operations {
     refresh_api_v1_auth_refresh_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Auth-Transport"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
-        requestBody: {
+        requestBody?: {
             content: {
-                "application/json": components["schemas"]["RefreshIn"];
+                "application/json": components["schemas"]["RefreshIn"] | null;
             };
         };
         responses: {
@@ -1981,7 +2482,9 @@ export interface operations {
     register_api_v1_auth_register_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Auth-Transport"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -2007,6 +2510,81 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_email_api_v1_auth_verify_email_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyEmailIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resend_verification_api_v1_auth_verify_email_resend_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    get_catalog_api_v1_catalog_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
                 };
             };
         };
@@ -2339,7 +2917,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserOut"];
+                    "application/json": components["schemas"]["MeOut"];
                 };
             };
         };
@@ -2415,6 +2993,26 @@ export interface operations {
             };
         };
     };
+    my_consent_history_api_v1_me_consents_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentHistoryOut"][];
+                };
+            };
+        };
+    };
     withdraw_my_consent_api_v1_me_consents__scope__delete: {
         parameters: {
             query?: never;
@@ -2434,6 +3032,161 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErasureOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_my_data_api_v1_me_export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    change_password_api_v1_me_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_profile_api_v1_me_profile_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_onboarding_api_v1_me_profile_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    my_sessions_api_v1_me_sessions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"][];
+                };
+            };
+        };
+    };
+    end_session_api_v1_me_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

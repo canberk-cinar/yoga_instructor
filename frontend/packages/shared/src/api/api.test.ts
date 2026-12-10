@@ -19,6 +19,14 @@ describe("api client", () => {
     expect(data[0]?.slug).toBe("lina");
   });
 
+  it("a 2xx without a body resolves to undefined", async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 202 }));
+    const api = createApi({ baseUrl: "http://api", fetch: fetchMock as typeof fetch });
+    await expect(
+      unwrap(api.POST("/api/v1/auth/password/forgot", { body: { email: "a@b.co" } })),
+    ).resolves.toBeUndefined();
+  });
+
   it("turns {detail} error bodies into ApiError with the request id", async () => {
     const fetchMock = vi.fn(
       async () =>

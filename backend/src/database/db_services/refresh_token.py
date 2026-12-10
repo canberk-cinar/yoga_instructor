@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from typing import cast
 
 from sqlalchemy import CursorResult, delete, select, update
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.db import SessionLocal
@@ -28,9 +29,16 @@ async def issue(
     token_id: uuid.UUID,
     expires_at: datetime,
     family_id: uuid.UUID | None = None,
+    user_agent: str | None = None,
 ) -> RefreshToken:
     """New login: family_id = token_id (root of a new family). Commits."""
-    row = RefreshToken(token_id=token_id, user_id=user_id, family_id=family_id or token_id, expires_at=expires_at)
+    row = RefreshToken(
+        token_id=token_id,
+        user_id=user_id,
+        family_id=family_id or token_id,
+        expires_at=expires_at,
+        user_agent=(user_agent or "")[:200] or None,
+    )
     db.add(row)
     await db.commit()
     return row
@@ -60,7 +68,13 @@ async def rotate(
     if row.expires_at <= now:
         raise AuthError("Invalid or expired token")
     row.revoked_at = now
-    new = RefreshToken(token_id=new_token_id, user_id=user_id, family_id=row.family_id, expires_at=expires_at)
+    new = RefreshToken(
+        token_id=new_token_id,
+        user_id=user_id,
+        family_id=row.family_id,
+        expires_at=expires_at,
+        user_agent=row.user_agent,
+    )
     db.add(new)
     await db.commit()
     return new
@@ -72,6 +86,39 @@ async def revoke(db: AsyncSession, *, user_id: uuid.UUID, token_id: uuid.UUID) -
     if row is not None and row.user_id == user_id:
         await _revoke_family(db, row.family_id, datetime.now(UTC))
     await db.commit()
+
+
+async def family_of(db: AsyncSession, token_id: uuid.UUID) -> uuid.UUID | None:
+    row = await db.get(RefreshToken, token_id)
+    return row.family_id if row else None
+
+
+async def active_sessions(db: AsyncSession, user_id: uuid.UUID) -> list[RefreshToken]:
+    """One row per live login (family): its newest unrevoked, unexpired token, newest first."""
+    rows = (
+        await db.scalars(
+            select(RefreshToken)
+            .where(
+                RefreshToken.user_id == user_id,
+                RefreshToken.revoked_at.is_(None),
+                RefreshToken.expires_at > datetime.now(UTC),
+            )
+            .order_by(RefreshToken.family_id, RefreshToken.created_at.desc())
+            .ext(distinct_on(RefreshToken.family_id))
+        )
+    ).all()
+    return sorted(rows, key=lambda r: r.created_at, reverse=True)
+
+
+async def revoke_family(db: AsyncSession, *, user_id: uuid.UUID, family_id: uuid.UUID) -> bool:
+    """Sign one login out (settings > sessions). Only the user's own families. Commits."""
+    result = await db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user_id, RefreshToken.family_id == family_id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=datetime.now(UTC))
+    )
+    await db.commit()
+    return (cast(CursorResult, result).rowcount or 0) > 0
 
 
 async def purge_expired() -> int:

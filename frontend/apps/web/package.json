@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.node.json",
     "test": "vitest run",
     "e2e": "playwright test",
-    "gen:tokens": "node scripts/gen-tokens.ts"
+    "gen:tokens": "node scripts/gen-tokens.ts",
+    "e2e:full": "playwright test -c playwright.full.config.ts"
   },
   "dependencies": {
     "@forma/shared": "*",

@@ -32,7 +32,7 @@ async def test_register_login_me(client):
     r = await _register(client, email)
     assert r.status_code == 201 and r.json()["token_type"] == "bearer"
     me = await client.get("/api/v1/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"})
-    assert me.json()["email"] == email.lower() and me.json()["role"] == "member"
+    assert me.json()["user"]["email"] == email.lower() and me.json()["user"]["role"] == "member"
     assert (await _register(client, email.upper())).status_code == 409  # e-mail is case-insensitive
     login = await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
     assert login.status_code == 200
@@ -98,7 +98,7 @@ async def test_register_never_creates_an_admin(client):
         "/api/v1/auth/register", json={"email": _email(), "password": PASSWORD, "accept_terms": True, "role": "admin"}
     )
     me = await client.get("/api/v1/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"})
-    assert me.json()["role"] == "member"
+    assert me.json()["user"]["role"] == "member"
 
 
 @pytest.fixture

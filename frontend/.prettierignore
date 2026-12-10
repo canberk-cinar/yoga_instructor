@@ -6,3 +6,5 @@ test-results
 **/src/api/schema.d.ts
 **/openapi.json
 **/src/styles/tokens.css
+dist-e2e
+playwright-report-full

@@ -1,0 +1,128 @@
+.root {
+  min-height: 100vh;
+  display: flex;
+  background: var(--color-page);
+}
+.brand {
+  position: relative;
+  overflow: hidden;
+  flex: 0 0 44%;
+  max-width: 620px;
+  background: var(--color-brand-dark);
+  color: #fff;
+  padding: 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+}
+.logo {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.logo span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-lime);
+}
+.tagline {
+  font-size: clamp(36px, 4vw, 52px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  max-width: 460px;
+}
+.perks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: rgba(255, 255, 255, 0.82);
+}
+.perks li::before {
+  content: "✓";
+  color: var(--color-lime);
+  font-weight: 600;
+  margin-right: 10px;
+}
+.coach {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.86);
+}
+.main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 40px;
+}
+.form {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mobileLogo {
+  display: none;
+}
+.title {
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.lead {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+.links {
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  font-size: 14px;
+  font-weight: 500;
+}
+.ok {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--color-brand-light);
+  color: var(--color-brand-on-light);
+  font-size: 14px;
+}
+@media (max-width: 900px) {
+  .brand {
+    display: none;
+  }
+  .main {
+    align-items: flex-start;
+    padding: 32px 20px;
+  }
+  .mobileLogo {
+    display: inline-flex;
+    color: var(--color-text);
+  }
+}

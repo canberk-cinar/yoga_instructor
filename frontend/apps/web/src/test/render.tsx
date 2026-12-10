@@ -4,6 +4,7 @@ import type { ReactElement } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import { ToastProvider } from "../components/Toast/Toast";
+import { AuthProvider } from "../lib/auth";
 import { I18nProvider } from "../lib/i18n";
 import { routes } from "../App";
 
@@ -15,7 +16,9 @@ export function renderRoute(path: string) {
     <I18nProvider>
       <QueryClientProvider client={client}>
         <ToastProvider>
-          <RouterProvider router={router} />
+          <AuthProvider>
+            <RouterProvider router={router} />
+          </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>
     </I18nProvider>,

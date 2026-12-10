@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -29,3 +30,12 @@ class ConsentStatusOut(BaseModel):
 class ErasureOut(BaseModel):
     withdrawn: int
     threads_deleted: int
+
+
+class ConsentHistoryOut(BaseModel):
+    model_config = {"from_attributes": True}
+
+    scope: str
+    text_version: str
+    granted_at: datetime
+    withdrawn_at: datetime | None

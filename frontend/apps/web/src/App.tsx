@@ -1,32 +1,71 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
+import { type JSX, useState } from "react";
 import { createBrowserRouter, type RouteObject, RouterProvider } from "react-router";
 
 import { AppShell } from "./components/Page/Page";
+import { AuthProvider } from "./lib/auth";
+import { PublicOnly, RequireAccount, RequireStep } from "./lib/guards";
 import { ToastProvider } from "./components/Toast/Toast";
 import { makeQueryClient } from "./lib/api";
 import { I18nProvider } from "./lib/i18n";
+import { Login } from "./routes/auth/Login";
+import { ForgotPassword, ResetPassword } from "./routes/auth/Password";
+import { Signup } from "./routes/auth/Signup";
+import { VerifyEmail } from "./routes/auth/VerifyEmail";
 import { Coaches } from "./routes/Coaches";
 import { DesignSystem } from "./routes/DesignSystem";
+import { Onboarding } from "./routes/onboarding/Onboarding";
 import { NotFound, Placeholder } from "./routes/Placeholder";
+import { Settings } from "./routes/settings/Settings";
+import { Today } from "./routes/Today";
 
 /** Screens not built yet show a placeholder; each phase in frontend_plan.md replaces its own. */
 const soon = (path: string, title: string): RouteObject => ({ path, element: <Placeholder title={title} /> });
 
+const pub = (path: string, element: JSX.Element): RouteObject => ({
+  path,
+  element: <PublicOnly>{element}</PublicOnly>,
+});
+
 export const routes: RouteObject[] = [
+  pub("login", <Login />),
+  pub("signup", <Signup />),
+  pub("forgot-password", <ForgotPassword />),
+  { path: "reset-password", element: <ResetPassword /> }, // works signed in or out
   {
-    element: <AppShell />,
+    path: "verify-email",
+    element: (
+      <RequireStep step="/verify-email">
+        <VerifyEmail />
+      </RequireStep>
+    ),
+  },
+  {
+    path: "onboarding",
+    element: (
+      <RequireStep step="/onboarding">
+        <Onboarding />
+      </RequireStep>
+    ),
+  },
+  { path: "design-system", element: <AppShell />, children: [{ index: true, element: <DesignSystem /> }] },
+  {
+    element: (
+      <RequireAccount>
+        <AppShell />
+      </RequireAccount>
+    ),
     children: [
-      { index: true, element: <Placeholder title="Bugün" /> },
+      { index: true, element: <Today /> },
+      { path: "settings", element: <Settings /> },
+      { path: "settings/:section", element: <Settings /> },
       { path: "coaches", element: <Coaches /> },
-      { path: "design-system", element: <DesignSystem /> },
       soon("program", "Program"),
       soon("progress", "İlerleme"),
       soon("explore", "Keşfet"),
       soon("live", "Canlı ders"),
       soon("premium", "Premium"),
       soon("notifications", "Bildirimler"),
-      soon("settings", "Profil ve ayarlar"),
       soon("trainer", "Takvim"),
       soon("trainer/groups", "Grup dersleri"),
       soon("trainer/profile", "Profilim"),
@@ -48,7 +87,9 @@ export function App() {
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
-          <RouterProvider router={router} />
+          <AuthProvider>
+            <RouterProvider router={router} />
+          </AuthProvider>
         </ToastProvider>
       </QueryClientProvider>
     </I18nProvider>
