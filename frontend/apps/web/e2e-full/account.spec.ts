@@ -47,11 +47,11 @@ test("sign up, verify, onboard, stay signed in across a reload, sign out and bac
   await expect(page.getByRole("heading", { level: 1, name: "Koçunu seç" })).toBeVisible();
   await page.getByRole("button", { name: "Devam" }).click();
   await page.getByRole("button", { name: "Programıma geç" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Merhaba Deniz" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Deniz/ })).toBeVisible();
 
   // The access token lives in memory only: a reload must restore the session from the httpOnly cookie.
   await page.reload();
-  await expect(page.getByRole("heading", { level: 1, name: "Merhaba Deniz" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Deniz/ })).toBeVisible();
   expect((await page.context().cookies()).find((c) => c.name === "forma_refresh")?.httpOnly).toBe(true);
 
   await page.goto("/settings/privacy");
@@ -68,7 +68,7 @@ test("sign up, verify, onboard, stay signed in across a reload, sign out and bac
   await page.getByLabel("E-posta").fill(address);
   await page.getByLabel("Şifre", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Giriş yap" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Merhaba Deniz" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /Deniz/ })).toBeVisible();
 });
 
 test("forgot password: the e-mailed link sets a new password and old sessions end", async ({

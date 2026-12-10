@@ -469,6 +469,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Exercises */
+        get: operations["list_exercises_api_v1_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/feedback": {
         parameters: {
             query?: never;
@@ -755,6 +772,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/program": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Program
+         * @description The active program; 404 when none was written yet.
+         */
+        get: operations["get_program_api_v1_program_get"];
+        put?: never;
+        /**
+         * Create Program
+         * @description Writes a new 4-week program from the profile (coach, goals, level, days, minutes, place,
+         *     equipment, pain areas) and archives the previous one. Deterministic: no LLM.
+         */
+        post: operations["create_program_api_v1_program_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/program/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Move Session
+         * @description Moves a training day; a session already on the target day swaps places with it.
+         */
+        patch: operations["move_session_api_v1_program_sessions__session_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/program/sessions/{session_id}/alternatives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Session Alternatives
+         * @description Exercises of the same pattern that fit the user's equipment, level and pain areas.
+         */
+        get: operations["session_alternatives_api_v1_program_sessions__session_id__alternatives_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/program/sessions/{session_id}/swap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Swap Exercise
+         * @description Replaces one exercise with one of its alternatives; the dose of the slot is kept.
+         */
+        post: operations["swap_exercise_api_v1_program_sessions__session_id__swap_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/review/conditions/{code}/decision": {
         parameters: {
             query?: never;
@@ -914,6 +1016,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/today": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Today */
+        get: operations["today_api_v1_today_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{user_id}/consents": {
         parameters: {
             query?: never;
@@ -968,6 +1087,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/workouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Log Workout */
+        post: operations["log_workout_api_v1_workouts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workouts/{log_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Workout */
+        get: operations["get_workout_api_v1_workouts__log_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workouts/{log_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Workout
+         * @description Difficulty (RPE 1-10), mood and pain. Pain areas are health data: without the health_data
+         *     consent they are neither stored nor used (pain_needs_consent=true). With it, they are added to the
+         *     profile and the upcoming sessions drop the exercises that load those areas.
+         */
+        post: operations["review_workout_api_v1_workouts__log_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -994,6 +1169,17 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** AlternativeOut */
+        AlternativeOut: {
+            /** Cues */
+            cues: string[];
+            /** Exercise */
+            exercise: string;
+            /** Name */
+            name: string;
+            /** Needs */
+            needs: string[];
         };
         /** AnswerClaimOut */
         AnswerClaimOut: {
@@ -1487,6 +1673,28 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** DayOut */
+        DayOut: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /**
+             * Day Type
+             * @description A training day type, or 'rest'
+             */
+            day_type: string;
+            /** Session Id */
+            session_id: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "done" | "today" | "missed" | "planned" | "rest";
+            /** Title */
+            title: string;
+        };
         /** DecisionIn */
         DecisionIn: {
             /**
@@ -1584,6 +1792,25 @@ export interface components {
             /** Withdrawn */
             withdrawn: number;
         };
+        /** ExerciseOut */
+        ExerciseOut: {
+            /** Cues */
+            cues: string[];
+            /** En */
+            en: string;
+            /** Kind */
+            kind: string;
+            /** Level */
+            level: number;
+            /** Needs */
+            needs: string[];
+            /** Pattern */
+            pattern: string;
+            /** Slug */
+            slug: string;
+            /** Tr */
+            tr: string;
+        };
         /** FeedbackIn */
         FeedbackIn: {
             /** Body Area */
@@ -1656,6 +1883,41 @@ export interface components {
              */
             role: string;
         };
+        /** ItemOut */
+        ItemOut: {
+            /** Cues */
+            cues: string[];
+            /** Exercise */
+            exercise: string;
+            /** Index */
+            index: number;
+            /** Kind */
+            kind: string;
+            /** Loadable */
+            loadable: boolean;
+            /** Minutes */
+            minutes?: number | null;
+            /** Name */
+            name: string;
+            /** Reps */
+            reps?: number | null;
+            /**
+             * Rest S
+             * @default 0
+             */
+            rest_s: number;
+            /** Seconds */
+            seconds?: number | null;
+            /** Sets */
+            sets: number;
+            /**
+             * Suggested Load Kg
+             * @description From the last logged load and its RPE
+             */
+            suggested_load_kg?: number | null;
+            /** Zone */
+            zone?: number | null;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -1724,6 +1986,14 @@ export interface components {
             turns: number;
             /** Turns With Errors */
             turns_with_errors: number;
+        };
+        /** MoveIn */
+        MoveIn: {
+            /**
+             * Scheduled On
+             * Format: date
+             */
+            scheduled_on: string;
         };
         /** Page[AdminUserOut] */
         Page_AdminUserOut_: {
@@ -1872,6 +2142,39 @@ export interface components {
             /** Units */
             units?: ("metric" | "imperial") | null;
         };
+        /** ProgramOut */
+        ProgramOut: {
+            /** Coach */
+            coach: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Params */
+            params: {
+                [key: string]: unknown;
+            };
+            /**
+             * Program Id
+             * Format: uuid
+             */
+            program_id: string;
+            /** Sessions */
+            sessions: components["schemas"]["src__schemas__training__SessionOut"][];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Title */
+            title: string;
+        };
         /** QueueItemOut */
         QueueItemOut: {
             /** Review Status */
@@ -1913,6 +2216,17 @@ export interface components {
             migration_revision: string | null;
             /** Status */
             status: string;
+        };
+        /** RecordOut */
+        RecordOut: {
+            /** Exercise */
+            exercise: string;
+            /** Load Kg */
+            load_kg: number;
+            /** Name */
+            name: string;
+            /** Reps */
+            reps: number;
         };
         /** RefreshIn */
         RefreshIn: {
@@ -1961,6 +2275,28 @@ export interface components {
             password: string;
             /** Token */
             token: string;
+        };
+        /** ReviewIn */
+        ReviewIn: {
+            /** Mood */
+            mood?: ("great" | "ok" | "tired") | null;
+            /** Pain Areas */
+            pain_areas?: string[];
+            /** Rpe */
+            rpe: number;
+        };
+        /** ReviewOut */
+        ReviewOut: {
+            /** Adjustment */
+            adjustment: string;
+            /** Feedback */
+            feedback: string;
+            /**
+             * Pain Needs Consent
+             * @description Pain areas were sent without the health consent and not stored
+             */
+            pain_needs_consent: boolean;
+            workout: components["schemas"]["WorkoutOut"];
         };
         /** ReviewResultOut */
         ReviewResultOut: {
@@ -2085,23 +2421,25 @@ export interface components {
             /** Took Ms */
             took_ms: number;
         };
-        /** SessionOut */
-        SessionOut: {
-            /** Current */
-            current: boolean;
-            /** Device */
-            device: string | null;
-            /**
-             * Last Active At
-             * Format: date-time
-             */
-            last_active_at: string;
-            /**
-             * Session Id
-             * Format: uuid
-             * @description The login (refresh-token family)
-             */
-            session_id: string;
+        /** SetIn */
+        SetIn: {
+            /** Exercise */
+            exercise: string;
+            /** Load Kg */
+            load_kg?: number | null;
+            /** Reps */
+            reps?: number | null;
+            /** Seconds */
+            seconds?: number | null;
+            /** Set No */
+            set_no: number;
+        };
+        /** SwapIn */
+        SwapIn: {
+            /** Exercise */
+            exercise: string;
+            /** Index */
+            index: number;
         };
         /** ThreadOut */
         ThreadOut: {
@@ -2119,6 +2457,37 @@ export interface components {
             last_seen_at: string;
             /** Thread Id */
             thread_id: string;
+        };
+        /** TodayOut */
+        TodayOut: {
+            /** Coach */
+            coach: string | null;
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            /** Has Program */
+            has_program: boolean;
+            /**
+             * Program Day
+             * @description Number of program sessions up to and including today
+             */
+            program_day: number;
+            /** Program Total */
+            program_total: number;
+            session: components["schemas"]["src__schemas__training__SessionOut"] | null;
+            /**
+             * Streak Days
+             * @description Consecutive days ending today (or yesterday) with a logged workout
+             */
+            streak_days: number;
+            /** Week */
+            week: components["schemas"]["DayOut"][];
+            /** Week Done */
+            week_done: number;
+            /** Week Planned */
+            week_planned: number;
         };
         /** TokenOut */
         TokenOut: {
@@ -2221,6 +2590,104 @@ export interface components {
             note?: string | null;
             /** Text Tr */
             text_tr: string;
+        };
+        /** WorkoutIn */
+        WorkoutIn: {
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /** Session Id */
+            session_id?: string | null;
+            /** Sets */
+            sets: components["schemas"]["SetIn"][];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+        };
+        /** WorkoutOut */
+        WorkoutOut: {
+            /** Duration Min */
+            duration_min: number;
+            /**
+             * Finished At
+             * Format: date-time
+             */
+            finished_at: string;
+            /**
+             * Log Id
+             * Format: uuid
+             */
+            log_id: string;
+            /** Mood */
+            mood: string | null;
+            /** Pain Areas */
+            pain_areas: string[];
+            /** Records */
+            records: components["schemas"]["RecordOut"][];
+            /** Rpe */
+            rpe: number | null;
+            /** Session Id */
+            session_id: string | null;
+            /** Sets */
+            sets: components["schemas"]["SetIn"][];
+            /** Sets Done */
+            sets_done: number;
+            /** Sets Planned */
+            sets_planned: number | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Volume Kg */
+            volume_kg: number;
+        };
+        /** SessionOut */
+        src__schemas__auth__SessionOut: {
+            /** Current */
+            current: boolean;
+            /** Device */
+            device: string | null;
+            /**
+             * Last Active At
+             * Format: date-time
+             */
+            last_active_at: string;
+            /**
+             * Session Id
+             * Format: uuid
+             * @description The login (refresh-token family)
+             */
+            session_id: string;
+        };
+        /** SessionOut */
+        src__schemas__training__SessionOut: {
+            /** Day Type */
+            day_type: string;
+            /** Done */
+            done: boolean;
+            /** Items */
+            items: components["schemas"]["ItemOut"][];
+            /** Minutes */
+            minutes: number;
+            /** Note */
+            note: string;
+            /**
+             * Scheduled On
+             * Format: date
+             */
+            scheduled_on: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Title */
+            title: string;
         };
     };
     responses: never;
@@ -3004,6 +3471,26 @@ export interface operations {
             };
         };
     };
+    list_exercises_api_v1_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExerciseOut"][];
+                };
+            };
+        };
+    };
     send_feedback_api_v1_feedback_post: {
         parameters: {
             query?: never;
@@ -3360,7 +3847,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SessionOut"][];
+                    "application/json": components["schemas"]["src__schemas__auth__SessionOut"][];
                 };
             };
         };
@@ -3410,6 +3897,160 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErasureOut"];
+                };
+            };
+        };
+    };
+    get_program_api_v1_program_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramOut"];
+                };
+            };
+        };
+    };
+    create_program_api_v1_program_post: {
+        parameters: {
+            query?: {
+                start?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgramOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_session_api_v1_program_sessions__session_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["src__schemas__training__SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    session_alternatives_api_v1_program_sessions__session_id__alternatives_get: {
+        parameters: {
+            query: {
+                index: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlternativeOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    swap_exercise_api_v1_program_sessions__session_id__swap_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SwapIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["src__schemas__training__SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3721,6 +4362,37 @@ export interface operations {
             };
         };
     };
+    today_api_v1_today_get: {
+        parameters: {
+            query?: {
+                on?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TodayOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     consent_status_api_v1_users__user_id__consents_get: {
         parameters: {
             query?: never;
@@ -3802,6 +4474,105 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErasureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_workout_api_v1_workouts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_workout_api_v1_workouts__log_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_workout_api_v1_workouts__log_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                log_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOut"];
                 };
             };
             /** @description Validation Error */

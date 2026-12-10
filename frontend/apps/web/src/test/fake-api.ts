@@ -38,6 +38,25 @@ export const ME = {
 
 export type MeFixture = typeof ME;
 
+export const TODAY_EMPTY = {
+  date: "2026-12-14",
+  coach: "atlas",
+  has_program: false,
+  session: null,
+  week: Array.from({ length: 7 }, (_, i) => ({
+    date: `2026-12-${14 + i}`,
+    day_type: "rest",
+    title: "",
+    status: "rest",
+    session_id: null,
+  })),
+  week_done: 0,
+  week_planned: 0,
+  program_day: 0,
+  program_total: 0,
+  streak_days: 0,
+};
+
 export const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
 
@@ -56,6 +75,7 @@ export function fakeApi(
         ? { access_token: "tok", refresh_token: null, expires_in: 900 }
         : json({ detail: "Invalid or expired token" }, 401),
     "GET /api/v1/me": () => opts.me ?? ME,
+    "GET /api/v1/today": () => TODAY_EMPTY,
     ...routes,
   };
   const calls: Request[] = [];

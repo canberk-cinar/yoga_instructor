@@ -185,7 +185,7 @@ describe("onboarding", () => {
     await user.click(screen.getByRole("button", { name: "Devam" }));
     await screen.findByRole("heading", { level: 1, name: "Hazırsın!" });
     await user.click(screen.getByRole("button", { name: "Programıma geç" }));
-    expect(await screen.findByRole("heading", { level: 1, name: "Merhaba Deniz" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Deniz/ })).toBeInTheDocument();
 
     expect(patches).toEqual([
       { goals: ["muscle", "fat"] },

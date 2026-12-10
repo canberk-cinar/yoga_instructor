@@ -19,6 +19,11 @@ import { Onboarding } from "./routes/onboarding/Onboarding";
 import { NotFound, Placeholder } from "./routes/Placeholder";
 import { Settings } from "./routes/settings/Settings";
 import { Today } from "./routes/Today";
+import { Equipment } from "./routes/training/Equipment";
+import { Program } from "./routes/training/Program";
+import { ProgramEdit } from "./routes/training/ProgramEdit";
+import { Workout } from "./routes/training/Workout";
+import { WorkoutDone } from "./routes/training/WorkoutDone";
 
 /** Screens not built yet show a placeholder; each phase in frontend_plan.md replaces its own. */
 const soon = (path: string, title: string): RouteObject => ({ path, element: <Placeholder title={title} /> });
@@ -62,7 +67,11 @@ export const routes: RouteObject[] = [
       { path: "settings/:section", element: <Settings /> },
       { path: "coaches", element: <Coaches /> },
       { path: "chat", element: <Chat /> },
-      soon("program", "Program"),
+      { path: "program", element: <Program /> },
+      { path: "program/edit", element: <ProgramEdit /> },
+      { path: "program/equipment", element: <Equipment /> },
+      { path: "workout/:sessionId", element: <Workout /> },
+      { path: "workouts/:logId", element: <WorkoutDone /> },
       soon("progress", "İlerleme"),
       soon("explore", "Keşfet"),
       soon("live", "Canlı ders"),

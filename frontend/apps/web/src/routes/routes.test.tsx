@@ -109,7 +109,7 @@ describe("account gates", () => {
   it("signed-in accounts skip the login page", async () => {
     fakeApi();
     renderRoute("/login");
-    expect(await screen.findByRole("heading", { level: 1, name: "Merhaba Deniz" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: /Deniz/ })).toBeInTheDocument();
   });
 });
 

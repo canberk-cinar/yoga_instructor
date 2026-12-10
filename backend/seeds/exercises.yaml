@@ -1,0 +1,232 @@
+# Exercise library for the program generator (src/services/training/).
+# DRAFT: names, doses and cues are general training guidance written for the prototype; they must be
+# reviewed by a qualified trainer before launch. They are not medical advice.
+#
+# Fields
+#   tr / en      display names
+#   pattern      the slot the generator fills (see services/training/templates.py)
+#   kind         strength | mobility | cardio
+#   needs        equipment slugs that must ALL be available (shared/catalog.py EQUIPMENT; gym-only:
+#                cable, machine). [] = bodyweight.
+#   level        1 beginner, 2 intermediate, 3 advanced: offered to users at this level or above
+#   stress       body areas the movement loads noticeably; a user's pain area excludes it
+#   dose         default prescription: sets + reps | seconds | minutes (+ optional zone for cardio)
+#   cues         short coaching cues, Turkish
+version: 1
+exercises:
+  # ---------------- squat
+  goblet_squat:
+    {tr: Goblet squat, en: Goblet squat, pattern: squat, kind: strength, needs: [dumbbell], level: 1, stress: [knee],
+     dose: {sets: 3, reps: 10}, cues: ["Ağırlığı göğsünde tut, gövde dik kalsın.", "Dizler ayak uçlarının yönünde açılsın.", "Topuklardan iterek kalk."]}
+  bodyweight_squat:
+    {tr: Vücut ağırlığı squat, en: Bodyweight squat, pattern: squat, kind: strength, needs: [], level: 1, stress: [knee],
+     dose: {sets: 3, reps: 15}, cues: ["Kalçanı geriye gönder, göğüs dik.", "Rahat olduğun derinliğe in.", "Dizler içe kaçmasın."]}
+  box_squat:
+    {tr: Sandık squat, en: Box squat, pattern: squat, kind: strength, needs: [box], level: 1, stress: [],
+     dose: {sets: 3, reps: 12}, cues: ["Sandığa kontrollü otur, yaslanma.", "Topuklardan iterek kalk."]}
+  back_squat:
+    {tr: Barbell back squat, en: Barbell back squat, pattern: squat, kind: strength, needs: [barbell, rack], level: 2, stress: [knee, back],
+     dose: {sets: 4, reps: 6}, cues: ["Nefes al, karnını sık, sonra in.", "Dizler ayak uçları yönünde.", "Kalça ve omuzlar birlikte yükselsin."]}
+  leg_press:
+    {tr: Leg press, en: Leg press, pattern: squat, kind: strength, needs: [machine], level: 1, stress: [knee],
+     dose: {sets: 3, reps: 12}, cues: ["Belin sırtlığa yapışık kalsın.", "Dizleri tamamen kilitleme."]}
+  # ---------------- hinge
+  dumbbell_rdl:
+    {tr: Dambıl Romanian deadlift, en: Dumbbell Romanian deadlift, pattern: hinge, kind: strength, needs: [dumbbell], level: 1, stress: [back],
+     dose: {sets: 3, reps: 10}, cues: ["Sırt nötr, kalçayı geriye it.", "Dambıllar bacağına yakın insin.", "Arka bacakta gerilmeyi hisset, sonra kalk."]}
+  barbell_rdl:
+    {tr: Romanian deadlift, en: Romanian deadlift, pattern: hinge, kind: strength, needs: [barbell], level: 2, stress: [back],
+     dose: {sets: 3, reps: 8}, cues: ["Bar bacaklara yakın kalsın.", "Sırt nötr; esneklik bittiğinde dur."]}
+  deadlift:
+    {tr: Deadlift, en: Deadlift, pattern: hinge, kind: strength, needs: [barbell], level: 3, stress: [back],
+     dose: {sets: 4, reps: 5}, cues: ["Bar ayak ortasının üstünde başlasın.", "Göğüs açık, sırt nötr kalmazsa seti bitir."]}
+  kettlebell_swing:
+    {tr: Kettlebell swing, en: Kettlebell swing, pattern: hinge, kind: strength, needs: [kettlebell], level: 2, stress: [back],
+     dose: {sets: 4, reps: 15}, cues: ["Hareket kalçadan gelsin, kollar sadece tutar.", "Üstte kalçayı sık, beli geriye atma."]}
+  band_good_morning:
+    {tr: Bantlı good morning, en: Band good morning, pattern: hinge, kind: strength, needs: [band], level: 1, stress: [],
+     dose: {sets: 3, reps: 12}, cues: ["Hafif diz bükümü, kalçadan eğil.", "Sırt nötr kalsın."]}
+  # ---------------- lunge
+  reverse_lunge:
+    {tr: Geri adım lunge, en: Reverse lunge, pattern: lunge, kind: strength, needs: [], level: 1, stress: [knee],
+     dose: {sets: 3, reps: 10}, cues: ["Geriye geniş adım at, gövde dik.", "Öndeki diz ayak ucunu geçmeye zorlanmasın."]}
+  split_squat:
+    {tr: Split squat, en: Split squat, pattern: lunge, kind: strength, needs: [], level: 1, stress: [knee],
+     dose: {sets: 3, reps: 10}, cues: ["Ayaklar sabit, dikey in kalk.", "Ağırlık öndeki topukta."]}
+  bulgarian_split_squat:
+    {tr: Bulgarian split squat, en: Bulgarian split squat, pattern: lunge, kind: strength, needs: [bench], level: 2, stress: [knee],
+     dose: {sets: 3, reps: 10}, cues: ["Arka ayak banka, öndeki ayak yeterince ileride.", "Dengeni kaybedersen duvara yakın çalış."]}
+  step_up:
+    {tr: Step up, en: Step up, pattern: lunge, kind: strength, needs: [step], level: 1, stress: [knee],
+     dose: {sets: 3, reps: 10}, cues: ["Tüm ayağını basamağa koy.", "Öndeki bacakla it, arka ayakla sıçrama."]}
+  # ---------------- glute / calf
+  glute_bridge:
+    {tr: Glute bridge, en: Glute bridge, pattern: glute, kind: strength, needs: [mat], level: 1, stress: [],
+     dose: {sets: 3, reps: 15}, cues: ["Topuklardan it, kalçayı sık.", "Üstte beli fazla bükme."]}
+  hip_thrust:
+    {tr: Hip thrust, en: Hip thrust, pattern: glute, kind: strength, needs: [barbell, bench], level: 2, stress: [],
+     dose: {sets: 3, reps: 10}, cues: ["Kürek kemikleri bankta, çene içeride.", "Üstte 1 saniye bekle."]}
+  miniband_walk:
+    {tr: Mini bant yan yürüyüş, en: Mini band lateral walk, pattern: glute, kind: strength, needs: [miniband], level: 1, stress: [],
+     dose: {sets: 3, reps: 15}, cues: ["Dizler hafif bükük, bant gergin kalsın.", "Gövde sallanmasın."]}
+  calf_raise:
+    {tr: Calf raise, en: Calf raise, pattern: calf, kind: strength, needs: [], level: 1, stress: [],
+     dose: {sets: 3, reps: 15}, cues: ["Tam yüksel, yavaş in.", "Denge için duvara dokunabilirsin."]}
+  # ---------------- horizontal push
+  push_up:
+    {tr: Şınav, en: Push-up, pattern: push_h, kind: strength, needs: [], level: 1, stress: [shoulder, wrist],
+     dose: {sets: 3, reps: 10}, cues: ["Vücut tek çizgi, kalça düşmesin.", "Dirsekler gövdeye 45 derece."]}
+  incline_push_up:
+    {tr: Eğimli şınav, en: Incline push-up, pattern: push_h, kind: strength, needs: [bench], level: 1, stress: [wrist],
+     dose: {sets: 3, reps: 12}, cues: ["Eller bankta, vücut düz.", "Göğüs banka yaklaşsın."]}
+  dumbbell_bench_press:
+    {tr: Dambıl bench press, en: Dumbbell bench press, pattern: push_h, kind: strength, needs: [dumbbell, bench], level: 1, stress: [shoulder],
+     dose: {sets: 3, reps: 10}, cues: ["Kürek kemiklerini sık, ayaklar yerde.", "Dambılları kontrollü indir."]}
+  bench_press:
+    {tr: Bench press, en: Bench press, pattern: push_h, kind: strength, needs: [barbell, bench, rack], level: 2, stress: [shoulder],
+     dose: {sets: 4, reps: 8}, cues: ["Bar göğsün alt kısmına insin.", "Kalça bankta kalsın."]}
+  dips:
+    {tr: Dips, en: Dips, pattern: push_h, kind: strength, needs: [dip], level: 3, stress: [shoulder],
+     dose: {sets: 3, reps: 8}, cues: ["Omuzlar kulaklardan uzak.", "Rahat olduğun derinlikte dur."]}
+  # ---------------- vertical push
+  dumbbell_shoulder_press:
+    {tr: Dambıl omuz press, en: Dumbbell shoulder press, pattern: push_v, kind: strength, needs: [dumbbell], level: 1, stress: [shoulder],
+     dose: {sets: 3, reps: 10}, cues: ["Karın sıkı, beli geriye bükme.", "Dambıllar başın üstünde buluşsun."]}
+  overhead_press:
+    {tr: Overhead press, en: Overhead press, pattern: push_v, kind: strength, needs: [barbell], level: 2, stress: [shoulder, back],
+     dose: {sets: 3, reps: 8}, cues: ["Kalça ve karın sıkı.", "Bar yüzüne yakın yükselsin."]}
+  pike_push_up:
+    {tr: Pike şınav, en: Pike push-up, pattern: push_v, kind: strength, needs: [], level: 2, stress: [shoulder, wrist, neck],
+     dose: {sets: 3, reps: 8}, cues: ["Kalça yukarıda, baş ellerin önüne insin.", "Boynu zorlama."]}
+  band_overhead_press:
+    {tr: Bantlı omuz press, en: Band overhead press, pattern: push_v, kind: strength, needs: [band], level: 1, stress: [],
+     dose: {sets: 3, reps: 12}, cues: ["Bandın üstüne bas, kolları yukarı it.", "Kaburgaları içeride tut."]}
+  # ---------------- horizontal pull
+  dumbbell_row:
+    {tr: Tek kol dambıl row, en: One-arm dumbbell row, pattern: pull_h, kind: strength, needs: [dumbbell], level: 1, stress: [],
+     dose: {sets: 3, reps: 10}, cues: ["Sırt düz, dirseği kalçaya doğru çek.", "Omzu kulaktan uzak tut."]}
+  barbell_row:
+    {tr: Barbell row, en: Barbell row, pattern: pull_h, kind: strength, needs: [barbell], level: 2, stress: [back],
+     dose: {sets: 4, reps: 8}, cues: ["Gövde öne eğik, sırt nötr.", "Bar karna doğru gelsin."]}
+  band_row:
+    {tr: Bantlı row, en: Band row, pattern: pull_h, kind: strength, needs: [band], level: 1, stress: [],
+     dose: {sets: 3, reps: 15}, cues: ["Kürek kemiklerini birbirine yaklaştır.", "Göğüs açık."]}
+  trx_row:
+    {tr: TRX row, en: Suspension row, pattern: pull_h, kind: strength, needs: [trx], level: 1, stress: [],
+     dose: {sets: 3, reps: 12}, cues: ["Vücut tek çizgi.", "Ayakları öne aldıkça zorlaşır."]}
+  cable_row:
+    {tr: Kablo row, en: Seated cable row, pattern: pull_h, kind: strength, needs: [cable], level: 1, stress: [],
+     dose: {sets: 3, reps: 12}, cues: ["Gövde sabit, sadece kollar ve kürekler çalışır."]}
+  face_pull:
+    {tr: Face pull, en: Face pull, pattern: pull_h, kind: strength, needs: [cable], level: 1, stress: [],
+     dose: {sets: 3, reps: 15}, cues: ["İpi yüzüne doğru çek, dirsekler yukarıda."]}
+  # ---------------- vertical pull
+  pull_up:
+    {tr: Barfiks, en: Pull-up, pattern: pull_v, kind: strength, needs: [pullup], level: 3, stress: [shoulder],
+     dose: {sets: 3, reps: 6}, cues: ["Omuzları aşağı çek, sonra kollarla devam et.", "Sallanmadan in."]}
+  band_assisted_pull_up:
+    {tr: Bant destekli barfiks, en: Band-assisted pull-up, pattern: pull_v, kind: strength, needs: [pullup, band], level: 2, stress: [shoulder],
+     dose: {sets: 3, reps: 8}, cues: ["Bant dizinin altında, kontrollü çık in."]}
+  lat_pulldown:
+    {tr: Lat pulldown, en: Lat pulldown, pattern: pull_v, kind: strength, needs: [cable], level: 1, stress: [],
+     dose: {sets: 3, reps: 10}, cues: ["Barı göğsün üstüne çek.", "Gövdeyi geriye atma."]}
+  band_pulldown:
+    {tr: Bantlı pulldown, en: Band pulldown, pattern: pull_v, kind: strength, needs: [band], level: 1, stress: [],
+     dose: {sets: 3, reps: 15}, cues: ["Bandı yukarı bağla, dirsekleri kaburgaya çek."]}
+  # ---------------- arms
+  dumbbell_curl:
+    {tr: Dambıl curl, en: Dumbbell curl, pattern: arms, kind: strength, needs: [dumbbell], level: 1, stress: [],
+     dose: {sets: 3, reps: 12}, cues: ["Dirsekler gövdede sabit.", "İnişi yavaşlat."]}
+  band_triceps_extension:
+    {tr: Bantlı triceps extension, en: Band triceps extension, pattern: arms, kind: strength, needs: [band], level: 1, stress: [],
+     dose: {sets: 3, reps: 15}, cues: ["Dirsekler sabit, sadece ön kol hareket eder."]}
+  # ---------------- core / carry
+  plank:
+    {tr: Plank, en: Plank, pattern: core, kind: strength, needs: [], level: 1, stress: [],
+     dose: {sets: 3, seconds: 40}, cues: ["Kalça düşmesin, kalkmasın.", "Karın ve kalça sıkı, nefes devam."]}
+  dead_bug:
+    {tr: Dead bug, en: Dead bug, pattern: core, kind: strength, needs: [mat], level: 1, stress: [],
+     dose: {sets: 3, reps: 10}, cues: ["Bel yere yapışık kalsın.", "Karşı kol ve bacak yavaşça uzansın."]}
+  side_plank:
+    {tr: Yan plank, en: Side plank, pattern: core, kind: strength, needs: [], level: 1, stress: [shoulder],
+     dose: {sets: 3, seconds: 30}, cues: ["Kalça yukarıda, vücut düz."]}
+  ab_wheel:
+    {tr: Karın tekerleği, en: Ab wheel rollout, pattern: core, kind: strength, needs: [abwheel], level: 3, stress: [back],
+     dose: {sets: 3, reps: 8}, cues: ["Bel çökmeden gidebildiğin kadar git."]}
+  farmer_walk:
+    {tr: Farmer walk, en: Farmer walk, pattern: carry, kind: strength, needs: [dumbbell], level: 1, stress: [],
+     dose: {sets: 3, seconds: 40}, cues: ["Omuzlar aşağıda, gövde dik.", "Kısa adımlarla yürü."]}
+  # ---------------- mobility (also Lina's days)
+  cat_cow:
+    {tr: Kedi-inek, en: Cat-cow, pattern: mobility_spine, kind: mobility, needs: [mat], level: 1, stress: [],
+     dose: {sets: 2, reps: 10}, cues: ["Nefes alırken göğsü aç, verirken sırtı yuvarla.", "Hareketi nefesle eşle."]}
+  thoracic_rotation:
+    {tr: Torakal rotasyon, en: Thoracic rotation, pattern: mobility_spine, kind: mobility, needs: [mat], level: 1, stress: [],
+     dose: {sets: 2, reps: 8}, cues: ["Kalça sabit, göğüs kafesini döndür."]}
+  childs_pose:
+    {tr: Çocuk pozu, en: Child's pose, pattern: mobility_spine, kind: mobility, needs: [mat], level: 1, stress: [knee],
+     dose: {sets: 1, seconds: 60}, cues: ["Kalçayı topuklara doğru bırak, nefesi sırta gönder."]}
+  hip_90_90:
+    {tr: 90/90 kalça, en: 90/90 hip switch, pattern: mobility_hip, kind: mobility, needs: [mat], level: 1, stress: [knee],
+     dose: {sets: 2, seconds: 60}, cues: ["Gövde dik, iki tarafa da kontrollü geç."]}
+  deep_squat_hold:
+    {tr: Derin squat bekleme, en: Deep squat hold, pattern: mobility_hip, kind: mobility, needs: [], level: 1, stress: [knee],
+     dose: {sets: 3, seconds: 40}, cues: ["Topuklar yerde, göğüs açık; gerekirse bir yere tutun."]}
+  low_lunge:
+    {tr: Alçak lunge, en: Low lunge, pattern: mobility_hip, kind: mobility, needs: [mat], level: 1, stress: [knee],
+     dose: {sets: 2, seconds: 45}, cues: ["Arka diz yerde, kalçayı öne bırak."]}
+  pigeon:
+    {tr: Güvercin pozu, en: Pigeon pose, pattern: mobility_hip, kind: mobility, needs: [mat], level: 2, stress: [knee],
+     dose: {sets: 2, seconds: 60}, cues: ["Kalçalar düz, zorlamadan nefesle bırak."]}
+  supine_figure_four:
+    {tr: Sırtüstü dört pozu, en: Supine figure four, pattern: mobility_hip, kind: mobility, needs: [mat], level: 1, stress: [],
+     dose: {sets: 2, seconds: 45}, cues: ["Baş ve sırt yerde, gerilmeyi kalçada hisset."]}
+  downward_dog:
+    {tr: Aşağı bakan köpek, en: Downward dog, pattern: mobility_full, kind: mobility, needs: [mat], level: 1, stress: [wrist, shoulder],
+     dose: {sets: 3, seconds: 30}, cues: ["Kalça yukarı, sırt uzun; dizler bükük olabilir."]}
+  wall_angels:
+    {tr: Duvar melekleri, en: Wall angels, pattern: mobility_shoulder, kind: mobility, needs: [], level: 1, stress: [],
+     dose: {sets: 2, reps: 10}, cues: ["Bel, sırt ve baş duvarda; kollar yavaşça kayar."]}
+  band_pull_apart:
+    {tr: Bant açma, en: Band pull-apart, pattern: mobility_shoulder, kind: mobility, needs: [band], level: 1, stress: [],
+     dose: {sets: 2, reps: 15}, cues: ["Kollar düz, kürek kemiklerini yaklaştır."]}
+  foam_roll_back:
+    {tr: Foam roller sırt, en: Foam roll upper back, pattern: mobility_spine, kind: mobility, needs: [roller], level: 1, stress: [],
+     dose: {sets: 1, seconds: 90}, cues: ["Yavaş yuvarlan, beline inme."]}
+  hamstring_stretch:
+    {tr: Arka bacak esnetme, en: Hamstring stretch, pattern: mobility_full, kind: mobility, needs: [mat], level: 1, stress: [],
+     dose: {sets: 2, seconds: 45}, cues: ["Sırt düz kalsın, zorlamadan uzan."]}
+  box_breathing:
+    {tr: Kutu nefesi, en: Box breathing, pattern: breath, kind: mobility, needs: [], level: 1, stress: [],
+     dose: {sets: 1, minutes: 4}, cues: ["4 saniye al, 4 tut, 4 ver, 4 tut."]}
+  # ---------------- cardio
+  brisk_walk:
+    {tr: Tempolu yürüyüş, en: Brisk walk, pattern: cardio_easy, kind: cardio, needs: [], level: 1, stress: [],
+     dose: {sets: 1, minutes: 25, zone: 2}, cues: ["Konuşabileceğin tempoda kal."]}
+  easy_run:
+    {tr: Kolay koşu, en: Easy run, pattern: run_easy, kind: cardio, needs: [], level: 1, stress: [knee],
+     dose: {sets: 1, minutes: 30, zone: 2}, cues: ["Burnundan nefes alabildiğin tempo.", "Yorulursan yürüyüşe geç."]}
+  run_walk_intervals:
+    {tr: Koşu-yürüyüş aralıkları, en: Run-walk intervals, pattern: run_easy, kind: cardio, needs: [], level: 1, stress: [knee],
+     dose: {sets: 8, minutes: 3, zone: 2}, cues: ["1 dk koş, 2 dk yürü.", "Rahat bir tempo yeterli."]}
+  tempo_intervals:
+    {tr: Tempo aralıkları, en: Tempo intervals, pattern: run_interval, kind: cardio, needs: [], level: 2, stress: [knee],
+     dose: {sets: 5, minutes: 3, zone: 4}, cues: ["3 dk zorlu tempo, 2 dk yavaş koşu.", "Isınmayı atlama."]}
+  long_run:
+    {tr: Uzun koşu, en: Long run, pattern: run_long, kind: cardio, needs: [], level: 2, stress: [knee],
+     dose: {sets: 1, minutes: 50, zone: 2}, cues: ["Haftanın en yavaş koşusu, süre önemli."]}
+  bike_zone2:
+    {tr: Zon 2 bisiklet, en: Zone 2 bike, pattern: cardio_easy, kind: cardio, needs: [bike], level: 1, stress: [],
+     dose: {sets: 1, minutes: 30, zone: 2}, cues: ["Rahat konuşabileceğin direnç."]}
+  rower_intervals:
+    {tr: Kürek aralıkları, en: Rower intervals, pattern: cardio_interval, kind: cardio, needs: [rower], level: 2, stress: [back],
+     dose: {sets: 6, minutes: 1, zone: 4}, cues: ["1 dk güçlü, 1 dk yavaş.", "Önce bacak, sonra gövde, en son kol."]}
+  jump_rope_intervals:
+    {tr: İp atlama aralıkları, en: Jump rope intervals, pattern: cardio_interval, kind: cardio, needs: [rope], level: 1, stress: [knee],
+     dose: {sets: 8, seconds: 40, zone: 4}, cues: ["Bileklerden çevir, alçak zıpla.", "Aralarda 20 sn dinlen."]}
+  low_impact_circuit:
+    {tr: Düşük etkili devre, en: Low-impact circuit, pattern: cardio_interval, kind: cardio, needs: [], level: 1, stress: [],
+     dose: {sets: 4, minutes: 4, zone: 3}, cues: ["Yürüyüş, squat, duvar şınavı ve dizden kaldırma arka arkaya.", "Zıplama yok."]}
+  treadmill_incline_walk:
+    {tr: Eğimli bant yürüyüşü, en: Incline treadmill walk, pattern: cardio_easy, kind: cardio, needs: [treadmill], level: 1, stress: [],
+     dose: {sets: 1, minutes: 25, zone: 2}, cues: ["Tutunmadan yürü, eğim nefesini zorlamasın."]}

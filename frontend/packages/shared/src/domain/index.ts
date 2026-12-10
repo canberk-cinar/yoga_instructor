@@ -62,3 +62,36 @@ export function passwordStrength(p: string): 0 | 1 | 2 | 3 | 4 {
 }
 
 export const isEmail = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim());
+
+/** The colour category of a training day type (design: one colour per kind of day). */
+export function dayCategory(dayType: string): "strength" | "health" | "dance" | "yoga" | "cardio" | null {
+  if (dayType === "upper") return "strength";
+  if (dayType === "lower") return "health";
+  if (dayType === "full") return "dance";
+  if (dayType === "mobility") return "yoga";
+  if (dayType === "cardio" || dayType.startsWith("run")) return "cardio";
+  return null;
+}
+
+/** "3 × 10 tekrar", "1 × 30 dk · Zon 2"… from an item's dose. */
+export function doseText(
+  item: {
+    sets: number;
+    reps?: number | null;
+    seconds?: number | null;
+    minutes?: number | null;
+    zone?: number | null;
+  },
+  t: { sets: string; reps: string; seconds: string; minutes: string; zone: string },
+): string {
+  const fillT = (s: string, v: Record<string, string | number>) =>
+    s.replace(/\{(\w+)\}/g, (_, k: string) => String(v[k]));
+  const dose =
+    item.reps != null
+      ? fillT(t.reps, { n: item.reps })
+      : item.seconds != null
+        ? fillT(t.seconds, { n: item.seconds })
+        : fillT(t.minutes, { n: item.minutes ?? 0 });
+  const base = fillT(t.sets, { sets: item.sets, dose });
+  return item.zone ? `${base} · ${fillT(t.zone, { n: item.zone })}` : base;
+}

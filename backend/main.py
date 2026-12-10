@@ -36,11 +36,15 @@ from src.routes import (
     coaches,
     consent,
     documents,
+    exercises,
     feedback,
     health,
     me,
+    program,
     review,
     search,
+    today,
+    workouts,
 )
 from src.routes.errors import register_exception_handlers
 from src.services.mail import build_mailer
@@ -226,6 +230,10 @@ def create_app() -> FastAPI:
         admin_users,
         admin_metrics,
         feedback,
+        exercises,
+        program,
+        today,
+        workouts,
     ):
         app.include_router(r.router)
     return app

@@ -61,6 +61,40 @@
         "title": "AdminUserOut",
         "type": "object"
       },
+      "AlternativeOut": {
+        "properties": {
+          "cues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cues",
+            "type": "array"
+          },
+          "exercise": {
+            "title": "Exercise",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "exercise",
+          "name",
+          "needs",
+          "cues"
+        ],
+        "title": "AlternativeOut",
+        "type": "object"
+      },
       "AnswerClaimOut": {
         "properties": {
           "chunk_ids": {
@@ -1458,6 +1492,56 @@
         "title": "ConsentTextOut",
         "type": "object"
       },
+      "DayOut": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "day_type": {
+            "description": "A training day type, or 'rest'",
+            "title": "Day Type",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "status": {
+            "enum": [
+              "done",
+              "today",
+              "missed",
+              "planned",
+              "rest"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "day_type",
+          "title",
+          "status",
+          "session_id"
+        ],
+        "title": "DayOut",
+        "type": "object"
+      },
       "DecisionIn": {
         "properties": {
           "decision": {
@@ -1699,6 +1783,60 @@
         "title": "ErasureOut",
         "type": "object"
       },
+      "ExerciseOut": {
+        "properties": {
+          "cues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cues",
+            "type": "array"
+          },
+          "en": {
+            "title": "En",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "integer"
+          },
+          "needs": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Needs",
+            "type": "array"
+          },
+          "pattern": {
+            "title": "Pattern",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "tr": {
+            "title": "Tr",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "tr",
+          "en",
+          "pattern",
+          "kind",
+          "needs",
+          "level",
+          "cues"
+        ],
+        "title": "ExerciseOut",
+        "type": "object"
+      },
       "FeedbackIn": {
         "properties": {
           "body_area": {
@@ -1900,6 +2038,113 @@
         "title": "HistoryMessageOut",
         "type": "object"
       },
+      "ItemOut": {
+        "properties": {
+          "cues": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cues",
+            "type": "array"
+          },
+          "exercise": {
+            "title": "Exercise",
+            "type": "string"
+          },
+          "index": {
+            "title": "Index",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "loadable": {
+            "title": "Loadable",
+            "type": "boolean"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
+          },
+          "rest_s": {
+            "default": 0,
+            "title": "Rest S",
+            "type": "integer"
+          },
+          "seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "sets": {
+            "title": "Sets",
+            "type": "integer"
+          },
+          "suggested_load_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "From the last logged load and its RPE",
+            "title": "Suggested Load Kg"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zone"
+          }
+        },
+        "required": [
+          "index",
+          "exercise",
+          "name",
+          "kind",
+          "sets",
+          "loadable",
+          "cues"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -2052,6 +2297,20 @@
           "discomfort"
         ],
         "title": "MetricsOut",
+        "type": "object"
+      },
+      "MoveIn": {
+        "properties": {
+          "scheduled_on": {
+            "format": "date",
+            "title": "Scheduled On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduled_on"
+        ],
+        "title": "MoveIn",
         "type": "object"
       },
       "Page_AdminUserOut_": {
@@ -2628,6 +2887,62 @@
         "title": "ProfileUpdateIn",
         "type": "object"
       },
+      "ProgramOut": {
+        "properties": {
+          "coach": {
+            "title": "Coach",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "ends_on": {
+            "format": "date",
+            "title": "Ends On",
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": true,
+            "title": "Params",
+            "type": "object"
+          },
+          "program_id": {
+            "format": "uuid",
+            "title": "Program Id",
+            "type": "string"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/src__schemas__training__SessionOut"
+            },
+            "title": "Sessions",
+            "type": "array"
+          },
+          "starts_on": {
+            "format": "date",
+            "title": "Starts On",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "program_id",
+          "coach",
+          "title",
+          "starts_on",
+          "ends_on",
+          "created_at",
+          "params",
+          "sessions"
+        ],
+        "title": "ProgramOut",
+        "type": "object"
+      },
       "QueueItemOut": {
         "properties": {
           "review_status": {
@@ -2743,6 +3058,34 @@
         "title": "ReadinessResponse",
         "type": "object"
       },
+      "RecordOut": {
+        "properties": {
+          "exercise": {
+            "title": "Exercise",
+            "type": "string"
+          },
+          "load_kg": {
+            "title": "Load Kg",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exercise",
+          "name",
+          "load_kg",
+          "reps"
+        ],
+        "title": "RecordOut",
+        "type": "object"
+      },
       "RefreshIn": {
         "properties": {
           "refresh_token": {
@@ -2837,6 +3180,73 @@
           "password"
         ],
         "title": "ResetPasswordIn",
+        "type": "object"
+      },
+      "ReviewIn": {
+        "properties": {
+          "mood": {
+            "anyOf": [
+              {
+                "enum": [
+                  "great",
+                  "ok",
+                  "tired"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "pain_areas": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Pain Areas",
+            "type": "array"
+          },
+          "rpe": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Rpe",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rpe"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "ReviewOut": {
+        "properties": {
+          "adjustment": {
+            "title": "Adjustment",
+            "type": "string"
+          },
+          "feedback": {
+            "title": "Feedback",
+            "type": "string"
+          },
+          "pain_needs_consent": {
+            "description": "Pain areas were sent without the health consent and not stored",
+            "title": "Pain Needs Consent",
+            "type": "boolean"
+          },
+          "workout": {
+            "$ref": "#/components/schemas/WorkoutOut"
+          }
+        },
+        "required": [
+          "workout",
+          "feedback",
+          "adjustment",
+          "pain_needs_consent"
+        ],
+        "title": "ReviewOut",
         "type": "object"
       },
       "ReviewResultOut": {
@@ -3161,42 +3571,85 @@
         "title": "SearchResponse",
         "type": "object"
       },
-      "SessionOut": {
+      "SetIn": {
         "properties": {
-          "current": {
-            "title": "Current",
-            "type": "boolean"
+          "exercise": {
+            "maxLength": 64,
+            "title": "Exercise",
+            "type": "string"
           },
-          "device": {
+          "load_kg": {
             "anyOf": [
               {
-                "type": "string"
+                "maximum": 500.0,
+                "minimum": 0.0,
+                "type": "number"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Device"
+            "title": "Load Kg"
           },
-          "last_active_at": {
-            "format": "date-time",
-            "title": "Last Active At",
-            "type": "string"
+          "reps": {
+            "anyOf": [
+              {
+                "maximum": 200.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reps"
           },
-          "session_id": {
-            "description": "The login (refresh-token family)",
-            "format": "uuid",
-            "title": "Session Id",
-            "type": "string"
+          "seconds": {
+            "anyOf": [
+              {
+                "maximum": 7200.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seconds"
+          },
+          "set_no": {
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Set No",
+            "type": "integer"
           }
         },
         "required": [
-          "session_id",
-          "device",
-          "last_active_at",
-          "current"
+          "exercise",
+          "set_no"
         ],
-        "title": "SessionOut",
+        "title": "SetIn",
+        "type": "object"
+      },
+      "SwapIn": {
+        "properties": {
+          "exercise": {
+            "maxLength": 64,
+            "title": "Exercise",
+            "type": "string"
+          },
+          "index": {
+            "maximum": 20.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "index",
+          "exercise"
+        ],
+        "title": "SwapIn",
         "type": "object"
       },
       "ThreadOut": {
@@ -3227,6 +3680,83 @@
           "last_seen_at"
         ],
         "title": "ThreadOut",
+        "type": "object"
+      },
+      "TodayOut": {
+        "properties": {
+          "coach": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Coach"
+          },
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "has_program": {
+            "title": "Has Program",
+            "type": "boolean"
+          },
+          "program_day": {
+            "description": "Number of program sessions up to and including today",
+            "title": "Program Day",
+            "type": "integer"
+          },
+          "program_total": {
+            "title": "Program Total",
+            "type": "integer"
+          },
+          "session": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/src__schemas__training__SessionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "streak_days": {
+            "description": "Consecutive days ending today (or yesterday) with a logged workout",
+            "title": "Streak Days",
+            "type": "integer"
+          },
+          "week": {
+            "items": {
+              "$ref": "#/components/schemas/DayOut"
+            },
+            "title": "Week",
+            "type": "array"
+          },
+          "week_done": {
+            "title": "Week Done",
+            "type": "integer"
+          },
+          "week_planned": {
+            "title": "Week Planned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "coach",
+          "has_program",
+          "session",
+          "week",
+          "week_done",
+          "week_planned",
+          "program_day",
+          "program_total",
+          "streak_days"
+        ],
+        "title": "TodayOut",
         "type": "object"
       },
       "TokenOut": {
@@ -3505,6 +4035,252 @@
           "text_tr"
         ],
         "title": "WarningEditIn",
+        "type": "object"
+      },
+      "WorkoutIn": {
+        "properties": {
+          "finished_at": {
+            "format": "date-time",
+            "title": "Finished At",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetIn"
+            },
+            "maxItems": 200,
+            "title": "Sets",
+            "type": "array"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "started_at",
+          "finished_at",
+          "sets"
+        ],
+        "title": "WorkoutIn",
+        "type": "object"
+      },
+      "WorkoutOut": {
+        "properties": {
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "finished_at": {
+            "format": "date-time",
+            "title": "Finished At",
+            "type": "string"
+          },
+          "log_id": {
+            "format": "uuid",
+            "title": "Log Id",
+            "type": "string"
+          },
+          "mood": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "pain_areas": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Pain Areas",
+            "type": "array"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/RecordOut"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "rpe": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rpe"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "sets": {
+            "items": {
+              "$ref": "#/components/schemas/SetIn"
+            },
+            "title": "Sets",
+            "type": "array"
+          },
+          "sets_done": {
+            "title": "Sets Done",
+            "type": "integer"
+          },
+          "sets_planned": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sets Planned"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "volume_kg": {
+            "title": "Volume Kg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "log_id",
+          "session_id",
+          "started_at",
+          "finished_at",
+          "duration_min",
+          "volume_kg",
+          "sets_done",
+          "sets_planned",
+          "records",
+          "sets",
+          "rpe",
+          "mood",
+          "pain_areas"
+        ],
+        "title": "WorkoutOut",
+        "type": "object"
+      },
+      "src__schemas__auth__SessionOut": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "boolean"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device"
+          },
+          "last_active_at": {
+            "format": "date-time",
+            "title": "Last Active At",
+            "type": "string"
+          },
+          "session_id": {
+            "description": "The login (refresh-token family)",
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "device",
+          "last_active_at",
+          "current"
+        ],
+        "title": "SessionOut",
+        "type": "object"
+      },
+      "src__schemas__training__SessionOut": {
+        "properties": {
+          "day_type": {
+            "title": "Day Type",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "scheduled_on": {
+            "format": "date",
+            "title": "Scheduled On",
+            "type": "string"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "scheduled_on",
+          "day_type",
+          "title",
+          "minutes",
+          "note",
+          "done",
+          "items"
+        ],
+        "title": "SessionOut",
         "type": "object"
       }
     },
@@ -4877,6 +5653,31 @@
         ]
       }
     },
+    "/api/v1/exercises": {
+      "get": {
+        "operationId": "list_exercises_api_v1_exercises_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ExerciseOut"
+                  },
+                  "title": "Response List Exercises Api V1 Exercises Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Exercises",
+        "tags": [
+          "training"
+        ]
+      }
+    },
     "/api/v1/feedback": {
       "post": {
         "operationId": "send_feedback_api_v1_feedback_post",
@@ -5337,7 +6138,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/SessionOut"
+                    "$ref": "#/components/schemas/src__schemas__auth__SessionOut"
                   },
                   "title": "Response My Sessions Api V1 Me Sessions Get",
                   "type": "array"
@@ -5423,6 +6224,267 @@
         "summary": "Erase My Threads",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/v1/program": {
+      "get": {
+        "description": "The active program; 404 when none was written yet.",
+        "operationId": "get_program_api_v1_program_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Program",
+        "tags": [
+          "training"
+        ]
+      },
+      "post": {
+        "description": "Writes a new 4-week program from the profile (coach, goals, level, days, minutes, place,\nequipment, pain areas) and archives the previous one. Deterministic: no LLM.",
+        "operationId": "create_program_api_v1_program_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgramOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Program",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/program/sessions/{session_id}": {
+      "patch": {
+        "description": "Moves a training day; a session already on the target day swaps places with it.",
+        "operationId": "move_session_api_v1_program_sessions__session_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/src__schemas__training__SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Move Session",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/program/sessions/{session_id}/alternatives": {
+      "get": {
+        "description": "Exercises of the same pattern that fit the user's equipment, level and pain areas.",
+        "operationId": "session_alternatives_api_v1_program_sessions__session_id__alternatives_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "index",
+            "required": true,
+            "schema": {
+              "title": "Index",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AlternativeOut"
+                  },
+                  "title": "Response Session Alternatives Api V1 Program Sessions  Session Id  Alternatives Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Session Alternatives",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/program/sessions/{session_id}/swap": {
+      "post": {
+        "description": "Replaces one exercise with one of its alternatives; the dose of the slot is kept.",
+        "operationId": "swap_exercise_api_v1_program_sessions__session_id__swap_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "session_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Session Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/src__schemas__training__SessionOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Swap Exercise",
+        "tags": [
+          "training"
         ]
       }
     },
@@ -5948,6 +7010,61 @@
         ]
       }
     },
+    "/api/v1/today": {
+      "get": {
+        "operationId": "today_api_v1_today_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TodayOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Today",
+        "tags": [
+          "training"
+        ]
+      }
+    },
     "/api/v1/users/{user_id}/consents": {
       "get": {
         "operationId": "consent_status_api_v1_users__user_id__consents_get",
@@ -6099,6 +7216,159 @@
         "summary": "Erase User Threads",
         "tags": [
           "consent"
+        ]
+      }
+    },
+    "/api/v1/workouts": {
+      "post": {
+        "operationId": "log_workout_api_v1_workouts_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Log Workout",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/workouts/{log_id}": {
+      "get": {
+        "operationId": "get_workout_api_v1_workouts__log_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "log_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Log Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Workout",
+        "tags": [
+          "training"
+        ]
+      }
+    },
+    "/api/v1/workouts/{log_id}/review": {
+      "post": {
+        "description": "Difficulty (RPE 1-10), mood and pain. Pain areas are health data: without the health_data\nconsent they are neither stored nor used (pain_needs_consent=true). With it, they are added to the\nprofile and the upcoming sessions drop the exercises that load those areas.",
+        "operationId": "review_workout_api_v1_workouts__log_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "log_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Log Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review Workout",
+        "tags": [
+          "training"
         ]
       }
     }

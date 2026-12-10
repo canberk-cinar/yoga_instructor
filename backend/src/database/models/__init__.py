@@ -23,6 +23,7 @@ from src.database.models.rate_limit import RateLimitHit
 from src.database.models.review import ReviewDecision
 from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
 from src.database.models.source import Source
+from src.database.models.training import Program, ProgramSession, WorkoutLog
 from src.database.models.user import LLMRequestLog, RefreshToken, User
 
 __all__ = [
@@ -47,6 +48,8 @@ __all__ = [
     "GlossaryTerm",
     "LLMRequestLog",
     "PostureGroup",
+    "Program",
+    "ProgramSession",
     "RateLimitHit",
     "RefreshToken",
     "ReviewDecision",
@@ -58,4 +61,5 @@ __all__ = [
     "User",
     "UserProfile",
     "UserRole",
+    "WorkoutLog",
 ]
