@@ -19,6 +19,7 @@ from src.database.models.enums import (
 from src.database.models.glossary import GlossaryAlias, GlossaryTerm
 from src.database.models.monitoring import Feedback, TurnEvent
 from src.database.models.privacy import ChatThread, Condition, Consent
+from src.database.models.progress import BodyMetric, ProgressPhoto
 from src.database.models.rate_limit import RateLimitHit
 from src.database.models.review import ReviewDecision
 from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
@@ -31,6 +32,7 @@ __all__ = [
     "Asset",
     "AssetKind",
     "AuthCode",
+    "BodyMetric",
     "ChatThread",
     "Chunk",
     "ChunkAsset",
@@ -50,6 +52,7 @@ __all__ = [
     "PostureGroup",
     "Program",
     "ProgramSession",
+    "ProgressPhoto",
     "RateLimitHit",
     "RefreshToken",
     "ReviewDecision",

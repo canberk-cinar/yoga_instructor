@@ -16,8 +16,8 @@ from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import profile as profile_db
 from src.database.db_services import refresh_token as token_db
 from src.database.db_services import user as user_db
-from src.routes.consent import consent_status_out, erase_threads_for, grant_for, withdraw_for
-from src.routes.deps import AgentDep, DbDep, rate_limit
+from src.routes.consent import consent_status_out, erase_threads_for, grant_for, photo_prefix, withdraw_for
+from src.routes.deps import AgentDep, DbDep, StorageDep, rate_limit
 from src.schemas.auth import ChangePasswordIn, SessionOut, UserOut
 from src.schemas.chat import QuotaOut
 from src.schemas.consent import ConsentGrantIn, ConsentHistoryOut, ConsentStatusOut, ErasureOut
@@ -119,9 +119,12 @@ async def grant_my_consent(user: CurrentUser, db: DbDep, req: ConsentGrantIn) ->
 
 
 @router.delete("/consents/{scope}", response_model=ErasureOut)
-async def withdraw_my_consent(user: CurrentUser, agent: AgentDep, db: DbDep, scope: str) -> ErasureOut:
-    """Withdrawing health_data also erases the health fields of the profile and the conversations."""
-    return await withdraw_for(agent, db, user.user_id, scope)
+async def withdraw_my_consent(
+    user: CurrentUser, agent: AgentDep, db: DbDep, storage: StorageDep, scope: str
+) -> ErasureOut:
+    """Withdrawing health_data also erases pain areas, body measurements, progress photos and the
+    conversations."""
+    return await withdraw_for(agent, db, user.user_id, scope, storage)
 
 
 @router.delete("/threads", response_model=ErasureOut)
@@ -149,8 +152,9 @@ async def export_my_data(user: CurrentUser, db: DbDep) -> dict[str, Any]:
 
 
 @router.delete("", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_my_account(user: CurrentUser, agent: AgentDep, db: DbDep) -> None:
+async def delete_my_account(user: CurrentUser, agent: AgentDep, db: DbDep, storage: StorageDep) -> None:
     """Right to erasure: conversations (checkpoints) first, then the account; profile, consents,
     codes, refresh tokens and request logs are deleted with it (ON DELETE CASCADE)."""
     await erase_threads_for(agent, db, user.user_id)
     await user_db.delete_user(db, user.user_id)
+    storage.delete_prefix(photo_prefix(user.user_id))  # photo files (their rows went with the account)

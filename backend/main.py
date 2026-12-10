@@ -41,6 +41,7 @@ from src.routes import (
     health,
     me,
     program,
+    progress,
     review,
     search,
     today,
@@ -48,6 +49,7 @@ from src.routes import (
 )
 from src.routes.errors import register_exception_handlers
 from src.services.mail import build_mailer
+from src.services.storage import LocalStorage
 from src.shared.constants import LEVELS
 
 log = logging.getLogger(__name__)
@@ -169,6 +171,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     app.state.embedder = app.state.bridge = app.state.llm = app.state.agent = None
     app.state.mailer = build_mailer(settings)
+    app.state.storage = LocalStorage(settings.private_storage_dir)
     stack = AsyncExitStack()
     try:
         if settings.embedding_enabled:
@@ -232,6 +235,7 @@ def create_app() -> FastAPI:
         feedback,
         exercises,
         program,
+        progress,
         today,
         workouts,
     ):

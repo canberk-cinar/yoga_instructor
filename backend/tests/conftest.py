@@ -2,6 +2,7 @@
 The schema is rebuilt at session start (alembic downgrade base → upgrade head)."""
 
 import os
+import tempfile
 from collections.abc import AsyncIterator
 
 import pytest
@@ -29,6 +30,7 @@ def test_database() -> str:
     os.environ["YOGA_DATABASE_URL"] = url
     os.environ["YOGA_ENV"] = "test"
     os.environ["YOGA_MAIL_BACKEND"] = "memory"
+    os.environ["YOGA_PRIVATE_STORAGE_DIR"] = tempfile.mkdtemp(prefix="forma-private-")
     get_settings.cache_clear()
 
     cfg = Config(str(BACKEND_DIR / "alembic.ini"))

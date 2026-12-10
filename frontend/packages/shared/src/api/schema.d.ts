@@ -612,7 +612,8 @@ export interface paths {
         post?: never;
         /**
          * Withdraw My Consent
-         * @description Withdrawing health_data also erases the health fields of the profile and the conversations.
+         * @description Withdrawing health_data also erases pain areas, body measurements, progress photos and the
+         *     conversations.
          */
         delete: operations["withdraw_my_consent_api_v1_me_consents__scope__delete"];
         options?: never;
@@ -851,6 +852,142 @@ export interface paths {
          * @description Replaces one exercise with one of its alternatives; the dose of the slot is kept.
          */
         post: operations["swap_exercise_api_v1_program_sessions__session_id__swap_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/body": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Body Metrics */
+        get: operations["body_metrics_api_v1_progress_body_get"];
+        put?: never;
+        /**
+         * Add Body Metric
+         * @description Health data: 409 without the health_data consent. One value per kind and day (replaces).
+         */
+        post: operations["add_body_metric_api_v1_progress_body_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/body/{metric_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Body Metric */
+        delete: operations["delete_body_metric_api_v1_progress_body__metric_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Photos */
+        get: operations["list_photos_api_v1_progress_photos_get"];
+        put?: never;
+        /**
+         * Upload Photo
+         * @description Re-encoded to JPEG with all metadata (EXIF location, device) removed; stored privately.
+         */
+        post: operations["upload_photo_api_v1_progress_photos_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/photos/{photo_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Photo */
+        delete: operations["delete_photo_api_v1_progress_photos__photo_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/photos/{photo_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Photo File
+         * @description Only the owner, never cached by shared caches.
+         */
+        get: operations["photo_file_api_v1_progress_photos__photo_id__file_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/records": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Personal Records
+         * @description Best set per exercise by estimated 1RM, newest first, with the previous best.
+         */
+        get: operations["personal_records_api_v1_progress_records_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/progress/weeks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Weekly Report
+         * @description `count` weeks (max 26) ending with the current one, newest first, each with the coach's comment.
+         */
+        get: operations["weekly_report_api_v1_progress_weeks_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1350,6 +1487,25 @@ export interface components {
             variation: string | null;
             /** Width */
             width: number | null;
+        };
+        /** Body_upload_photo_api_v1_progress_photos_post */
+        Body_upload_photo_api_v1_progress_photos_post: {
+            /**
+             * File
+             * @description JPEG, PNG or WebP, at most 8 MB
+             */
+            file: string;
+            /**
+             * Pose
+             * @default front
+             * @enum {string}
+             */
+            pose: "front" | "side" | "back";
+            /**
+             * Taken On
+             * Format: date
+             */
+            taken_on: string;
         };
         /** ChangePasswordIn */
         ChangePasswordIn: {
@@ -1938,6 +2094,41 @@ export interface components {
             profile: components["schemas"]["ProfileOut"];
             user: components["schemas"]["UserOut"];
         };
+        /** MetricIn */
+        MetricIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "weight" | "waist" | "hip" | "chest" | "arm" | "thigh";
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /**
+             * Value
+             * @description kg for weight, cm for the others
+             */
+            value: number;
+        };
+        /** MetricOut */
+        MetricOut: {
+            /** Kind */
+            kind: string;
+            /**
+             * Measured On
+             * Format: date
+             */
+            measured_on: string;
+            /**
+             * Metric Id
+             * Format: uuid
+             */
+            metric_id: string;
+            /** Value */
+            value: number;
+        };
         /** MetricsOut */
         MetricsOut: {
             /** Abstain Reasons */
@@ -2045,6 +2236,25 @@ export interface components {
             p50: number;
             /** P95 */
             p95: number;
+        };
+        /** PhotoOut */
+        PhotoOut: {
+            /** Height */
+            height: number;
+            /**
+             * Photo Id
+             * Format: uuid
+             */
+            photo_id: string;
+            /** Pose */
+            pose: string;
+            /**
+             * Taken On
+             * Format: date
+             */
+            taken_on: string;
+            /** Width */
+            width: number;
         };
         /**
          * PostureGroup
@@ -2216,17 +2426,6 @@ export interface components {
             migration_revision: string | null;
             /** Status */
             status: string;
-        };
-        /** RecordOut */
-        RecordOut: {
-            /** Exercise */
-            exercise: string;
-            /** Load Kg */
-            load_kg: number;
-            /** Name */
-            name: string;
-            /** Reps */
-            reps: number;
         };
         /** RefreshIn */
         RefreshIn: {
@@ -2591,6 +2790,31 @@ export interface components {
             /** Text Tr */
             text_tr: string;
         };
+        /** WeekOut */
+        WeekOut: {
+            /**
+             * Adherence
+             * @description Percent of planned sessions done; null without a plan
+             */
+            adherence: number | null;
+            /** Avg Rpe */
+            avg_rpe: number | null;
+            /** Comment */
+            comment: string;
+            /** Done */
+            done: number;
+            /** Goal */
+            goal: string;
+            /** Planned */
+            planned: number;
+            /**
+             * Start
+             * Format: date
+             */
+            start: string;
+            /** Volume Kg */
+            volume_kg: number;
+        };
         /** WorkoutIn */
         WorkoutIn: {
             /**
@@ -2627,7 +2851,7 @@ export interface components {
             /** Pain Areas */
             pain_areas: string[];
             /** Records */
-            records: components["schemas"]["RecordOut"][];
+            records: components["schemas"]["src__schemas__training__RecordOut"][];
             /** Rpe */
             rpe: number | null;
             /** Session Id */
@@ -2663,6 +2887,40 @@ export interface components {
              * @description The login (refresh-token family)
              */
             session_id: string;
+        };
+        /** RecordOut */
+        src__schemas__progress__RecordOut: {
+            /**
+             * E1Rm
+             * @description Estimated one-rep max (Epley)
+             */
+            e1rm: number;
+            /** Exercise */
+            exercise: string;
+            /** Load Kg */
+            load_kg: number;
+            /** Name */
+            name: string;
+            /**
+             * On
+             * Format: date
+             */
+            on: string;
+            /** Previous E1Rm */
+            previous_e1rm: number | null;
+            /** Reps */
+            reps: number;
+        };
+        /** RecordOut */
+        src__schemas__training__RecordOut: {
+            /** Exercise */
+            exercise: string;
+            /** Load Kg */
+            load_kg: number;
+            /** Name */
+            name: string;
+            /** Reps */
+            reps: number;
         };
         /** SessionOut */
         src__schemas__training__SessionOut: {
@@ -4042,6 +4300,253 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["src__schemas__training__SessionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    body_metrics_api_v1_progress_body_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricOut"][];
+                };
+            };
+        };
+    };
+    add_body_metric_api_v1_progress_body_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MetricIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MetricOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_body_metric_api_v1_progress_body__metric_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                metric_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_photos_api_v1_progress_photos_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoOut"][];
+                };
+            };
+        };
+    };
+    upload_photo_api_v1_progress_photos_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_photo_api_v1_progress_photos_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_photo_api_v1_progress_photos__photo_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    photo_file_api_v1_progress_photos__photo_id__file_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photo_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    personal_records_api_v1_progress_records_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["src__schemas__progress__RecordOut"][];
+                };
+            };
+        };
+    };
+    weekly_report_api_v1_progress_weeks_get: {
+        parameters: {
+            query?: {
+                count?: number;
+                on?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekOut"][];
                 };
             };
             /** @description Validation Error */

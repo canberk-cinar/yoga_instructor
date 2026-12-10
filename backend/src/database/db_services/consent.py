@@ -10,9 +10,10 @@ from datetime import UTC, datetime
 from typing import cast
 
 from sqlalchemy import CursorResult, select, update
+from sqlalchemy import delete as sql_delete
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.database.models import Consent, UserProfile
+from src.database.models import BodyMetric, Consent, ProgressPhoto, UserProfile
 from src.services.privacy.consent_texts import check_current
 from src.shared.constants import CONSENT_SCOPES
 
@@ -36,8 +37,9 @@ async def grant(
 
 
 async def withdraw(db: AsyncSession, user_id: uuid.UUID, scope: str) -> int:
-    """Marks the active grants of `scope` withdrawn. Withdrawing health_data also erases the health
-    fields of the profile, in the same transaction. Commits; returns how many."""
+    """Marks the active grants of `scope` withdrawn. Withdrawing health_data also erases, in the same
+    transaction, the profile's pain areas, body measurements and photo records (the caller deletes
+    the photo files). Commits; returns how many."""
     result = await db.execute(
         update(Consent)
         .where(Consent.user_id == user_id, Consent.scope == scope, Consent.granted, Consent.withdrawn_at.is_(None))
@@ -45,6 +47,8 @@ async def withdraw(db: AsyncSession, user_id: uuid.UUID, scope: str) -> int:
     )
     if scope == "health_data":
         await db.execute(update(UserProfile).where(UserProfile.user_id == user_id).values(pain_areas=[]))
+        await db.execute(sql_delete(BodyMetric).where(BodyMetric.user_id == user_id))
+        await db.execute(sql_delete(ProgressPhoto).where(ProgressPhoto.user_id == user_id))
     await db.commit()
     return cast(CursorResult, result).rowcount or 0
 

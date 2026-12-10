@@ -18,6 +18,7 @@ import { DesignSystem } from "./routes/DesignSystem";
 import { Onboarding } from "./routes/onboarding/Onboarding";
 import { NotFound, Placeholder } from "./routes/Placeholder";
 import { Settings } from "./routes/settings/Settings";
+import { Progress } from "./routes/progress/Progress";
 import { Today } from "./routes/Today";
 import { Equipment } from "./routes/training/Equipment";
 import { Program } from "./routes/training/Program";
@@ -72,7 +73,7 @@ export const routes: RouteObject[] = [
       { path: "program/equipment", element: <Equipment /> },
       { path: "workout/:sessionId", element: <Workout /> },
       { path: "workouts/:logId", element: <WorkoutDone /> },
-      soon("progress", "İlerleme"),
+      { path: "progress", element: <Progress /> },
       soon("explore", "Keşfet"),
       soon("live", "Canlı ders"),
       soon("premium", "Premium"),

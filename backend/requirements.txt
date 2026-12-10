@@ -5,6 +5,7 @@ fastapi==0.165.0
 uvicorn[standard]==0.55.0
 pydantic==2.14.4
 pydantic-settings==2.16.3
+python-multipart==0.0.34  # file uploads (progress photos)
 
 # LLM
 anthropic==2.14.0
@@ -28,6 +29,7 @@ pgvector==0.5.1
 pdfplumber==0.11.11   # words, fonts, colours, lines, rects with coordinates (MIT)
 pypdfium2==5.15.2     # page-region rendering (Apache-2.0/BSD)
 pyyaml==6.0.3         # glossary seed file (MIT)
+pillow==13.0.0        # progress photos: re-encode, strip metadata (MIT-CMU)
 
 # Embeddings (bge-m3, src/embeddings) — CPU wheels via the extra index above
 torch==2.15.0

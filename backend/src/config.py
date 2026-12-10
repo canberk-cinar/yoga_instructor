@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     # Files
     data_dir: Path = BACKEND_DIR / "data"
     storage_dir: Path = BACKEND_DIR / "storage"
+    # User uploads (progress photos): never under a public URL; served to the owner by the API only.
+    private_storage_dir: Path = BACKEND_DIR / "storage" / "private"
+    photo_max_bytes: int = 8 * 1024 * 1024
     figure_dpi: int = 300
 
     # Phase 1: simple admin token; real user auth comes with the agent phase

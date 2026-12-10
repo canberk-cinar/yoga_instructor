@@ -15,7 +15,7 @@ from src.auth.dependencies import AdminUser
 from src.database.db_services import chat_thread as thread_db
 from src.database.db_services import consent as consent_db
 from src.routes.chat import require_agent
-from src.routes.deps import AgentDep, DbDep
+from src.routes.deps import AgentDep, DbDep, StorageDep
 from src.schemas.consent import ConsentGrantIn, ConsentStatusOut, ConsentTextOut, ErasureOut
 from src.services.privacy.consent_texts import ConsentTextMismatch, consent_text
 from src.shared.constants import CONSENT_SCOPES
@@ -51,10 +51,16 @@ async def erase_threads_for(agent, db, user_id: uuid.UUID) -> int:
     return len(threads)
 
 
-async def withdraw_for(agent, db, user_id: uuid.UUID, scope: str) -> ErasureOut:
+def photo_prefix(user_id: uuid.UUID) -> str:
+    return f"photos/{user_id}"
+
+
+async def withdraw_for(agent, db, user_id: uuid.UUID, scope: str, storage) -> ErasureOut:
     if scope not in CONSENT_SCOPES:
         raise NotFoundError(f"Unknown scope {scope!r}")
     n = await consent_db.withdraw(db, user_id, scope)
+    if scope == "health_data":
+        storage.delete_prefix(photo_prefix(user_id))  # the rows went with the withdrawal
     return ErasureOut(withdrawn=n, threads_deleted=await erase_threads_for(agent, db, user_id))
 
 
@@ -71,9 +77,11 @@ async def consent_status(_: AdminUser, db: DbDep, user_id: uuid.UUID) -> Consent
 
 
 @router.delete("/users/{user_id}/consents/{scope}", response_model=ErasureOut)
-async def withdraw_consent(_: AdminUser, agent: AgentDep, db: DbDep, user_id: uuid.UUID, scope: str) -> ErasureOut:
+async def withdraw_consent(
+    _: AdminUser, agent: AgentDep, db: DbDep, storage: StorageDep, user_id: uuid.UUID, scope: str
+) -> ErasureOut:
     """Support action: withdraw for a user (e.g. a request received by e-mail)."""
-    return await withdraw_for(agent, db, user_id, scope)
+    return await withdraw_for(agent, db, user_id, scope, storage)
 
 
 @router.delete("/users/{user_id}/threads", response_model=ErasureOut)

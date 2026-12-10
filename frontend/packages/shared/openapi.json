@@ -659,6 +659,37 @@
         "title": "AssetOut",
         "type": "object"
       },
+      "Body_upload_photo_api_v1_progress_photos_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "JPEG, PNG or WebP, at most 8 MB",
+            "title": "File",
+            "type": "string"
+          },
+          "pose": {
+            "default": "front",
+            "enum": [
+              "front",
+              "side",
+              "back"
+            ],
+            "title": "Pose",
+            "type": "string"
+          },
+          "taken_on": {
+            "format": "date",
+            "title": "Taken On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "taken_on"
+        ],
+        "title": "Body_upload_photo_api_v1_progress_photos_post",
+        "type": "object"
+      },
       "ChangePasswordIn": {
         "properties": {
           "current_password": {
@@ -2189,6 +2220,71 @@
         "title": "MeOut",
         "type": "object"
       },
+      "MetricIn": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "weight",
+              "waist",
+              "hip",
+              "chest",
+              "arm",
+              "thigh"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "value": {
+            "description": "kg for weight, cm for the others",
+            "exclusiveMaximum": 400.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "value",
+          "measured_on"
+        ],
+        "title": "MetricIn",
+        "type": "object"
+      },
+      "MetricOut": {
+        "properties": {
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "measured_on": {
+            "format": "date",
+            "title": "Measured On",
+            "type": "string"
+          },
+          "metric_id": {
+            "format": "uuid",
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "metric_id",
+          "kind",
+          "value",
+          "measured_on"
+        ],
+        "title": "MetricOut",
+        "type": "object"
+      },
       "MetricsOut": {
         "properties": {
           "abstain_reasons": {
@@ -2453,6 +2549,41 @@
           "p95"
         ],
         "title": "Percentiles",
+        "type": "object"
+      },
+      "PhotoOut": {
+        "properties": {
+          "height": {
+            "title": "Height",
+            "type": "integer"
+          },
+          "photo_id": {
+            "format": "uuid",
+            "title": "Photo Id",
+            "type": "string"
+          },
+          "pose": {
+            "title": "Pose",
+            "type": "string"
+          },
+          "taken_on": {
+            "format": "date",
+            "title": "Taken On",
+            "type": "string"
+          },
+          "width": {
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "photo_id",
+          "taken_on",
+          "pose",
+          "width",
+          "height"
+        ],
+        "title": "PhotoOut",
         "type": "object"
       },
       "PostureGroup": {
@@ -3056,34 +3187,6 @@
           "migration_revision"
         ],
         "title": "ReadinessResponse",
-        "type": "object"
-      },
-      "RecordOut": {
-        "properties": {
-          "exercise": {
-            "title": "Exercise",
-            "type": "string"
-          },
-          "load_kg": {
-            "title": "Load Kg",
-            "type": "number"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "reps": {
-            "title": "Reps",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "exercise",
-          "name",
-          "load_kg",
-          "reps"
-        ],
-        "title": "RecordOut",
         "type": "object"
       },
       "RefreshIn": {
@@ -4037,6 +4140,70 @@
         "title": "WarningEditIn",
         "type": "object"
       },
+      "WeekOut": {
+        "properties": {
+          "adherence": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Percent of planned sessions done; null without a plan",
+            "title": "Adherence"
+          },
+          "avg_rpe": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Rpe"
+          },
+          "comment": {
+            "title": "Comment",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "planned": {
+            "title": "Planned",
+            "type": "integer"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          },
+          "volume_kg": {
+            "title": "Volume Kg",
+            "type": "number"
+          }
+        },
+        "required": [
+          "start",
+          "done",
+          "planned",
+          "volume_kg",
+          "avg_rpe",
+          "adherence",
+          "comment",
+          "goal"
+        ],
+        "title": "WeekOut",
+        "type": "object"
+      },
       "WorkoutIn": {
         "properties": {
           "finished_at": {
@@ -4114,7 +4281,7 @@
           },
           "records": {
             "items": {
-              "$ref": "#/components/schemas/RecordOut"
+              "$ref": "#/components/schemas/src__schemas__training__RecordOut"
             },
             "title": "Records",
             "type": "array"
@@ -4228,6 +4395,86 @@
           "current"
         ],
         "title": "SessionOut",
+        "type": "object"
+      },
+      "src__schemas__progress__RecordOut": {
+        "properties": {
+          "e1rm": {
+            "description": "Estimated one-rep max (Epley)",
+            "title": "E1Rm",
+            "type": "number"
+          },
+          "exercise": {
+            "title": "Exercise",
+            "type": "string"
+          },
+          "load_kg": {
+            "title": "Load Kg",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "on": {
+            "format": "date",
+            "title": "On",
+            "type": "string"
+          },
+          "previous_e1rm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous E1Rm"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exercise",
+          "name",
+          "load_kg",
+          "reps",
+          "on",
+          "e1rm",
+          "previous_e1rm"
+        ],
+        "title": "RecordOut",
+        "type": "object"
+      },
+      "src__schemas__training__RecordOut": {
+        "properties": {
+          "exercise": {
+            "title": "Exercise",
+            "type": "string"
+          },
+          "load_kg": {
+            "title": "Load Kg",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "reps": {
+            "title": "Reps",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exercise",
+          "name",
+          "load_kg",
+          "reps"
+        ],
+        "title": "RecordOut",
         "type": "object"
       },
       "src__schemas__training__SessionOut": {
@@ -5914,7 +6161,7 @@
     },
     "/api/v1/me/consents/{scope}": {
       "delete": {
-        "description": "Withdrawing health_data also erases the health fields of the profile and the conversations.",
+        "description": "Withdrawing health_data also erases pain areas, body measurements, progress photos and the\nconversations.",
         "operationId": "withdraw_my_consent_api_v1_me_consents__scope__delete",
         "parameters": [
           {
@@ -6485,6 +6732,384 @@
         "summary": "Swap Exercise",
         "tags": [
           "training"
+        ]
+      }
+    },
+    "/api/v1/progress/body": {
+      "get": {
+        "operationId": "body_metrics_api_v1_progress_body_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MetricOut"
+                  },
+                  "title": "Response Body Metrics Api V1 Progress Body Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Body Metrics",
+        "tags": [
+          "progress"
+        ]
+      },
+      "post": {
+        "description": "Health data: 409 without the health_data consent. One value per kind and day (replaces).",
+        "operationId": "add_body_metric_api_v1_progress_body_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MetricIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Add Body Metric",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/body/{metric_id}": {
+      "delete": {
+        "operationId": "delete_body_metric_api_v1_progress_body__metric_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "metric_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Metric Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Body Metric",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/photos": {
+      "get": {
+        "operationId": "list_photos_api_v1_progress_photos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PhotoOut"
+                  },
+                  "title": "Response List Photos Api V1 Progress Photos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Photos",
+        "tags": [
+          "progress"
+        ]
+      },
+      "post": {
+        "description": "Re-encoded to JPEG with all metadata (EXIF location, device) removed; stored privately.",
+        "operationId": "upload_photo_api_v1_progress_photos_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_photo_api_v1_progress_photos_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Photo",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/photos/{photo_id}": {
+      "delete": {
+        "operationId": "delete_photo_api_v1_progress_photos__photo_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Photo",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/photos/{photo_id}/file": {
+      "get": {
+        "description": "Only the owner, never cached by shared caches.",
+        "operationId": "photo_file_api_v1_progress_photos__photo_id__file_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "photo_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Photo Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {}
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Photo File",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/records": {
+      "get": {
+        "description": "Best set per exercise by estimated 1RM, newest first, with the previous best.",
+        "operationId": "personal_records_api_v1_progress_records_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/src__schemas__progress__RecordOut"
+                  },
+                  "title": "Response Personal Records Api V1 Progress Records Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Personal Records",
+        "tags": [
+          "progress"
+        ]
+      }
+    },
+    "/api/v1/progress/weeks": {
+      "get": {
+        "description": "`count` weeks (max 26) ending with the current one, newest first, each with the coach's comment.",
+        "operationId": "weekly_report_api_v1_progress_weeks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "count",
+            "required": false,
+            "schema": {
+              "default": 8,
+              "title": "Count",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "On"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WeekOut"
+                  },
+                  "title": "Response Weekly Report Api V1 Progress Weeks Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Weekly Report",
+        "tags": [
+          "progress"
         ]
       }
     },
