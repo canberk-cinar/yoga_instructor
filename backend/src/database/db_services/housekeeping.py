@@ -16,6 +16,7 @@ from src.database.db import SessionLocal
 from src.database.db_services import auth_code as auth_code_db
 from src.database.db_services import billing as billing_db
 from src.database.db_services import booking as booking_db
+from src.database.db_services import classes as classes_db
 from src.database.db_services import monitoring as monitoring_db
 from src.database.db_services import notifications as notification_db
 from src.database.db_services import rate_limit as rate_limit_db
@@ -82,6 +83,18 @@ async def complete_bookings() -> int:
         return await booking_db.complete_ended(db)
 
 
+async def group_classes() -> int:
+    """Cancel classes below their minimum two hours before the start (members notified); finish past ones."""
+    now = datetime.now(UTC)
+    async with SessionLocal() as db:
+        canceled = await classes_db.cancel_under_minimum(db, now)
+        for cls, members in canceled:
+            for m in members:
+                await notification_db.notify(db, m, dedupe_key=f"class_cancel:{cls.class_id}",
+                                             **texts.class_canceled(cls.title, cls.starts_at, minimum=True))  # fmt: skip
+        return len(canceled) + await classes_db.finish_past(db, now)
+
+
 async def run_once(storage: PrivateStorage | None = None) -> dict[str, int]:
     """Run every purge; returns rows removed per job (-1 for a job that failed). Without `storage`
     the file side of document purges is skipped (rows still go)."""
@@ -99,6 +112,7 @@ async def run_once(storage: PrivateStorage | None = None) -> dict[str, int]:
         "trial_notices": notify_trials_ending,
         "trainer_documents": trainer_documents,
         "bookings": complete_bookings,
+        "group_classes": group_classes,
     }
     removed: dict[str, int] = {}
     for name, job in jobs.items():

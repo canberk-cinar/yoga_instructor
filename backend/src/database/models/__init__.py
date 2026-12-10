@@ -19,6 +19,7 @@ from src.database.models.enums import (
     UserRole,
 )
 from src.database.models.glossary import GlossaryAlias, GlossaryTerm
+from src.database.models.group_class import Enrollment, GroupClass
 from src.database.models.messaging import Conversation, Message
 from src.database.models.monitoring import Feedback, TurnEvent
 from src.database.models.notification import Notification
@@ -52,10 +53,12 @@ __all__ = [
     "Conversation",
     "DocStatus",
     "Document",
+    "Enrollment",
     "Expertise",
     "Feedback",
     "GlossaryAlias",
     "GlossaryTerm",
+    "GroupClass",
     "Gym",
     "LLMRequestLog",
     "Message",

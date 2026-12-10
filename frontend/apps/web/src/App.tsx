@@ -1,5 +1,5 @@
 import { QueryClientProvider } from "@tanstack/react-query";
-import { type JSX, useState } from "react";
+import { type JSX, lazy, Suspense, useState } from "react";
 import { createBrowserRouter, type RouteObject, RouterProvider } from "react-router";
 
 import { AppShell } from "./components/Page/Page";
@@ -16,9 +16,12 @@ import { Chat } from "./routes/chat/Chat";
 import { Coaches } from "./routes/Coaches";
 import { DesignSystem } from "./routes/DesignSystem";
 import { Onboarding } from "./routes/onboarding/Onboarding";
+import { LoadingState } from "./components/StateScreen/StateScreen";
 import { NotFound, Placeholder } from "./routes/Placeholder";
 import { Settings } from "./routes/settings/Settings";
 import { Inbox } from "./routes/inbox/Inbox";
+import { Groups } from "./routes/live/Groups";
+import { Live } from "./routes/live/Live";
 import { Book } from "./routes/booking/Book";
 import { Bookings } from "./routes/booking/Bookings";
 import { TrainerHome } from "./routes/booking/TrainerHome";
@@ -38,6 +41,8 @@ import { Workout } from "./routes/training/Workout";
 import { WorkoutDone } from "./routes/training/WorkoutDone";
 
 /** Screens not built yet show a placeholder; each phase in frontend_plan.md replaces its own. */
+const Room = lazy(() => import("./routes/live/Room"));
+
 const soon = (path: string, title: string): RouteObject => ({ path, element: <Placeholder title={title} /> });
 
 const pub = (path: string, element: JSX.Element): RouteObject => ({
@@ -90,7 +95,15 @@ export const routes: RouteObject[] = [
       { path: "trainers/:trainerId/book", element: <Book /> },
       { path: "bookings", element: <Bookings /> },
       { path: "admin/trainer-applications", element: <TrainerApplications /> },
-      soon("live", "Canlı ders"),
+      { path: "live", element: <Live /> },
+      {
+        path: "room/:kind/:id",
+        element: (
+          <Suspense fallback={<LoadingState />}>
+            <Room />
+          </Suspense>
+        ),
+      },
       { path: "premium", element: <Premium /> },
       { path: "notifications", element: <Inbox /> },
       { path: "trainer/apply", element: <Apply /> },
@@ -99,7 +112,7 @@ export const routes: RouteObject[] = [
         element: <TrainerGate />,
         children: [
           { index: true, element: <TrainerHome /> },
-          soon("groups", "Grup dersleri"),
+          { path: "groups", element: <Groups /> },
           { path: "profile", element: <ProfileEdit /> },
           soon("assistant", "Ders asistanı"),
           soon("studio", "Stüdyo"),

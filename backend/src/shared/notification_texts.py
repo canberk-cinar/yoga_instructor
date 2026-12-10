@@ -87,3 +87,27 @@ def booking_canceled(by: str, at: datetime, for_trainer: bool) -> dict[str, str]
 def review_received(rating: int) -> dict[str, str]:
     return {"type": "booking", "title": f"Yeni değerlendirme · {rating}/5", "body": "Bir öğrencin dersini değerlendirdi.",
             "link": "/trainer/profile"}  # fmt: skip
+
+
+def class_joined(title: str, at: datetime, waitlisted: bool) -> dict[str, str]:
+    if waitlisted:
+        return {"type": "wait", "title": f"Bekleme listesindesin · {title}",
+                "body": f"{_when(at)}. Yer açılırsa otomatik olarak derse alınırsın.", "link": "/live"}  # fmt: skip
+    return {"type": "group", "title": f"Derse kaydoldun · {title}", "body": f"{_when(at)}.", "link": "/live",
+            "action": "Derslerim"}  # fmt: skip
+
+
+def class_promoted(title: str, at: datetime) -> dict[str, str]:
+    return {"type": "wait", "title": f"{title} dersinde yer açıldı", "body": f"{_when(at)}. Artık kayıtlısın.",
+            "link": "/live", "action": "Derslerim"}  # fmt: skip
+
+
+def class_canceled(title: str, at: datetime, minimum: bool) -> dict[str, str]:
+    why = "Yeterli katılımcı olmadığı için" if minimum else "Hoca"
+    return {"type": "group", "title": f"Ders iptal edildi · {title}",
+            "body": f"{why} {_when(at)} dersi iptal edildi.", "link": "/live"}  # fmt: skip
+
+
+def class_reminder(title: str, at: datetime) -> dict[str, str]:
+    return {"type": "remind", "title": f"Hatırlatma · {title}", "body": f"{_when(at)}. Hocan seni bekliyor.",
+            "link": "/live", "action": "Derslerim"}  # fmt: skip

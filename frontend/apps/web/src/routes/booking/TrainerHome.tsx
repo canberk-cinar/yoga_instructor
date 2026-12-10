@@ -3,7 +3,7 @@ import { fill } from "@forma/shared/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { Button } from "../../components/Button/Button";
+import { Button, ButtonLink } from "../../components/Button/Button";
 import { Card } from "../../components/Card/Card";
 import { Hero } from "../../components/Hero/Hero";
 import { Page } from "../../components/Page/Page";
@@ -11,6 +11,7 @@ import { ErrorState, LoadingState } from "../../components/StateScreen/StateScre
 import { useToast } from "../../components/Toast/Toast";
 import { api } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import { roomOpen } from "../../lib/live";
 import { errorText } from "../auth/AuthLayout";
 import { StatusTag, when } from "./Bookings";
 
@@ -264,7 +265,13 @@ function Requests() {
                   <strong style={{ fontWeight: 600 }}>{b.other_name}</strong> · {when(b.starts_at)}
                   {b.gym ? ` · ${b.gym.name}` : ` · ${t.booking.mode_online}`}
                 </span>
-                <StatusTag status={b.status} />
+                {b.mode === "online" && roomOpen(b.starts_at, b.minutes) ? (
+                  <ButtonLink size="small" to={`/room/booking/${b.booking_id}`}>
+                    {t.live.enter}
+                  </ButtonLink>
+                ) : (
+                  <StatusTag status={b.status} />
+                )}
               </li>
             ))}
           </ul>

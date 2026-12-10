@@ -565,6 +565,100 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Catalog
+         * @description Upcoming scheduled classes, soonest first.
+         */
+        get: operations["catalog_api_v1_classes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Classes */
+        get: operations["my_classes_api_v1_classes_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{class_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Class */
+        get: operations["get_class_api_v1_classes__class_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{class_id}/enroll": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enroll
+         * @description A seat, or a waitlist place when the class is full.
+         */
+        post: operations["enroll_api_v1_classes__class_id__enroll_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/classes/{class_id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave
+         * @description Frees the seat; the first on the waitlist takes it and is notified.
+         */
+        post: operations["leave_api_v1_classes__class_id__leave_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/coaches": {
         parameters: {
             query?: never;
@@ -1502,6 +1596,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rooms/booking/{booking_id}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Booking Room
+         * @description The member or trainer of a confirmed online lesson.
+         */
+        post: operations["booking_room_api_v1_rooms_booking__booking_id__token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rooms/class/{class_id}/token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Class Room
+         * @description The trainer and enrolled members of a scheduled online group class.
+         */
+        post: operations["class_room_api_v1_rooms_class__class_id__token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/search": {
         parameters: {
             query?: never;
@@ -1670,6 +1804,78 @@ export interface paths {
          */
         put: operations["set_availability_api_v1_trainer_availability_put"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/classes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trainer Classes */
+        get: operations["trainer_classes_api_v1_trainer_classes_get"];
+        put?: never;
+        /** Create Class */
+        post: operations["create_class_api_v1_trainer_classes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/classes/{class_id}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Attendance */
+        put: operations["attendance_api_v1_trainer_classes__class_id__attendance_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/classes/{class_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Class */
+        post: operations["cancel_class_api_v1_trainer_classes__class_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/classes/{class_id}/remind": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Remind
+         * @description One reminder per class to everyone enrolled (repeat presses are ignored).
+         */
+        post: operations["remind_api_v1_trainer_classes__class_id__remind_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2279,6 +2485,11 @@ export interface components {
             /** Width */
             width: number | null;
         };
+        /** AttendanceIn */
+        AttendanceIn: {
+            /** Present */
+            present: string[];
+        };
         /** AvailabilityIn */
         AvailabilityIn: {
             /** Slots */
@@ -2408,6 +2619,11 @@ export interface components {
             starts_at: string;
             /** Status */
             status: string;
+        };
+        /** CancelClassIn */
+        CancelClassIn: {
+            /** Reason */
+            reason: string;
         };
         /** CancelIn */
         CancelIn: {
@@ -2656,6 +2872,157 @@ export interface components {
              */
             source?: string | null;
         };
+        /** ClassDetailOut */
+        ClassDetailOut: {
+            /** Branch */
+            branch: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Capacity */
+            capacity: number;
+            /**
+             * Class Id
+             * Format: uuid
+             */
+            class_id: string;
+            /** Description */
+            description: string;
+            /** Enrolled */
+            enrolled: number;
+            gym: components["schemas"]["GymBrief"] | null;
+            /** Level */
+            level: string;
+            /** Min Participants */
+            min_participants: number;
+            /** Minutes */
+            minutes: number;
+            /** Mode */
+            mode: string;
+            /** My Status */
+            my_status?: ("enrolled" | "waitlisted") | null;
+            /**
+             * Participants
+             * @description Only for the class's trainer
+             */
+            participants?: components["schemas"]["ParticipantOut"][] | null;
+            /** Price */
+            price: number;
+            /**
+             * Room Open
+             * @default false
+             */
+            room_open: boolean;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /**
+             * Trainer Id
+             * Format: uuid
+             */
+            trainer_id: string;
+            /** Trainer Name */
+            trainer_name: string;
+            /** Waitlisted */
+            waitlisted: number;
+        };
+        /** ClassIn */
+        ClassIn: {
+            /** Branch */
+            branch: string;
+            /** Capacity */
+            capacity: number;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Gym Id */
+            gym_id?: string | null;
+            /**
+             * Level
+             * @default all
+             * @enum {string}
+             */
+            level: "all" | "beginner" | "intermediate" | "advanced";
+            /** Min Participants */
+            min_participants: number;
+            /** Minutes */
+            minutes: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "online" | "in_person";
+            /** Price */
+            price: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Title */
+            title: string;
+        };
+        /** ClassOut */
+        ClassOut: {
+            /** Branch */
+            branch: string;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Capacity */
+            capacity: number;
+            /**
+             * Class Id
+             * Format: uuid
+             */
+            class_id: string;
+            /** Description */
+            description: string;
+            /** Enrolled */
+            enrolled: number;
+            gym: components["schemas"]["GymBrief"] | null;
+            /** Level */
+            level: string;
+            /** Min Participants */
+            min_participants: number;
+            /** Minutes */
+            minutes: number;
+            /** Mode */
+            mode: string;
+            /** My Status */
+            my_status?: ("enrolled" | "waitlisted") | null;
+            /** Price */
+            price: number;
+            /**
+             * Room Open
+             * @default false
+             */
+            room_open: boolean;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /**
+             * Trainer Id
+             * Format: uuid
+             */
+            trainer_id: string;
+            /** Trainer Name */
+            trainer_name: string;
+            /** Waitlisted */
+            waitlisted: number;
+        };
         /** CoachOut */
         CoachOut: {
             /**
@@ -2840,6 +3207,15 @@ export interface components {
          * @enum {string}
          */
         DocStatus: "active" | "superseded" | "quarantined" | "rejected";
+        /** EnrollOut */
+        EnrollOut: {
+            class: components["schemas"]["ClassOut"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "enrolled" | "waitlisted";
+        };
         /** ErasureOut */
         ErasureOut: {
             /** Threads Deleted */
@@ -3273,6 +3649,20 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** ParticipantOut */
+        ParticipantOut: {
+            /** Attended */
+            attended: boolean;
+            /**
+             * Member Id
+             * Format: uuid
+             */
+            member_id: string;
+            /** Name */
+            name: string;
+            /** Status */
+            status: string;
+        };
         /** Percentiles */
         Percentiles: {
             /** P50 */
@@ -3568,6 +3958,31 @@ export interface components {
             items: components["schemas"]["src__schemas__booking__ReviewOut"][];
             /** Lessons */
             lessons: number;
+        };
+        /** RoomTokenOut */
+        RoomTokenOut: {
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Identity */
+            identity: string;
+            /**
+             * Note
+             * @description Booking note and shared program summary, for the room's Plan tab
+             */
+            note?: string | null;
+            /** Other Name */
+            other_name?: string | null;
+            /** Room */
+            room: string;
+            /** Title */
+            title: string;
+            /** Token */
+            token: string;
+            /** Url */
+            url: string;
         };
         /**
          * RuleDecisionIn
@@ -5290,6 +5705,152 @@ export interface operations {
             };
         };
     };
+    catalog_api_v1_classes_get: {
+        parameters: {
+            query?: {
+                branch?: string | null;
+                mode?: ("online" | "in_person") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_classes_api_v1_classes_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassOut"][];
+                };
+            };
+        };
+    };
+    get_class_api_v1_classes__class_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    enroll_api_v1_classes__class_id__enroll_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leave_api_v1_classes__class_id__leave_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_coaches_api_v1_coaches_get: {
         parameters: {
             query?: never;
@@ -6860,6 +7421,68 @@ export interface operations {
             };
         };
     };
+    booking_room_api_v1_rooms_booking__booking_id__token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomTokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    class_room_api_v1_rooms_class__class_id__token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoomTokenOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     search_api_v1_search_post: {
         parameters: {
             query?: never;
@@ -7156,6 +7779,160 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AvailabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trainer_classes_api_v1_trainer_classes_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassOut"][];
+                };
+            };
+        };
+    };
+    create_class_api_v1_trainer_classes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClassIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    attendance_api_v1_trainer_classes__class_id__attendance_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_class_api_v1_trainer_classes__class_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelClassIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remind_api_v1_trainer_classes__class_id__remind_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassOut"];
                 };
             };
             /** @description Validation Error */

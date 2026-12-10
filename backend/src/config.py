@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     document_encryption_key: SecretStr | None = None
     document_max_bytes: int = 10 * 1024 * 1024
     id_document_retention_days: int = 30  # after the application decision
+
+    # Live lessons (W7): LiveKit. The API only signs room tokens; media goes browser <-> LiveKit.
+    # Dev: `docker run --rm -p 7880:7880 livekit/livekit-server --dev` (key devkey / secret "secret").
+    livekit_url: str = ""  # wss://… as the browser reaches it; empty = live rooms disabled (503)
+    livekit_api_key: str = ""
+    livekit_api_secret: SecretStr | None = None
+    livekit_token_minutes: int = 15
     figure_dpi: int = 300
 
     # Phase 1: simple admin token; real user auth comes with the agent phase

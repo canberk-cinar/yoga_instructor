@@ -11,6 +11,7 @@ import { EmptyState, ErrorState, LoadingState } from "../../components/StateScre
 import { useToast } from "../../components/Toast/Toast";
 import { api } from "../../lib/api";
 import { useT } from "../../lib/i18n";
+import { roomOpen } from "../../lib/live";
 import { errorText } from "../auth/AuthLayout";
 
 const TZ = "Europe/Istanbul";
@@ -160,6 +161,13 @@ function Item({ b }: { b: B }) {
         {b.gym ? ` · ${b.gym.name}` : ""} · {fill(t.booking.price, { n: b.price })}
       </span>
       {error && <div role="alert">{error}</div>}
+      {b.mode === "online" && b.status === "confirmed" && roomOpen(b.starts_at, b.minutes) && (
+        <div>
+          <ButtonLink size="small" to={`/room/booking/${b.booking_id}`}>
+            {t.live.enter}
+          </ButtonLink>
+        </div>
+      )}
       {cancellable && !asking && (
         <div>
           <Button variant="secondary" size="small" onClick={() => setAsking(true)}>

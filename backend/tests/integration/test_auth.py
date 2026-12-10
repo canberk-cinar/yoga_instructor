@@ -122,6 +122,19 @@ async def test_daily_llm_quota(client, chat_agent, monkeypatch):
 
 async def test_login_rate_limit(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "rate_limit_enabled", True)
+    # Pin the limiter's clock mid-minute: eleven bcrypt logins can otherwise straddle a window boundary.
+    from datetime import UTC, datetime
+
+    from src.routes import deps
+
+    fixed = datetime(2026, 12, 10, 12, 0, 30, tzinfo=UTC)
+
+    class _Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):  # type: ignore[override]
+            return fixed
+
+    monkeypatch.setattr(deps, "datetime", _Clock)
     await rate_limit_db.reset()
     try:
         responses = [
