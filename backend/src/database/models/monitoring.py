@@ -41,6 +41,7 @@ class TurnEvent(Base):
     error_nodes: Mapped[list[str]] = mapped_column(ARRAY(String(32)))
     duration_ms: Mapped[int] = mapped_column(Integer)
     model: Mapped[str | None] = mapped_column(String(64))
+    coach: Mapped[str | None] = mapped_column(String(16))  # which coach answered (no user link)
 
 
 class Feedback(Base):

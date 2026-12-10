@@ -119,5 +119,12 @@ class ChatAgent:
         ctx = dataclasses.replace(self.ctx, message=message, coach=coach or self.ctx.coach)
         return cast(AgentState, await self.graph.ainvoke(turn_input(user_id, user_context), config, context=ctx))
 
+    async def history(self, thread_id: str) -> list[dict[str, str]]:
+        """The stored turns of a thread: user lines are the masked text the LLM saw (or "[redacted]"
+        for emergency / referral / general-mode turns), assistant lines are the replies."""
+        config: RunnableConfig = {"configurable": {"thread_id": thread_id}}
+        snapshot = await self.graph.aget_state(config)
+        return list((snapshot.values or {}).get("messages", []))
+
     async def delete_thread(self, thread_id: str) -> None:
         await self.checkpointer.adelete_thread(thread_id)

@@ -19,7 +19,7 @@ export function Today() {
       <EmptyState
         title={t.nav.today}
         body={t.states.soon}
-        action={<ButtonLink to="/coaches">{t.nav.coach}</ButtonLink>}
+        action={<ButtonLink to="/chat">{t.nav.coach}</ButtonLink>}
       />
     </Page>
   );

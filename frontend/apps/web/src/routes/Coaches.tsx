@@ -4,7 +4,7 @@ import { coach as coachColors } from "@forma/shared/tokens";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { Button } from "../components/Button/Button";
+import { Button, ButtonLink } from "../components/Button/Button";
 import { Card } from "../components/Card/Card";
 import { Tag } from "../components/Chip/Chip";
 import { CoachMark } from "../components/CoachMark/CoachMark";
@@ -12,15 +12,31 @@ import { Hero } from "../components/Hero/Hero";
 import { Page } from "../components/Page/Page";
 import { ErrorState, LoadingState } from "../components/StateScreen/StateScreen";
 import { api } from "../lib/api";
+import { useAuth } from "../lib/auth";
 import { useT } from "../lib/i18n";
 
 const isCoach = (slug: string): slug is CoachSlug => slug in coachColors;
 
-/** WebCoaches: the coach catalog from GET /api/v1/coaches. Choosing is local until W1 saves it. */
+/** WebCoaches: the coach catalog from GET /api/v1/coaches; choosing saves profile.coach. */
 export function Coaches() {
   const t = useT();
   const query = useQuery({ queryKey: ["coaches"], queryFn: () => unwrap(api.GET("/api/v1/coaches")) });
-  const [picked, setPicked] = useState<string | null>(null);
+  const auth = useAuth();
+  const picked = auth.me?.profile.coach ?? null;
+  const [saving, setSaving] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState(false);
+
+  async function pick(slug: string) {
+    setSaving(slug);
+    setSaveError(false);
+    try {
+      auth.setMe(await unwrap(api.PATCH("/api/v1/me/profile", { body: { coach: slug } })));
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSaving(null);
+    }
+  }
 
   return (
     <Page title={t.coaches.title} heading={<Hero title={t.coaches.title} lead={t.coaches.lead} />}>
@@ -72,7 +88,8 @@ export function Coaches() {
                       ...(selected ? { background: coachColors[slug].strong } : {}),
                     }}
                     aria-pressed={selected}
-                    onClick={() => setPicked(slug)}
+                    loading={saving === slug}
+                    onClick={() => void pick(slug)}
                   >
                     {selected ? t.coaches.picked : t.coaches.pick}
                   </Button>
@@ -80,6 +97,12 @@ export function Coaches() {
               );
             })}
         </div>
+      )}
+      {saveError && <ErrorState body={t.onboarding.saveError} />}
+      {picked && (
+        <ButtonLink to="/chat" style={{ alignSelf: "flex-start" }}>
+          {t.coaches.start}
+        </ButtonLink>
       )}
     </Page>
   );

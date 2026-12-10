@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { messages } from "./index";
+import { dativeTr, messages } from "./index";
 
 const keys = (o: object, prefix = ""): string[] =>
   Object.entries(o).flatMap(([k, v]) =>
@@ -14,4 +14,16 @@ describe("i18n", () => {
       expect(JSON.stringify(lang)).not.toMatch(/""/);
     }
   });
+});
+
+it("Turkish dative follows vowel harmony", () => {
+  expect(["Lina", "Atlas", "Tempo", "Nova", "Elif", "Mert", "Ömür"].map(dativeTr)).toEqual([
+    "Lina'ya",
+    "Atlas'a",
+    "Tempo'ya",
+    "Nova'ya",
+    "Elif'e",
+    "Mert'e",
+    "Ömür'e",
+  ]);
 });

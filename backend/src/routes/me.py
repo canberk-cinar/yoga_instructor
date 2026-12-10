@@ -10,13 +10,16 @@ from fastapi import APIRouter, Request, status
 
 from src.auth.dependencies import CurrentUser
 from src.auth.jwt import access_session_id, hash_password_async, verify_password_async
+from src.config import get_settings
 from src.database.db_services import consent as consent_db
+from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import profile as profile_db
 from src.database.db_services import refresh_token as token_db
 from src.database.db_services import user as user_db
 from src.routes.consent import consent_status_out, erase_threads_for, grant_for, withdraw_for
 from src.routes.deps import AgentDep, DbDep, rate_limit
 from src.schemas.auth import ChangePasswordIn, SessionOut, UserOut
+from src.schemas.chat import QuotaOut
 from src.schemas.consent import ConsentGrantIn, ConsentHistoryOut, ConsentStatusOut, ErasureOut
 from src.schemas.profile import MeOut, ProfileOut, ProfileUpdateIn
 from src.shared.errors import AuthError, NotFoundError
@@ -89,6 +92,14 @@ async def end_session(user: CurrentUser, db: DbDep, session_id: uuid.UUID) -> No
     """Signs that login out (its refresh token stops working; its access token expires within 15 min)."""
     if not await token_db.revoke_family(db, user_id=user.user_id, family_id=session_id):
         raise NotFoundError("Unknown session")
+
+
+@router.get("/quota", response_model=QuotaOut)
+async def my_quota(user: CurrentUser, db: DbDep) -> QuotaOut:
+    """AI coach messages used in the rolling 24 h window (the daily limit of /chat and /answer)."""
+    used, resets_at = await usage_db.status(db, user.user_id)
+    limit = get_settings().llm_daily_request_limit
+    return QuotaOut(used=used, limit=limit, remaining=max(0, limit - used), resets_at=resets_at)
 
 
 @router.get("/consents", response_model=ConsentStatusOut)

@@ -47,7 +47,10 @@ describe("routes", () => {
   });
 
   it("coaches come from the API; a coach without sources is marked as coming soon", async () => {
-    fakeApi({ "GET /api/v1/coaches": () => COACHES });
+    fakeApi({
+      "GET /api/v1/coaches": () => COACHES,
+      "PATCH /api/v1/me/profile": () => ({ ...ME, profile: { ...ME.profile, coach: "lina" } }),
+    });
     renderRoute("/coaches");
     const atlas = (await screen.findByRole("heading", { name: "Atlas" })).closest("article")!;
     expect(within(atlas).getByText("Yakında")).toBeInTheDocument();

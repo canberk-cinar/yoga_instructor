@@ -307,6 +307,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chat/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Threads
+         * @description The signed-in user's conversations, newest first; `?coach=lina` for one coach.
+         */
+        get: operations["my_threads_api_v1_chat_threads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/threads/{thread_id}": {
         parameters: {
             query?: never;
@@ -319,6 +339,26 @@ export interface paths {
         post?: never;
         /** Delete Thread */
         delete: operations["delete_thread_api_v1_chat_threads__thread_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/threads/{thread_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Thread Messages
+         * @description Replays a conversation from the agent's memory. Citations are not kept there: only the text.
+         */
+        get: operations["thread_messages_api_v1_chat_threads__thread_id__messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -635,6 +675,26 @@ export interface paths {
         put?: never;
         /** Complete Onboarding */
         post: operations["complete_onboarding_api_v1_me_profile_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Quota
+         * @description AI coach messages used in the rolling 24 h window (the daily limit of /chat and /answer).
+         */
+        get: operations["my_quota_api_v1_me_quota_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1578,6 +1638,24 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** HistoryMessageOut */
+        HistoryMessageOut: {
+            /**
+             * Content
+             * @description User lines are the masked text the coach saw; empty when redacted
+             */
+            content: string;
+            /**
+             * Redacted
+             * @description True for user lines that were never stored (emergency, health without consent)
+             */
+            redacted: boolean;
+            /**
+             * Role
+             * @description user | assistant
+             */
+            role: string;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -1602,6 +1680,10 @@ export interface components {
         MetricsOut: {
             /** Abstain Reasons */
             abstain_reasons: {
+                [key: string]: number;
+            };
+            /** Coaches */
+            coaches: {
                 [key: string]: number;
             };
             /** Discomfort */
@@ -1802,6 +1884,20 @@ export interface components {
             target_id: string;
             /** Target Type */
             target_type: string;
+        };
+        /** QuotaOut */
+        QuotaOut: {
+            /** Limit */
+            limit: number;
+            /** Remaining */
+            remaining: number;
+            /**
+             * Resets At
+             * @description When the oldest counted request leaves the 24 h window
+             */
+            resets_at: string | null;
+            /** Used */
+            used: number;
         };
         /** ReadinessResponse */
         ReadinessResponse: {
@@ -2006,6 +2102,23 @@ export interface components {
              * @description The login (refresh-token family)
              */
             session_id: string;
+        };
+        /** ThreadOut */
+        ThreadOut: {
+            /** Coach */
+            coach: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Last Seen At
+             * Format: date-time
+             */
+            last_seen_at: string;
+            /** Thread Id */
+            thread_id: string;
         };
         /** TokenOut */
         TokenOut: {
@@ -2622,6 +2735,37 @@ export interface operations {
             };
         };
     };
+    my_threads_api_v1_chat_threads_get: {
+        parameters: {
+            query?: {
+                coach?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ThreadOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_thread_api_v1_chat_threads__thread_id__delete: {
         parameters: {
             query?: never;
@@ -2639,6 +2783,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    thread_messages_api_v1_chat_threads__thread_id__messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HistoryMessageOut"][];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -3146,6 +3321,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    my_quota_api_v1_me_quota_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotaOut"];
                 };
             };
         };

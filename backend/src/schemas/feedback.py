@@ -54,6 +54,7 @@ class MetricsOut(BaseModel):
     since: date
     turns: int
     reply_kinds: dict[str, int]
+    coaches: dict[str, int]
     languages: dict[str, int]
     abstain_reasons: dict[str, int]
     guard: list[GuardCount]

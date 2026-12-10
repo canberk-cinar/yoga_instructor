@@ -7,7 +7,7 @@ export type NavMode = "member" | "trainer";
 
 const MEMBER = [
   ["today", "/"],
-  ["coach", "/coaches"],
+  ["coach", "/chat"],
   ["program", "/program"],
   ["progress", "/progress"],
   ["explore", "/explore"],

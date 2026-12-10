@@ -1874,6 +1874,32 @@
         "title": "HealthResponse",
         "type": "object"
       },
+      "HistoryMessageOut": {
+        "properties": {
+          "content": {
+            "description": "User lines are the masked text the coach saw; empty when redacted",
+            "title": "Content",
+            "type": "string"
+          },
+          "redacted": {
+            "description": "True for user lines that were never stored (emergency, health without consent)",
+            "title": "Redacted",
+            "type": "boolean"
+          },
+          "role": {
+            "description": "user | assistant",
+            "title": "Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "content",
+          "redacted"
+        ],
+        "title": "HistoryMessageOut",
+        "type": "object"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -1925,6 +1951,13 @@
               "type": "integer"
             },
             "title": "Abstain Reasons",
+            "type": "object"
+          },
+          "coaches": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Coaches",
             "type": "object"
           },
           "discomfort": {
@@ -2005,6 +2038,7 @@
           "since",
           "turns",
           "reply_kinds",
+          "coaches",
           "languages",
           "abstain_reasons",
           "guard",
@@ -2623,6 +2657,43 @@
         "title": "QueueItemOut",
         "type": "object"
       },
+      "QuotaOut": {
+        "properties": {
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "remaining": {
+            "title": "Remaining",
+            "type": "integer"
+          },
+          "resets_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the oldest counted request leaves the 24 h window",
+            "title": "Resets At"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "used",
+          "limit",
+          "remaining",
+          "resets_at"
+        ],
+        "title": "QuotaOut",
+        "type": "object"
+      },
       "ReadinessResponse": {
         "properties": {
           "database": {
@@ -3126,6 +3197,36 @@
           "current"
         ],
         "title": "SessionOut",
+        "type": "object"
+      },
+      "ThreadOut": {
+        "properties": {
+          "coach": {
+            "title": "Coach",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "thread_id": {
+            "title": "Thread Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "thread_id",
+          "coach",
+          "created_at",
+          "last_seen_at"
+        ],
+        "title": "ThreadOut",
         "type": "object"
       },
       "TokenOut": {
@@ -4207,6 +4308,65 @@
         ]
       }
     },
+    "/api/v1/chat/threads": {
+      "get": {
+        "description": "The signed-in user's conversations, newest first; `?coach=lina` for one coach.",
+        "operationId": "my_threads_api_v1_chat_threads_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "coach",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Coach"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ThreadOut"
+                  },
+                  "title": "Response My Threads Api V1 Chat Threads Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Threads",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
     "/api/v1/chat/threads/{thread_id}": {
       "delete": {
         "operationId": "delete_thread_api_v1_chat_threads__thread_id__delete",
@@ -4242,6 +4402,58 @@
           }
         ],
         "summary": "Delete Thread",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/api/v1/chat/threads/{thread_id}/messages": {
+      "get": {
+        "description": "Replays a conversation from the agent's memory. Citations are not kept there: only the text.",
+        "operationId": "thread_messages_api_v1_chat_threads__thread_id__messages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "thread_id",
+            "required": true,
+            "schema": {
+              "title": "Thread Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/HistoryMessageOut"
+                  },
+                  "title": "Response Thread Messages Api V1 Chat Threads  Thread Id  Messages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Thread Messages",
         "tags": [
           "chat"
         ]
@@ -5084,6 +5296,33 @@
           }
         ],
         "summary": "Complete Onboarding",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/quota": {
+      "get": {
+        "description": "AI coach messages used in the rolling 24 h window (the daily limit of /chat and /answer).",
+        "operationId": "my_quota_api_v1_me_quota_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Quota",
         "tags": [
           "me"
         ]

@@ -12,6 +12,7 @@ import { Login } from "./routes/auth/Login";
 import { ForgotPassword, ResetPassword } from "./routes/auth/Password";
 import { Signup } from "./routes/auth/Signup";
 import { VerifyEmail } from "./routes/auth/VerifyEmail";
+import { Chat } from "./routes/chat/Chat";
 import { Coaches } from "./routes/Coaches";
 import { DesignSystem } from "./routes/DesignSystem";
 import { Onboarding } from "./routes/onboarding/Onboarding";
@@ -60,6 +61,7 @@ export const routes: RouteObject[] = [
       { path: "settings", element: <Settings /> },
       { path: "settings/:section", element: <Settings /> },
       { path: "coaches", element: <Coaches /> },
+      { path: "chat", element: <Chat /> },
       soon("program", "Program"),
       soon("progress", "İlerleme"),
       soon("explore", "Keşfet"),

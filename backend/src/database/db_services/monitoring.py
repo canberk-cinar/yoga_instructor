@@ -115,6 +115,7 @@ async def summary(db: AsyncSession, days: int) -> dict[str, Any]:
         "since": since,
         "turns": total,
         "reply_kinds": await counts(TurnEvent.reply_kind, turns),
+        "coaches": await counts(TurnEvent.coach, turns),
         "languages": await counts(TurnEvent.language, turns),
         "abstain_reasons": await counts(TurnEvent.abstain_reason, turns),
         "guard": [{"status": s, "source": src, "count": n} for s, src, n in guard.all()],

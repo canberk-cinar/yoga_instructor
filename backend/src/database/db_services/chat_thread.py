@@ -45,6 +45,14 @@ async def owner_of(db: AsyncSession, thread_id: str) -> uuid.UUID | None:
     return row.user_id if row else None
 
 
+async def threads_of(db: AsyncSession, user_id: uuid.UUID, coach: str | None = None) -> list[ChatThread]:
+    """The user's conversations, most recent first (optionally one coach's)."""
+    stmt = select(ChatThread).where(ChatThread.user_id == user_id)
+    if coach is not None:
+        stmt = stmt.where(ChatThread.coach == coach)
+    return list((await db.scalars(stmt.order_by(ChatThread.last_seen_at.desc()))).all())
+
+
 async def list_for_user(db: AsyncSession, user_id: uuid.UUID) -> list[str]:
     return list((await db.scalars(select(ChatThread.thread_id).where(ChatThread.user_id == user_id))).all())
 

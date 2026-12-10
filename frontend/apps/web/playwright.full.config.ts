@@ -51,7 +51,9 @@ export default defineConfig({
         YOGA_CORS_ORIGINS: JSON.stringify([WEB]),
         YOGA_APP_BASE_URL: WEB,
         YOGA_RATE_LIMIT_ENABLED: "false",
-        YOGA_LLM_ENABLED: "false",
+        // The agent runs with the scripted fake provider: the graph, safety gates and memory are real.
+        YOGA_LLM_ENABLED: "true",
+        YOGA_LLM_PROVIDER: "fake",
         YOGA_EMBEDDING_ENABLED: "false",
         YOGA_LOG_JSON: "false",
       },

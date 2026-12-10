@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -58,3 +59,23 @@ class ChatResponse(BaseModel):
     model: str | None
     trace: list[dict[str, Any]]
     errors: list[dict[str, str]]
+
+
+class ThreadOut(BaseModel):
+    thread_id: str
+    coach: str
+    created_at: datetime
+    last_seen_at: datetime
+
+
+class HistoryMessageOut(BaseModel):
+    role: str = Field(description="user | assistant")
+    content: str = Field(description="User lines are the masked text the coach saw; empty when redacted")
+    redacted: bool = Field(description="True for user lines that were never stored (emergency, health without consent)")
+
+
+class QuotaOut(BaseModel):
+    used: int
+    limit: int
+    remaining: int
+    resets_at: datetime | None = Field(description="When the oldest counted request leaves the 24 h window")

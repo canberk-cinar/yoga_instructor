@@ -19,7 +19,7 @@ from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import monitoring as monitoring_db
 from src.routes.deps import AgentDep, DbDep, rate_limit
-from src.schemas.chat import ChatRequest, ChatResponse, CitationOut
+from src.schemas.chat import ChatRequest, ChatResponse, CitationOut, HistoryMessageOut, ThreadOut
 from src.shared.coaches import COACHES
 from src.shared.errors import InvalidRequestError, ServiceUnavailableError
 
@@ -64,6 +64,7 @@ async def chat(user: CurrentUser, agent: AgentDep, db: DbDep, req: ChatRequest) 
         error_nodes=[e["node"] for e in st.get("errors", [])],
         duration_ms=round((time.perf_counter() - started) * 1000),
         model=result["model"],
+        coach=coach.slug,
     )
     return ChatResponse(
         thread_id=thread_id,
@@ -88,6 +89,32 @@ async def chat(user: CurrentUser, agent: AgentDep, db: DbDep, req: ChatRequest) 
         trace=st.get("trace", []),
         errors=st.get("errors", []),
     )
+
+
+@router.get("/threads", response_model=list[ThreadOut])
+async def my_threads(user: CurrentUser, db: DbDep, coach: str | None = None) -> list[ThreadOut]:
+    """The signed-in user's conversations, newest first; `?coach=lina` for one coach."""
+    return [
+        ThreadOut(thread_id=t.thread_id, coach=t.coach, created_at=t.created_at, last_seen_at=t.last_seen_at)
+        for t in await thread_db.threads_of(db, user.user_id, coach)
+    ]
+
+
+@router.get("/threads/{thread_id}/messages", response_model=list[HistoryMessageOut])
+async def thread_messages(user: CurrentUser, agent: AgentDep, db: DbDep, thread_id: str) -> list[HistoryMessageOut]:
+    """Replays a conversation from the agent's memory. Citations are not kept there: only the text."""
+    if await thread_db.owner_of(db, thread_id) != user.user_id:
+        raise thread_db.ThreadNotFound("Unknown thread")
+    agent = require_agent(agent)
+    out = []
+    for m in await agent.history(thread_id):
+        redacted = m.get("role") == "user" and m.get("content") == "[redacted]"
+        out.append(
+            HistoryMessageOut(
+                role=m.get("role", ""), content="" if redacted else m.get("content", ""), redacted=redacted
+            )
+        )
+    return out
 
 
 @router.delete("/threads/{thread_id}", status_code=204)
