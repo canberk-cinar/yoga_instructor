@@ -773,6 +773,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Plans
+         * @description Prices, features and the comparison table (public).
+         */
+        get: operations["plans_api_v1_plans_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/program": {
         parameters: {
             query?: never;
@@ -1153,6 +1173,64 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/subscription": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Subscription */
+        get: operations["my_subscription_api_v1_subscription_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscription/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel
+         * @description Stops renewal; access stays until the end of the trial or period.
+         */
+        post: operations["cancel_api_v1_subscription_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscription/trial": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Trial
+         * @description 7 days of the paid plan, once per account and audience; no payment details are taken.
+         *     Trainer plans open with trainer mode (W6).
+         */
+        post: operations["start_trial_api_v1_subscription_trial_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/today": {
         parameters: {
             query?: never;
@@ -1506,6 +1584,15 @@ export interface components {
              * Format: date
              */
             taken_on: string;
+        };
+        /** CancelIn */
+        CancelIn: {
+            /**
+             * Audience
+             * @default member
+             * @enum {string}
+             */
+            audience: "member" | "trainer";
         };
         /** ChangePasswordIn */
         ChangePasswordIn: {
@@ -2091,6 +2178,7 @@ export interface components {
         MeOut: {
             /** Health Processing Allowed */
             health_processing_allowed: boolean;
+            plan: components["schemas"]["PlanStatusOut"];
             profile: components["schemas"]["ProfileOut"];
             user: components["schemas"]["UserOut"];
         };
@@ -2255,6 +2343,30 @@ export interface components {
             taken_on: string;
             /** Width */
             width: number;
+        };
+        /** PlanStatusOut */
+        PlanStatusOut: {
+            /** Access Until */
+            access_until: string | null;
+            /** Ai Daily */
+            ai_daily: number;
+            /** Audience */
+            audience: string;
+            /** Features */
+            features: string[];
+            /** Name */
+            name: string;
+            /** Paid */
+            paid: boolean;
+            /** Plan */
+            plan: string;
+            /**
+             * Status
+             * @description free | trialing | active | canceled (canceled keeps access until access_until)
+             */
+            status: string;
+            /** Trial Available */
+            trial_available: boolean;
         };
         /**
          * PostureGroup
@@ -2708,6 +2820,20 @@ export interface components {
              * @constant
              */
             token_type: "bearer";
+        };
+        /** TrialIn */
+        TrialIn: {
+            /**
+             * Period
+             * @default year
+             * @enum {string}
+             */
+            period: "month" | "year";
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "premium" | "pro";
         };
         /** UserAccessIn */
         UserAccessIn: {
@@ -4159,6 +4285,28 @@ export interface operations {
             };
         };
     };
+    plans_api_v1_plans_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
     get_program_api_v1_program_get: {
         parameters: {
             query?: never;
@@ -4854,6 +5002,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_subscription_api_v1_subscription_get: {
+        parameters: {
+            query?: {
+                audience?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_subscription_cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_trial_api_v1_subscription_trial_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanStatusOut"];
                 };
             };
             /** @description Validation Error */

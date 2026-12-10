@@ -34,9 +34,32 @@ export const ME = {
     onboarding_completed_at: "2026-12-10T10:05:00Z",
   },
   health_processing_allowed: false,
+  plan: {
+    audience: "member",
+    plan: "free",
+    name: "Ücretsiz",
+    paid: false,
+    status: "free",
+    access_until: null as string | null,
+    features: [] as string[],
+    ai_daily: 10,
+    trial_available: true,
+  },
 };
 
 export type MeFixture = typeof ME;
+
+export const PREMIUM_PLAN = {
+  audience: "member",
+  plan: "premium",
+  name: "Premium",
+  paid: true,
+  status: "trialing",
+  access_until: "2026-12-17T10:00:00Z",
+  features: ["equipment_program", "program_chat"],
+  ai_daily: 100,
+  trial_available: false,
+};
 
 export const TODAY_EMPTY = {
   date: "2026-12-14",

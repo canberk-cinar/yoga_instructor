@@ -67,7 +67,9 @@ class Settings(BaseSettings):
 
     # Abuse limits (Phase 13). Per-client counters live in Postgres (db_services/rate_limit.py).
     rate_limit_enabled: bool = True
-    llm_daily_request_limit: int = 50  # per user, rolling 24 h, /chat + /answer
+    llm_daily_request_limit: int = (
+        10  # free plan, per user, rolling 24 h (/chat + /answer); paid plans: shared/plans.py
+    )
     housekeeping_interval_hours: float = 6  # expired tokens, old quota and limit rows, monitoring retention
 
     # Embedding. When enabled, the API loads the model once at startup (lifespan).

@@ -12,13 +12,12 @@ import uuid
 from fastapi import APIRouter
 
 from src.auth.dependencies import CurrentUser
-from src.config import get_settings
 from src.database.db_services import chat_thread as thread_db
 from src.database.db_services import coach as coach_db
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import monitoring as monitoring_db
-from src.routes.deps import AgentDep, DbDep, rate_limit
+from src.routes.deps import AgentDep, DbDep, member_entitlements, rate_limit
 from src.schemas.chat import ChatRequest, ChatResponse, CitationOut, HistoryMessageOut, ThreadOut
 from src.shared.coaches import COACHES
 from src.shared.errors import InvalidRequestError, ServiceUnavailableError
@@ -40,7 +39,8 @@ async def chat(user: CurrentUser, agent: AgentDep, db: DbDep, req: ChatRequest) 
         raise InvalidRequestError(f"Unknown coach. Choose one of: {', '.join(COACHES)}")
     # Another user's thread -> 404 (not 403); a thread never changes coach (409).
     coach = COACHES[await thread_db.claim(db, thread_id, user.user_id, req.coach)]
-    await usage_db.claim(db, user.user_id, "chat", get_settings().llm_daily_request_limit)  # 429 when used up
+    limit = (await member_entitlements(db, user.user_id)).ai_daily  # free 10, Premium 100 a day
+    await usage_db.claim(db, user.user_id, "chat", limit)  # 429 when used up
     # The agent never reads the DB for context: load it here (both consent scopes active?).
     user_context = {
         "health_consent": await consent_db.has_health_consent(db, user.user_id),

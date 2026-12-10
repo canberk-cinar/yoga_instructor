@@ -6,6 +6,7 @@ import { Button } from "../../components/Button/Button";
 import { Card } from "../../components/Card/Card";
 import { Chip } from "../../components/Chip/Chip";
 import { Hero } from "../../components/Hero/Hero";
+import { LockedFeature, useFeature } from "../../components/Locked/LockedFeature";
 import { Page } from "../../components/Page/Page";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StateScreen/StateScreen";
 import { useToast } from "../../components/Toast/Toast";
@@ -26,7 +27,19 @@ export function Equipment() {
     ...(auth.me?.profile.equipment ?? {}),
   }));
   const [busy, setBusy] = useState(false);
+  const allowed = useFeature("equipment_program");
 
+  if (!allowed)
+    return (
+      <Page title={t.premium.lockedEquipTitle} heading={null}>
+        <LockedFeature
+          title={t.premium.lockedEquipTitle}
+          body={t.premium.lockedEquipBody}
+          perks={t.premium.lockedEquipPerks.split("|")}
+          back="/program"
+        />
+      </Page>
+    );
   if (catalog.isPending)
     return (
       <Page title={t.training.equipTitle}>

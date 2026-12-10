@@ -2,6 +2,7 @@
 
 from src.database.models.account import AuthCode, UserProfile
 from src.database.models.asset import Asset, ChunkAsset
+from src.database.models.billing import Subscription
 from src.database.models.chunk import Chunk
 from src.database.models.document import Document
 from src.database.models.embedding import ChunkEmbedding
@@ -60,6 +61,7 @@ __all__ = [
     "ReviewStatus",
     "RuleAction",
     "Source",
+    "Subscription",
     "TurnEvent",
     "User",
     "UserProfile",

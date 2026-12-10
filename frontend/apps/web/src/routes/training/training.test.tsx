@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fakeApi, ME, TODAY_EMPTY } from "../../test/fake-api";
+import { fakeApi, ME, PREMIUM_PLAN, TODAY_EMPTY } from "../../test/fake-api";
 import { renderRoute } from "../../test/render";
 
 const item = (index: number, exercise: string, name: string, extra: Record<string, unknown> = {}) => ({
@@ -164,13 +164,16 @@ describe("workout", () => {
 describe("program edit", () => {
   it("asks for alternatives and swaps one in", async () => {
     const swaps: unknown[] = [];
-    fakeApi({
-      "GET /api/v1/program": () => PROGRAM,
-      "GET /api/v1/program/sessions/s1/alternatives": () => [
-        { exercise: "box_squat", name: "Sandık squat", needs: ["box"], cues: ["Sandığa kontrollü otur."] },
-      ],
-      "POST /api/v1/program/sessions/s1/swap": async (req) => (swaps.push(await bodyOf(req)), SESSION),
-    });
+    fakeApi(
+      {
+        "GET /api/v1/program": () => PROGRAM,
+        "GET /api/v1/program/sessions/s1/alternatives": () => [
+          { exercise: "box_squat", name: "Sandık squat", needs: ["box"], cues: ["Sandığa kontrollü otur."] },
+        ],
+        "POST /api/v1/program/sessions/s1/swap": async (req) => (swaps.push(await bodyOf(req)), SESSION),
+      },
+      { me: { ...ME, plan: PREMIUM_PLAN } },
+    );
     renderRoute("/program/edit");
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Goblet squat yerine ne koyabilirim?" }));
@@ -180,5 +183,15 @@ describe("program edit", () => {
       await screen.findByText("Goblet squat yerine Sandık squat koydum. Set ve tekrar aynı kaldı."),
     ).toBeInTheDocument();
     expect(swaps).toEqual([{ index: 0, exercise: "box_squat" }]);
+  });
+});
+
+describe("premium features", () => {
+  it("on the Free plan, program edit and equipment show the locked card", async () => {
+    fakeApi({ "GET /api/v1/program": () => PROGRAM });
+    renderRoute("/program/edit");
+    expect(await screen.findByRole("heading", { name: "Programını sohbetle düzenle" })).toBeInTheDocument();
+    expect(screen.getByText("Premium'da açık")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "7 gün ücretsiz dene" })).toHaveAttribute("href", "/premium");
   });
 });

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import replace
 from datetime import UTC, date, datetime
 
 from fastapi import APIRouter, status
@@ -11,13 +12,14 @@ from src.auth.dependencies import CurrentUser
 from src.database.db_services import profile as profile_db
 from src.database.db_services import training as training_db
 from src.database.models import ProgramSession, UserProfile
-from src.routes.deps import DbDep
+from src.routes.deps import DbDep, member_entitlements
 from src.schemas.training import AlternativeOut, ItemOut, MoveIn, ProgramOut, SessionOut, SwapIn
 from src.services.training.generator import LEVEL_RANK, ProgramInput, alternatives, available_equipment, generate
 from src.services.training.library import load_library
 from src.services.training.progression import next_load
 from src.shared.coaches import COACHES, DEFAULT_COACH
 from src.shared.errors import InvalidRequestError, NotFoundError
+from src.shared.plans import EQUIPMENT_PROGRAM, PROGRAM_CHAT
 
 router = APIRouter(prefix="/api/v1/program", tags=["training"])
 
@@ -91,6 +93,8 @@ async def create_program(user: CurrentUser, db: DbDep, start: date | None = None
     equipment, pain areas) and archives the previous one. Deterministic: no LLM."""
     profile = await profile_db.get_or_create(db, user.user_id)
     p = program_input(profile)
+    if EQUIPMENT_PROGRAM not in (await member_entitlements(db, user.user_id)).features:
+        p = replace(p, equipment=frozenset())  # free plan at home: bodyweight program (gym is unaffected)
     begin = start or datetime.now(UTC).date()
     month = [
         "Ocak",
@@ -145,6 +149,7 @@ async def move_session(user: CurrentUser, db: DbDep, session_id: uuid.UUID, req:
 @router.get("/sessions/{session_id}/alternatives", response_model=list[AlternativeOut])
 async def session_alternatives(user: CurrentUser, db: DbDep, session_id: uuid.UUID, index: int) -> list[AlternativeOut]:
     """Exercises of the same pattern that fit the user's equipment, level and pain areas."""
+    (await member_entitlements(db, user.user_id)).require(PROGRAM_CHAT)  # 403 feature_locked on the free plan
     s = await training_db.own_session(db, user.user_id, session_id)
     if not 0 <= index < len(s.items):
         raise NotFoundError("Unknown item")

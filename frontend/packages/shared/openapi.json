@@ -690,6 +690,21 @@
         "title": "Body_upload_photo_api_v1_progress_photos_post",
         "type": "object"
       },
+      "CancelIn": {
+        "properties": {
+          "audience": {
+            "default": "member",
+            "enum": [
+              "member",
+              "trainer"
+            ],
+            "title": "Audience",
+            "type": "string"
+          }
+        },
+        "title": "CancelIn",
+        "type": "object"
+      },
       "ChangePasswordIn": {
         "properties": {
           "current_password": {
@@ -2205,6 +2220,9 @@
             "title": "Health Processing Allowed",
             "type": "boolean"
           },
+          "plan": {
+            "$ref": "#/components/schemas/PlanStatusOut"
+          },
           "profile": {
             "$ref": "#/components/schemas/ProfileOut"
           },
@@ -2215,7 +2233,8 @@
         "required": [
           "user",
           "profile",
-          "health_processing_allowed"
+          "health_processing_allowed",
+          "plan"
         ],
         "title": "MeOut",
         "type": "object"
@@ -2584,6 +2603,71 @@
           "height"
         ],
         "title": "PhotoOut",
+        "type": "object"
+      },
+      "PlanStatusOut": {
+        "properties": {
+          "access_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Access Until"
+          },
+          "ai_daily": {
+            "title": "Ai Daily",
+            "type": "integer"
+          },
+          "audience": {
+            "title": "Audience",
+            "type": "string"
+          },
+          "features": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Features",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "paid": {
+            "title": "Paid",
+            "type": "boolean"
+          },
+          "plan": {
+            "title": "Plan",
+            "type": "string"
+          },
+          "status": {
+            "description": "free | trialing | active | canceled (canceled keeps access until access_until)",
+            "title": "Status",
+            "type": "string"
+          },
+          "trial_available": {
+            "title": "Trial Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "audience",
+          "plan",
+          "name",
+          "paid",
+          "status",
+          "access_until",
+          "features",
+          "ai_daily",
+          "trial_available"
+        ],
+        "title": "PlanStatusOut",
         "type": "object"
       },
       "PostureGroup": {
@@ -3898,6 +3982,32 @@
           "expires_in"
         ],
         "title": "TokenOut",
+        "type": "object"
+      },
+      "TrialIn": {
+        "properties": {
+          "period": {
+            "default": "year",
+            "enum": [
+              "month",
+              "year"
+            ],
+            "title": "Period",
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "premium",
+              "pro"
+            ],
+            "title": "Plan",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plan"
+        ],
+        "title": "TrialIn",
         "type": "object"
       },
       "UserAccessIn": {
@@ -6474,6 +6584,30 @@
         ]
       }
     },
+    "/api/v1/plans": {
+      "get": {
+        "description": "Prices, features and the comparison table (public).",
+        "operationId": "plans_api_v1_plans_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Plans Api V1 Plans Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Plans",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
     "/api/v1/program": {
       "get": {
         "description": "The active program; 404 when none was written yet.",
@@ -7632,6 +7766,148 @@
         "summary": "Search",
         "tags": [
           "search"
+        ]
+      }
+    },
+    "/api/v1/subscription": {
+      "get": {
+        "operationId": "my_subscription_api_v1_subscription_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "audience",
+            "required": false,
+            "schema": {
+              "default": "member",
+              "title": "Audience",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Subscription",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/subscription/cancel": {
+      "post": {
+        "description": "Stops renewal; access stays until the end of the trial or period.",
+        "operationId": "cancel_api_v1_subscription_cancel_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel",
+        "tags": [
+          "billing"
+        ]
+      }
+    },
+    "/api/v1/subscription/trial": {
+      "post": {
+        "description": "7 days of the paid plan, once per account and audience; no payment details are taken.\nTrainer plans open with trainer mode (W6).",
+        "operationId": "start_trial_api_v1_subscription_trial_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrialIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Trial",
+        "tags": [
+          "billing"
         ]
       }
     },

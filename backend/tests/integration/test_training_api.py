@@ -7,10 +7,14 @@ from tests.factories import make_user
 MONDAY = date(2026, 12, 14)
 
 
-async def _setup(client, headers, **profile):
+async def _setup(client, headers, premium=True, **profile):
     body = {"coach": "atlas", "goals": ["muscle"], "level": "mid", "days_per_week": 4, "session_minutes": 45,
             "place": "home", "equipment": {"dumbbell": None, "band": None, "mat": None, "bench": None}, **profile}  # fmt: skip
     assert (await client.patch("/api/v1/me/profile", json=body, headers=headers)).status_code == 200
+    if premium:  # equipment-based programs and swaps are Premium features
+        assert (
+            await client.post("/api/v1/subscription/trial", json={"plan": "premium"}, headers=headers)
+        ).status_code == 201
     r = await client.post(f"/api/v1/program?start={MONDAY}", headers=headers)
     assert r.status_code == 201, r.text
     return r.json()

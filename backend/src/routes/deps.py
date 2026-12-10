@@ -14,8 +14,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.agents.shared.llm_client import LLMProvider
 from src.config import Settings, get_settings
 from src.database.db import get_db
+from src.database.db_services import billing as billing_db
 from src.database.db_services import rate_limit as rate_limit_db
 from src.services.embedding.base import EmbeddingProvider
+from src.services.entitlements import Entitlements, entitlements
 from src.services.glossary.bridge import QueryBridge
 from src.services.mail import Mailer
 from src.services.rate_limit import Limit, bucket_for
@@ -62,6 +64,12 @@ EmbedderDep = Annotated[EmbeddingProvider | None, Depends(get_embedder)]
 BridgeDep = Annotated[QueryBridge | None, Depends(get_bridge)]
 LLMDep = Annotated[LLMProvider | None, Depends(get_llm)]
 AgentDep = Annotated["ChatAgent | None", Depends(get_agent)]
+
+
+async def member_entitlements(db: AsyncSession, user_id) -> Entitlements:
+    """The member plan's entitlements (free when there is no current subscription)."""
+    sub = await billing_db.current(db, user_id, "member")
+    return entitlements(sub.plan if sub else None, free_ai_daily=get_settings().llm_daily_request_limit)
 
 
 def rate_limit(name: str, spec: str):

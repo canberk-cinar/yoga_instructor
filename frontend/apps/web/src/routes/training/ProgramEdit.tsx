@@ -8,6 +8,7 @@ import { Button } from "../../components/Button/Button";
 import { Chip } from "../../components/Chip/Chip";
 import { CoachMark } from "../../components/CoachMark/CoachMark";
 import { Hero } from "../../components/Hero/Hero";
+import { LockedFeature, useFeature } from "../../components/Locked/LockedFeature";
 import { Page } from "../../components/Page/Page";
 import { EmptyState, ErrorState, LoadingState } from "../../components/StateScreen/StateScreen";
 import { api } from "../../lib/api";
@@ -32,7 +33,19 @@ export function ProgramEdit() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Msg[]>([]);
   const [busy, setBusy] = useState(false);
+  const allowed = useFeature("program_chat");
 
+  if (!allowed)
+    return (
+      <Page title={t.premium.lockedProgramChatTitle} heading={null}>
+        <LockedFeature
+          title={t.premium.lockedProgramChatTitle}
+          body={t.premium.lockedProgramChatBody}
+          perks={t.premium.lockedProgramChatPerks.split("|")}
+          back="/program"
+        />
+      </Page>
+    );
   if (program.isPending)
     return (
       <Page title={t.training.editTitle}>

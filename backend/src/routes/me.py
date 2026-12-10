@@ -10,14 +10,14 @@ from fastapi import APIRouter, Request, status
 
 from src.auth.dependencies import CurrentUser
 from src.auth.jwt import access_session_id, hash_password_async, verify_password_async
-from src.config import get_settings
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import profile as profile_db
 from src.database.db_services import refresh_token as token_db
 from src.database.db_services import user as user_db
+from src.routes.billing import plan_status
 from src.routes.consent import consent_status_out, erase_threads_for, grant_for, photo_prefix, withdraw_for
-from src.routes.deps import AgentDep, DbDep, StorageDep, rate_limit
+from src.routes.deps import AgentDep, DbDep, StorageDep, member_entitlements, rate_limit
 from src.schemas.auth import ChangePasswordIn, SessionOut, UserOut
 from src.schemas.chat import QuotaOut
 from src.schemas.consent import ConsentGrantIn, ConsentHistoryOut, ConsentStatusOut, ErasureOut
@@ -38,6 +38,7 @@ async def _me_out(db, user) -> MeOut:
         user=UserOut.model_validate(user),
         profile=ProfileOut.model_validate(profile),
         health_processing_allowed=await consent_db.has_health_consent(db, user.user_id),
+        plan=await plan_status(db, user.user_id),
     )
 
 
@@ -98,7 +99,7 @@ async def end_session(user: CurrentUser, db: DbDep, session_id: uuid.UUID) -> No
 async def my_quota(user: CurrentUser, db: DbDep) -> QuotaOut:
     """AI coach messages used in the rolling 24 h window (the daily limit of /chat and /answer)."""
     used, resets_at = await usage_db.status(db, user.user_id)
-    limit = get_settings().llm_daily_request_limit
+    limit = (await member_entitlements(db, user.user_id)).ai_daily
     return QuotaOut(used=used, limit=limit, remaining=max(0, limit - used), resets_at=resets_at)
 
 
