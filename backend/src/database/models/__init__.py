@@ -19,6 +19,7 @@ from src.database.models.enums import (
 )
 from src.database.models.glossary import GlossaryAlias, GlossaryTerm
 from src.database.models.monitoring import Feedback, TurnEvent
+from src.database.models.notification import Notification
 from src.database.models.privacy import ChatThread, Condition, Consent
 from src.database.models.progress import BodyMetric, ProgressPhoto
 from src.database.models.rate_limit import RateLimitHit
@@ -50,6 +51,7 @@ __all__ = [
     "GlossaryAlias",
     "GlossaryTerm",
     "LLMRequestLog",
+    "Notification",
     "PostureGroup",
     "Program",
     "ProgramSession",

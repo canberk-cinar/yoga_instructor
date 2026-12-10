@@ -25,6 +25,7 @@ export function useWriteProgram() {
     onSuccess: (program) => {
       qc.setQueryData(["program"], program);
       void qc.invalidateQueries({ queryKey: ["today"] });
+      void qc.invalidateQueries({ queryKey: ["unread"] }); // the coach left a "program ready" notice
     },
   });
 }

@@ -1,6 +1,10 @@
 import { type ReactNode, useEffect } from "react";
 import { Outlet, useLocation } from "react-router";
 
+import { unwrap } from "@forma/shared/api";
+import { useQuery } from "@tanstack/react-query";
+
+import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { WebNav } from "../WebNav/WebNav";
 import s from "./Page.module.css";
@@ -10,13 +14,23 @@ export function AppShell() {
   const { pathname } = useLocation();
   const { me } = useAuth();
   const mode = pathname === "/trainer" || pathname.startsWith("/trainer/") ? "trainer" : "member";
+  const unread = useQuery({
+    queryKey: ["unread"],
+    enabled: !!me,
+    refetchInterval: 60_000,
+    queryFn: async () => (await unwrap(api.GET("/api/v1/notifications/unread-count"))).unread,
+  });
+  const { refetch } = unread;
+  useEffect(() => {
+    if (me) void refetch(); // events that write notifications usually end in a navigation
+  }, [pathname, me, refetch]);
   const initial = (me?.user.display_name || me?.user.email || "?").trim()[0]!.toLocaleUpperCase("tr");
   return (
     <>
       <a href="#main" className="visually-hidden">
         İçeriğe geç
       </a>
-      <WebNav mode={mode} initial={initial} />
+      <WebNav mode={mode} initial={initial} unread={unread.data ?? 0} />
       <Outlet />
     </>
   );

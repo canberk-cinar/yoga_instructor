@@ -9,6 +9,7 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
+    testTimeout: 15_000, // flow tests click through several screens
     css: { modules: { classNameStrategy: "non-scoped" } },
   },
 });

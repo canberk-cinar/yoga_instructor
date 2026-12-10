@@ -9,6 +9,7 @@ from datetime import UTC, date, datetime
 from fastapi import APIRouter, status
 
 from src.auth.dependencies import CurrentUser
+from src.database.db_services import notifications as notification_db
 from src.database.db_services import profile as profile_db
 from src.database.db_services import training as training_db
 from src.database.models import ProgramSession, UserProfile
@@ -17,6 +18,7 @@ from src.schemas.training import AlternativeOut, ItemOut, MoveIn, ProgramOut, Se
 from src.services.training.generator import LEVEL_RANK, ProgramInput, alternatives, available_equipment, generate
 from src.services.training.library import load_library
 from src.services.training.progression import next_load
+from src.shared import notification_texts as texts
 from src.shared.coaches import COACHES, DEFAULT_COACH
 from src.shared.errors import InvalidRequestError, NotFoundError
 from src.shared.plans import EQUIPMENT_PROGRAM, PROGRAM_CHAT
@@ -129,6 +131,8 @@ async def create_program(user: CurrentUser, db: DbDep, start: date | None = None
         params=params,
         sessions=generate(p, begin),
     )
+    coach = p.coach if p.coach in COACHES else DEFAULT_COACH
+    await notification_db.notify(db, user.user_id, **texts.program_ready(COACHES[coach].name))
     return await program_out(db, user.user_id)
 
 

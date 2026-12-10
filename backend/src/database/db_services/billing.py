@@ -72,3 +72,16 @@ async def cancel(db: AsyncSession, user_id: uuid.UUID, audience: str) -> Subscri
         await db.commit()
         await db.refresh(row)
     return row
+
+
+async def trials_ending(db: AsyncSession, within: timedelta) -> list[Subscription]:
+    """Trials (not canceled) whose access ends inside `within` from now."""
+    now = datetime.now(UTC)
+    rows = await db.scalars(
+        select(Subscription).where(
+            Subscription.status == "trialing",
+            Subscription.access_until > now,
+            Subscription.access_until <= now + within,
+        )
+    )
+    return list(rows.all())

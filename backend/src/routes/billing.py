@@ -10,9 +10,11 @@ from fastapi import APIRouter, Response, status
 from src.auth.dependencies import CurrentUser
 from src.config import get_settings
 from src.database.db_services import billing as billing_db
+from src.database.db_services import notifications as notification_db
 from src.routes.deps import DbDep
 from src.schemas.billing import CancelIn, PlanStatusOut, TrialIn
 from src.services.entitlements import entitlements
+from src.shared import notification_texts as texts
 from src.shared.errors import ForbiddenError
 from src.shared.plans import FREE_PLAN, PLANS
 from src.shared.plans import catalog as plans_catalog
@@ -56,7 +58,11 @@ async def start_trial(user: CurrentUser, db: DbDep, req: TrialIn) -> PlanStatusO
     Trainer plans open with trainer mode (W6)."""
     if PLANS[req.plan]["audience"] == "trainer":
         raise ForbiddenError("Trainer plans open with trainer mode")
-    await billing_db.start_trial(db, user.user_id, req.plan, req.period)
+    row = await billing_db.start_trial(db, user.user_id, req.plan, req.period)
+    await notification_db.notify(
+        db, user.user_id, dedupe_key=f"trial_start:{row.subscription_id}",
+        **texts.trial_started(PLANS[req.plan]["name"], row.access_until),
+    )  # fmt: skip
     return await plan_status(db, user.user_id, "member")
 
 

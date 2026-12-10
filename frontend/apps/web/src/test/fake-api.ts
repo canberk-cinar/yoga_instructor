@@ -99,6 +99,7 @@ export function fakeApi(
         : json({ detail: "Invalid or expired token" }, 401),
     "GET /api/v1/me": () => opts.me ?? ME,
     "GET /api/v1/today": () => TODAY_EMPTY,
+    "GET /api/v1/notifications/unread-count": () => ({ unread: 0 }),
     ...routes,
   };
   const calls: Request[] = [];

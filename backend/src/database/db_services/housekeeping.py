@@ -6,18 +6,22 @@ blocks the others (or the application)."""
 from __future__ import annotations
 
 import logging
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import cast
 
 from sqlalchemy import CursorResult, delete
 
 from src.database.db import SessionLocal
 from src.database.db_services import auth_code as auth_code_db
+from src.database.db_services import billing as billing_db
 from src.database.db_services import monitoring as monitoring_db
+from src.database.db_services import notifications as notification_db
 from src.database.db_services import rate_limit as rate_limit_db
 from src.database.db_services import refresh_token as token_db
 from src.database.db_services.llm_usage import WINDOW
 from src.database.models import LLMRequestLog
+from src.shared import notification_texts as texts
+from src.shared.plans import PLANS
 
 log = logging.getLogger(__name__)
 
@@ -42,6 +46,23 @@ async def _purge_monitoring() -> int:
         return await monitoring_db.purge(db)
 
 
+async def _purge_notifications() -> int:
+    async with SessionLocal() as db:
+        return await notification_db.purge_old(db)
+
+
+async def notify_trials_ending() -> int:
+    """One notice per trial, two days before access ends (deduplicated, so reruns are harmless)."""
+    sent = 0
+    async with SessionLocal() as db:
+        for sub in await billing_db.trials_ending(db, timedelta(days=2)):
+            sent += await notification_db.notify(
+                db, sub.user_id, dedupe_key=f"trial_end:{sub.subscription_id}",
+                **texts.trial_ending(PLANS[sub.plan]["name"], sub.access_until),
+            )  # fmt: skip
+    return sent
+
+
 async def run_once() -> dict[str, int]:
     """Run every purge; returns rows removed per job (-1 for a job that failed)."""
     jobs = {
@@ -50,6 +71,8 @@ async def run_once() -> dict[str, int]:
         "rate_limit_hits": rate_limit_db.purge,
         "auth_codes": _purge_auth_codes,
         "monitoring": _purge_monitoring,
+        "notifications": _purge_notifications,
+        "trial_notices": notify_trials_ending,
     }
     removed: dict[str, int] = {}
     for name, job in jobs.items():

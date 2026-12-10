@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 
 import { signUpAndSkipOnboarding } from "./helpers";
 
-test("a Free account sees the lock; a trial opens the Premium feature; cancel keeps access", async ({ page }) => {
+test("a Free account sees the lock; a trial opens the Premium feature; cancel keeps access", async ({
+  page,
+}) => {
   await signUpAndSkipOnboarding(page);
   for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Şimdilik geç" }).click();
   await page.getByRole("button", { name: "Programıma geç" }).click();

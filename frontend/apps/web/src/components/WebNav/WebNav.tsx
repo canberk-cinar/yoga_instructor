@@ -1,3 +1,4 @@
+import { fill } from "@forma/shared/i18n";
 import { Link, NavLink } from "react-router";
 
 import { useT } from "../../lib/i18n";
@@ -29,11 +30,11 @@ const TRAINER = [
 export function WebNav({
   mode,
   initial = "?",
-  unread = false,
+  unread = 0,
 }: {
   mode: NavMode;
   initial?: string;
-  unread?: boolean;
+  unread?: number;
 }) {
   const t = useT();
   const links = mode === "trainer" ? TRAINER : MEMBER;
@@ -68,7 +69,7 @@ export function WebNav({
         <Link
           to={mode === "trainer" ? "/trainer/inbox" : "/notifications"}
           className={s.round}
-          aria-label={t.nav.notifications}
+          aria-label={unread > 0 ? fill(t.inbox.navUnread, { n: unread }) : t.nav.notifications}
         >
           <svg
             aria-hidden="true"
@@ -83,7 +84,7 @@ export function WebNav({
           >
             <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7zM10 19a2 2 0 0 0 4 0" />
           </svg>
-          {unread && <span className={s.badge} aria-hidden="true" />}
+          {unread > 0 && <span className={s.badge} aria-hidden="true" />}
         </Link>
         <Link to="/settings" className={s.avatar} aria-label={t.nav.profile}>
           {initial}
