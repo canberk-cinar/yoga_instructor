@@ -12,12 +12,16 @@ from src.auth.dependencies import CurrentUser
 from src.auth.jwt import access_session_id, hash_password_async, verify_password_async
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
+from src.database.db_services import messaging as messaging_db
 from src.database.db_services import profile as profile_db
 from src.database.db_services import refresh_token as token_db
+from src.database.db_services import trainer as trainer_db
 from src.database.db_services import user as user_db
+from src.database.db_services.trainer import document_prefix
 from src.routes.billing import plan_status
 from src.routes.consent import consent_status_out, erase_threads_for, grant_for, photo_prefix, withdraw_for
 from src.routes.deps import AgentDep, DbDep, StorageDep, member_entitlements, rate_limit
+from src.routes.trainer import profile_out, trainer_status
 from src.schemas.auth import ChangePasswordIn, SessionOut, UserOut
 from src.schemas.chat import QuotaOut
 from src.schemas.consent import ConsentGrantIn, ConsentHistoryOut, ConsentStatusOut, ErasureOut
@@ -39,6 +43,7 @@ async def _me_out(db, user) -> MeOut:
         profile=ProfileOut.model_validate(profile),
         health_processing_allowed=await consent_db.has_health_consent(db, user.user_id),
         plan=await plan_status(db, user.user_id),
+        trainer=await trainer_status(db, user.user_id),
     )
 
 
@@ -135,8 +140,9 @@ async def erase_my_threads(user: CurrentUser, agent: AgentDep, db: DbDep) -> Era
 
 @router.get("/export", dependencies=[rate_limit("export", "5/minute")])
 async def export_my_data(user: CurrentUser, db: DbDep) -> dict[str, Any]:
-    """Right of access: the account, profile, consent history and sessions as JSON. Conversations are
-    not included: the raw messages are never stored (only masked text inside the agent's memory)."""
+    """Right of access: the account, profile, consent history, sessions, messages with trainers and the
+    trainer profile as JSON. AI coach chats are not included: the raw messages are never stored (only
+    masked text inside the agent's memory)."""
     profile = await profile_db.get_or_create(db, user.user_id)
     return {
         "user": UserOut.model_validate(user).model_dump(mode="json"),
@@ -149,6 +155,12 @@ async def export_my_data(user: CurrentUser, db: DbDep) -> dict[str, Any]:
             {"device": r.user_agent, "last_active_at": r.created_at.isoformat()}
             for r in await token_db.active_sessions(db, user.user_id)
         ],
+        "messages": await messaging_db.export_for(db, user.user_id),
+        "trainer_profile": (
+            (await profile_out(db, user.user_id)).model_dump(mode="json")
+            if await trainer_db.profile(db, user.user_id)
+            else None
+        ),
     }
 
 
@@ -158,4 +170,5 @@ async def delete_my_account(user: CurrentUser, agent: AgentDep, db: DbDep, stora
     codes, refresh tokens and request logs are deleted with it (ON DELETE CASCADE)."""
     await erase_threads_for(agent, db, user.user_id)
     await user_db.delete_user(db, user.user_id)
+    storage.delete_prefix(document_prefix(user.user_id))  # trainer documents and portfolio photo
     storage.delete_prefix(photo_prefix(user.user_id))  # photo files (their rows went with the account)

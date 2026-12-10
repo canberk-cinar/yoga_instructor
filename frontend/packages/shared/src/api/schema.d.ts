@@ -21,6 +21,77 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/trainer-applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Applications */
+        get: operations["list_applications_api_v1_admin_trainer_applications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trainer-applications/{application_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Application */
+        get: operations["get_application_api_v1_admin_trainer_applications__application_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trainer-applications/{application_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide
+         * @description Approval creates an unpublished profile; the applicant is notified either way.
+         */
+        post: operations["decide_api_v1_admin_trainer_applications__application_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/trainer-applications/{application_id}/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open Document */
+        get: operations["open_document_api_v1_admin_trainer_applications__application_id__documents__document_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -435,6 +506,79 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Conversations */
+        get: operations["my_conversations_api_v1_conversations_get"];
+        put?: never;
+        /**
+         * Start
+         * @description Opens (or returns) the conversation with a published trainer.
+         */
+        post: operations["start_api_v1_conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/unread-count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unread */
+        get: operations["unread_api_v1_conversations_unread_count_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Messages */
+        get: operations["read_messages_api_v1_conversations__conversation_id__messages_get"];
+        put?: never;
+        /** Send */
+        post: operations["send_api_v1_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Read */
+        post: operations["mark_read_api_v1_conversations__conversation_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents": {
         parameters: {
             query?: never;
@@ -630,8 +774,9 @@ export interface paths {
         };
         /**
          * Export My Data
-         * @description Right of access: the account, profile, consent history and sessions as JSON. Conversations are
-         *     not included: the raw messages are never stored (only masked text inside the agent's memory).
+         * @description Right of access: the account, profile, consent history, sessions, messages with trainers and the
+         *     trainer profile as JSON. AI coach chats are not included: the raw messages are never stored (only
+         *     masked text inside the agent's memory).
          */
         get: operations["export_my_data_api_v1_me_export_get"];
         put?: never;
@@ -1319,6 +1464,176 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trainer/application": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Apply
+         * @description Sends the application for review (1–3 business days). The ID number is stored encrypted and
+         *     deleted with the ID images 30 days after the decision.
+         */
+        post: operations["apply_api_v1_trainer_application_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/application/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Document
+         * @description Encrypted before it is written; only admins reviewing the application can open it.
+         */
+        post: operations["upload_document_api_v1_trainer_application_documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/application/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Document
+         * @description Only drafts (not yet sent) can be removed.
+         */
+        delete: operations["delete_document_api_v1_trainer_application_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Profile */
+        get: operations["my_profile_api_v1_trainer_profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit Profile */
+        patch: operations["edit_profile_api_v1_trainer_profile_patch"];
+        trace?: never;
+    };
+    "/api/v1/trainer/profile/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Photo
+         * @description The portfolio photo: re-encoded, metadata stripped; shown to signed-in members.
+         */
+        put: operations["set_photo_api_v1_trainer_profile_photo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Status */
+        get: operations["my_status_api_v1_trainer_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Trainers */
+        get: operations["list_trainers_api_v1_trainers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers/{trainer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Trainer
+         * @description A published portfolio (an unpublished one only to its owner, for the preview).
+         */
+        get: operations["get_trainer_api_v1_trainers__trainer_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers/{trainer_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trainer Photo */
+        get: operations["trainer_photo_api_v1_trainers__trainer_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/{user_id}/consents": {
         parameters: {
             query?: never;
@@ -1561,6 +1876,125 @@ export interface components {
             /** Output Tokens */
             output_tokens: number;
         };
+        /** ApplicationAdminOut */
+        ApplicationAdminOut: {
+            /**
+             * Application Id
+             * Format: uuid
+             */
+            application_id: string;
+            /** Branches */
+            branches: string[];
+            /** City */
+            city: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Email */
+            email: string;
+            /** Experience Years */
+            experience_years: number;
+            /** Legal Name */
+            legal_name: string;
+            /** Place */
+            place: string;
+            /** Status */
+            status: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** ApplicationDetailOut */
+        ApplicationDetailOut: {
+            /**
+             * Application Id
+             * Format: uuid
+             */
+            application_id: string;
+            /** Bio */
+            bio: string;
+            /** Branches */
+            branches: string[];
+            /** City */
+            city: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Reason */
+            decision_reason: string | null;
+            /** Documents */
+            documents: components["schemas"]["src__schemas__trainer__DocumentOut"][];
+            /** Email */
+            email: string;
+            /** Experience Years */
+            experience_years: number;
+            /** Legal Name */
+            legal_name: string;
+            /**
+             * National Id
+             * @description Decrypted for the reviewer; null after the retention period
+             */
+            national_id: string | null;
+            /** Place */
+            place: string;
+            /** Status */
+            status: string;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** ApplicationIn */
+        ApplicationIn: {
+            /**
+             * Accept Conduct
+             * @constant
+             */
+            accept_conduct: true;
+            /**
+             * Accept Data
+             * @constant
+             */
+            accept_data: true;
+            /**
+             * Accept Terms
+             * @constant
+             */
+            accept_terms: true;
+            /** Bio */
+            bio: string;
+            /** Branches */
+            branches: string[];
+            /** City */
+            city?: string | null;
+            /** Document Ids */
+            document_ids: string[];
+            /** Experience Years */
+            experience_years: number;
+            /** Legal Name */
+            legal_name: string;
+            /**
+             * National Id
+             * @description T.C. kimlik no; stored encrypted
+             */
+            national_id: string;
+            /**
+             * Place
+             * @enum {string}
+             */
+            place: "online" | "in_person" | "both";
+        };
         /** AssetDetailOut */
         AssetDetailOut: {
             /** Asana Sanskrit */
@@ -1636,6 +2070,29 @@ export interface components {
             variation: string | null;
             /** Width */
             width: number | null;
+        };
+        /** Body_set_photo_api_v1_trainer_profile_photo_put */
+        Body_set_photo_api_v1_trainer_profile_photo_put: {
+            /**
+             * File
+             * @description JPEG, PNG or WebP, at most 8 MB
+             */
+            file: string;
+        };
+        /** Body_upload_document_api_v1_trainer_application_documents_post */
+        Body_upload_document_api_v1_trainer_application_documents_post: {
+            /**
+             * File
+             * @description PDF, JPEG or PNG, at most 10 MB
+             */
+            file: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "id_front" | "id_back" | "certificate";
+            /** Title */
+            title?: string | null;
         };
         /** Body_upload_photo_api_v1_progress_photos_post */
         Body_upload_photo_api_v1_progress_photos_post: {
@@ -1987,6 +2444,32 @@ export interface components {
             /** Version */
             version: string;
         };
+        /** ConversationOut */
+        ConversationOut: {
+            /**
+             * Conversation Id
+             * Format: uuid
+             */
+            conversation_id: string;
+            /** Last Body */
+            last_body: string | null;
+            /** Last Message At */
+            last_message_at: string | null;
+            /**
+             * Other Id
+             * Format: uuid
+             */
+            other_id: string;
+            /** Other Name */
+            other_name: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "member" | "trainer";
+            /** Unread */
+            unread: boolean;
+        };
         /** DayOut */
         DayOut: {
             /**
@@ -2008,16 +2491,6 @@ export interface components {
             status: "done" | "today" | "missed" | "planned" | "rest";
             /** Title */
             title: string;
-        };
-        /** DecisionIn */
-        DecisionIn: {
-            /**
-             * Decision
-             * @enum {string}
-             */
-            decision: "approve" | "reject" | "request_changes";
-            /** Note */
-            note?: string | null;
         };
         /** DecisionOut */
         DecisionOut: {
@@ -2062,43 +2535,6 @@ export interface components {
          * @enum {string}
          */
         DocStatus: "active" | "superseded" | "quarantined" | "rejected";
-        /** DocumentOut */
-        DocumentOut: {
-            /**
-             * Asset Count
-             * @default 0
-             */
-            asset_count: number;
-            /** Book Page Start */
-            book_page_start: number | null;
-            /**
-             * Chunk Count
-             * @default 0
-             */
-            chunk_count: number;
-            /**
-             * Document Id
-             * Format: uuid
-             */
-            document_id: string;
-            /** File Path */
-            file_path: string;
-            /**
-             * Ingested At
-             * Format: date-time
-             */
-            ingested_at: string;
-            /** Page Count */
-            page_count: number;
-            /** Pipeline Version */
-            pipeline_version: string;
-            posture_group: components["schemas"]["PostureGroup"] | null;
-            /** Source Id */
-            source_id: string;
-            status: components["schemas"]["DocStatus"];
-            /** Title */
-            title: string | null;
-        };
         /** ErasureOut */
         ErasureOut: {
             /** Threads Deleted */
@@ -2251,7 +2687,30 @@ export interface components {
             health_processing_allowed: boolean;
             plan: components["schemas"]["PlanStatusOut"];
             profile: components["schemas"]["ProfileOut"];
+            trainer: components["schemas"]["TrainerStatusOut"];
             user: components["schemas"]["UserOut"];
+        };
+        /** MessageIn */
+        MessageIn: {
+            /** Body */
+            body: string;
+        };
+        /** MessageOut */
+        MessageOut: {
+            /** Body */
+            body: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Message Id
+             * Format: uuid
+             */
+            message_id: string;
+            /** Mine */
+            mine: boolean;
         };
         /** MetricIn */
         MetricIn: {
@@ -2381,6 +2840,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[ApplicationAdminOut] */
+        Page_ApplicationAdminOut_: {
+            /** Items */
+            items: components["schemas"]["ApplicationAdminOut"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
+        };
         /** Page[ChunkSummaryOut] */
         Page_ChunkSummaryOut_: {
             /** Items */
@@ -2395,7 +2865,7 @@ export interface components {
         /** Page[DocumentOut] */
         Page_DocumentOut_: {
             /** Items */
-            items: components["schemas"]["DocumentOut"][];
+            items: components["schemas"]["src__schemas__document__DocumentOut"][];
             /** Limit */
             limit: number;
             /** Offset */
@@ -2841,6 +3311,14 @@ export interface components {
             /** Set No */
             set_no: number;
         };
+        /** StartConversationIn */
+        StartConversationIn: {
+            /**
+             * Trainer Id
+             * Format: uuid
+             */
+            trainer_id: string;
+        };
         /** SwapIn */
         SwapIn: {
             /** Exercise */
@@ -2916,6 +3394,79 @@ export interface components {
              * @constant
              */
             token_type: "bearer";
+        };
+        /** TrainerProfileIn */
+        TrainerProfileIn: {
+            /** Bio */
+            bio?: string | null;
+            /** Branches */
+            branches?: string[] | null;
+            /** City */
+            city?: string | null;
+            /** Display Name */
+            display_name?: string | null;
+            /** Experience Years */
+            experience_years?: number | null;
+            /** Headline */
+            headline?: string | null;
+            /** Place */
+            place?: ("online" | "in_person" | "both") | null;
+            /** Published */
+            published?: boolean | null;
+        };
+        /** TrainerProfileOut */
+        TrainerProfileOut: {
+            /** Bio */
+            bio: string;
+            /** Branches */
+            branches: string[];
+            /**
+             * Certificates
+             * @default []
+             */
+            certificates: string[];
+            /** City */
+            city: string | null;
+            /** Display Name */
+            display_name: string;
+            /** Experience Years */
+            experience_years: number;
+            /**
+             * Has Photo
+             * @default false
+             */
+            has_photo: boolean;
+            /** Headline */
+            headline: string;
+            /** Place */
+            place: string;
+            /** Published */
+            published: boolean;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /**
+         * TrainerStatusOut
+         * @description Where the user stands as a trainer: drives trainer mode in the apps.
+         */
+        TrainerStatusOut: {
+            /**
+             * Published
+             * @default false
+             */
+            published: boolean;
+            /** Reason */
+            reason?: string | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "none" | "pending" | "approved" | "rejected";
+            /** Submitted At */
+            submitted_at?: string | null;
         };
         /** TrialIn */
         TrialIn: {
@@ -3115,6 +3666,43 @@ export interface components {
              */
             session_id: string;
         };
+        /** DocumentOut */
+        src__schemas__document__DocumentOut: {
+            /**
+             * Asset Count
+             * @default 0
+             */
+            asset_count: number;
+            /** Book Page Start */
+            book_page_start: number | null;
+            /**
+             * Chunk Count
+             * @default 0
+             */
+            chunk_count: number;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** File Path */
+            file_path: string;
+            /**
+             * Ingested At
+             * Format: date-time
+             */
+            ingested_at: string;
+            /** Page Count */
+            page_count: number;
+            /** Pipeline Version */
+            pipeline_version: string;
+            posture_group: components["schemas"]["PostureGroup"] | null;
+            /** Source Id */
+            source_id: string;
+            status: components["schemas"]["DocStatus"];
+            /** Title */
+            title: string | null;
+        };
         /** RecordOut */
         src__schemas__progress__RecordOut: {
             /**
@@ -3137,6 +3725,41 @@ export interface components {
             previous_e1rm: number | null;
             /** Reps */
             reps: number;
+        };
+        /** DecisionIn */
+        src__schemas__review__DecisionIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "approve" | "reject" | "request_changes";
+            /** Note */
+            note?: string | null;
+        };
+        /** DecisionIn */
+        src__schemas__trainer__DecisionIn: {
+            /** Approve */
+            approve: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** DocumentOut */
+        src__schemas__trainer__DocumentOut: {
+            /** Content Type */
+            content_type: string;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Kind */
+            kind: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Title */
+            title: string;
+            /** Verified */
+            verified: boolean;
         };
         /** RecordOut */
         src__schemas__training__RecordOut: {
@@ -3202,6 +3825,135 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MetricsOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_applications_api_v1_admin_trainer_applications_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "approved" | "rejected") | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ApplicationAdminOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_application_api_v1_admin_trainer_applications__application_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_v1_admin_trainer_applications__application_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["src__schemas__trainer__DecisionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_document_api_v1_admin_trainer_applications__application_id__documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -3891,6 +4643,177 @@ export interface operations {
             };
         };
     };
+    my_conversations_api_v1_conversations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationOut"][];
+                };
+            };
+        };
+    };
+    start_api_v1_conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartConversationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    unread_api_v1_conversations_unread_count_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnreadOut"];
+                };
+            };
+        };
+    };
+    read_messages_api_v1_conversations__conversation_id__messages_get: {
+        parameters: {
+            query?: {
+                before?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    send_api_v1_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MessageIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessageOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_read_api_v1_conversations__conversation_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_documents_api_v1_documents_get: {
         parameters: {
             query?: {
@@ -3942,7 +4865,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DocumentOut"];
+                    "application/json": components["schemas"]["src__schemas__document__DocumentOut"];
                 };
             };
             /** @description Validation Error */
@@ -4921,7 +5844,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionIn"];
+                "application/json": components["schemas"]["src__schemas__review__DecisionIn"];
             };
         };
         responses: {
@@ -4956,7 +5879,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionIn"];
+                "application/json": components["schemas"]["src__schemas__review__DecisionIn"];
             };
         };
         responses: {
@@ -5160,7 +6083,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DecisionIn"];
+                "application/json": components["schemas"]["src__schemas__review__DecisionIn"];
             };
         };
         responses: {
@@ -5333,6 +6256,301 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TodayOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_api_v1_trainer_application_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApplicationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerStatusOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_document_api_v1_trainer_application_documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_document_api_v1_trainer_application_documents_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["src__schemas__trainer__DocumentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_document_api_v1_trainer_application_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_profile_api_v1_trainer_profile_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerProfileOut"];
+                };
+            };
+        };
+    };
+    edit_profile_api_v1_trainer_profile_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainerProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_photo_api_v1_trainer_profile_photo_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_set_photo_api_v1_trainer_profile_photo_put"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_status_api_v1_trainer_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerStatusOut"];
+                };
+            };
+        };
+    };
+    list_trainers_api_v1_trainers_get: {
+        parameters: {
+            query?: {
+                branch?: string | null;
+                city?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerProfileOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trainer_api_v1_trainers__trainer_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trainer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trainer_photo_api_v1_trainers__trainer_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trainer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

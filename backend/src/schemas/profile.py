@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 from src.schemas.auth import UserOut
 from src.schemas.billing import PlanStatusOut
 from src.schemas.common import FromOrm
+from src.schemas.trainer import TrainerStatusOut
 from src.shared import catalog
 from src.shared.coaches import COACHES
 
@@ -142,3 +143,4 @@ class MeOut(BaseModel):
     profile: ProfileOut
     health_processing_allowed: bool
     plan: PlanStatusOut
+    trainer: TrainerStatusOut

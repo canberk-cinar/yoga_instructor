@@ -348,6 +348,310 @@
         "title": "AnswerUsageOut",
         "type": "object"
       },
+      "ApplicationAdminOut": {
+        "properties": {
+          "application_id": {
+            "format": "uuid",
+            "title": "Application Id",
+            "type": "string"
+          },
+          "branches": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Branches",
+            "type": "array"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "experience_years": {
+            "title": "Experience Years",
+            "type": "integer"
+          },
+          "legal_name": {
+            "title": "Legal Name",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "application_id",
+          "user_id",
+          "email",
+          "legal_name",
+          "branches",
+          "experience_years",
+          "place",
+          "city",
+          "status",
+          "submitted_at",
+          "decided_at"
+        ],
+        "title": "ApplicationAdminOut",
+        "type": "object"
+      },
+      "ApplicationDetailOut": {
+        "properties": {
+          "application_id": {
+            "format": "uuid",
+            "title": "Application Id",
+            "type": "string"
+          },
+          "bio": {
+            "title": "Bio",
+            "type": "string"
+          },
+          "branches": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Branches",
+            "type": "array"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decision_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Reason"
+          },
+          "documents": {
+            "items": {
+              "$ref": "#/components/schemas/src__schemas__trainer__DocumentOut"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "email": {
+            "title": "Email",
+            "type": "string"
+          },
+          "experience_years": {
+            "title": "Experience Years",
+            "type": "integer"
+          },
+          "legal_name": {
+            "title": "Legal Name",
+            "type": "string"
+          },
+          "national_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decrypted for the reviewer; null after the retention period",
+            "title": "National Id"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "application_id",
+          "user_id",
+          "email",
+          "legal_name",
+          "branches",
+          "experience_years",
+          "place",
+          "city",
+          "status",
+          "submitted_at",
+          "decided_at",
+          "national_id",
+          "bio",
+          "decision_reason",
+          "documents"
+        ],
+        "title": "ApplicationDetailOut",
+        "type": "object"
+      },
+      "ApplicationIn": {
+        "properties": {
+          "accept_conduct": {
+            "const": true,
+            "title": "Accept Conduct",
+            "type": "boolean"
+          },
+          "accept_data": {
+            "const": true,
+            "title": "Accept Data",
+            "type": "boolean"
+          },
+          "accept_terms": {
+            "const": true,
+            "title": "Accept Terms",
+            "type": "boolean"
+          },
+          "bio": {
+            "maxLength": 400,
+            "minLength": 20,
+            "title": "Bio",
+            "type": "string"
+          },
+          "branches": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Branches",
+            "type": "array"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "document_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 3,
+            "title": "Document Ids",
+            "type": "array"
+          },
+          "experience_years": {
+            "maximum": 60.0,
+            "minimum": 0.0,
+            "title": "Experience Years",
+            "type": "integer"
+          },
+          "legal_name": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Legal Name",
+            "type": "string"
+          },
+          "national_id": {
+            "description": "T.C. kimlik no; stored encrypted",
+            "maxLength": 11,
+            "minLength": 11,
+            "title": "National Id",
+            "type": "string"
+          },
+          "place": {
+            "enum": [
+              "online",
+              "in_person",
+              "both"
+            ],
+            "title": "Place",
+            "type": "string"
+          }
+        },
+        "required": [
+          "legal_name",
+          "national_id",
+          "branches",
+          "experience_years",
+          "bio",
+          "place",
+          "document_ids",
+          "accept_terms",
+          "accept_data",
+          "accept_conduct"
+        ],
+        "title": "ApplicationIn",
+        "type": "object"
+      },
       "AssetDetailOut": {
         "properties": {
           "asana_sanskrit": {
@@ -657,6 +961,58 @@
           "variation"
         ],
         "title": "AssetOut",
+        "type": "object"
+      },
+      "Body_set_photo_api_v1_trainer_profile_photo_put": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "JPEG, PNG or WebP, at most 8 MB",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_set_photo_api_v1_trainer_profile_photo_put",
+        "type": "object"
+      },
+      "Body_upload_document_api_v1_trainer_application_documents_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "description": "PDF, JPEG or PNG, at most 10 MB",
+            "title": "File",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "id_front",
+              "id_back",
+              "certificate"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "file",
+          "kind"
+        ],
+        "title": "Body_upload_document_api_v1_trainer_application_documents_post",
         "type": "object"
       },
       "Body_upload_photo_api_v1_progress_photos_post": {
@@ -1538,6 +1894,70 @@
         "title": "ConsentTextOut",
         "type": "object"
       },
+      "ConversationOut": {
+        "properties": {
+          "conversation_id": {
+            "format": "uuid",
+            "title": "Conversation Id",
+            "type": "string"
+          },
+          "last_body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Body"
+          },
+          "last_message_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Message At"
+          },
+          "other_id": {
+            "format": "uuid",
+            "title": "Other Id",
+            "type": "string"
+          },
+          "other_name": {
+            "title": "Other Name",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "member",
+              "trainer"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "unread": {
+            "title": "Unread",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "role",
+          "other_id",
+          "other_name",
+          "last_body",
+          "last_message_at",
+          "unread"
+        ],
+        "title": "ConversationOut",
+        "type": "object"
+      },
       "DayOut": {
         "properties": {
           "date": {
@@ -1586,36 +2006,6 @@
           "session_id"
         ],
         "title": "DayOut",
-        "type": "object"
-      },
-      "DecisionIn": {
-        "properties": {
-          "decision": {
-            "enum": [
-              "approve",
-              "reject",
-              "request_changes"
-            ],
-            "title": "Decision",
-            "type": "string"
-          },
-          "note": {
-            "anyOf": [
-              {
-                "maxLength": 2000,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Note"
-          }
-        },
-        "required": [
-          "decision"
-        ],
-        "title": "DecisionIn",
         "type": "object"
       },
       "DecisionOut": {
@@ -1721,95 +2111,6 @@
         ],
         "title": "DocStatus",
         "type": "string"
-      },
-      "DocumentOut": {
-        "properties": {
-          "asset_count": {
-            "default": 0,
-            "title": "Asset Count",
-            "type": "integer"
-          },
-          "book_page_start": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Book Page Start"
-          },
-          "chunk_count": {
-            "default": 0,
-            "title": "Chunk Count",
-            "type": "integer"
-          },
-          "document_id": {
-            "format": "uuid",
-            "title": "Document Id",
-            "type": "string"
-          },
-          "file_path": {
-            "title": "File Path",
-            "type": "string"
-          },
-          "ingested_at": {
-            "format": "date-time",
-            "title": "Ingested At",
-            "type": "string"
-          },
-          "page_count": {
-            "title": "Page Count",
-            "type": "integer"
-          },
-          "pipeline_version": {
-            "title": "Pipeline Version",
-            "type": "string"
-          },
-          "posture_group": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/PostureGroup"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "source_id": {
-            "title": "Source Id",
-            "type": "string"
-          },
-          "status": {
-            "$ref": "#/components/schemas/DocStatus"
-          },
-          "title": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
-          }
-        },
-        "required": [
-          "document_id",
-          "source_id",
-          "file_path",
-          "title",
-          "posture_group",
-          "book_page_start",
-          "page_count",
-          "status",
-          "pipeline_version",
-          "ingested_at"
-        ],
-        "title": "DocumentOut",
-        "type": "object"
       },
       "ErasureOut": {
         "properties": {
@@ -2226,6 +2527,9 @@
           "profile": {
             "$ref": "#/components/schemas/ProfileOut"
           },
+          "trainer": {
+            "$ref": "#/components/schemas/TrainerStatusOut"
+          },
           "user": {
             "$ref": "#/components/schemas/UserOut"
           }
@@ -2234,9 +2538,55 @@
           "user",
           "profile",
           "health_processing_allowed",
-          "plan"
+          "plan",
+          "trainer"
         ],
         "title": "MeOut",
+        "type": "object"
+      },
+      "MessageIn": {
+        "properties": {
+          "body": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Body",
+            "type": "string"
+          }
+        },
+        "required": [
+          "body"
+        ],
+        "title": "MessageIn",
+        "type": "object"
+      },
+      "MessageOut": {
+        "properties": {
+          "body": {
+            "title": "Body",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "message_id": {
+            "format": "uuid",
+            "title": "Message Id",
+            "type": "string"
+          },
+          "mine": {
+            "title": "Mine",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "message_id",
+          "mine",
+          "body",
+          "created_at"
+        ],
+        "title": "MessageOut",
         "type": "object"
       },
       "MetricIn": {
@@ -2531,6 +2881,37 @@
         "title": "Page[AdminUserOut]",
         "type": "object"
       },
+      "Page_ApplicationAdminOut_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ApplicationAdminOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "Page[ApplicationAdminOut]",
+        "type": "object"
+      },
       "Page_ChunkSummaryOut_": {
         "properties": {
           "items": {
@@ -2566,7 +2947,7 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/DocumentOut"
+              "$ref": "#/components/schemas/src__schemas__document__DocumentOut"
             },
             "title": "Items",
             "type": "array"
@@ -3890,6 +4271,20 @@
         "title": "SetIn",
         "type": "object"
       },
+      "StartConversationIn": {
+        "properties": {
+          "trainer_id": {
+            "format": "uuid",
+            "title": "Trainer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trainer_id"
+        ],
+        "title": "StartConversationIn",
+        "type": "object"
+      },
       "SwapIn": {
         "properties": {
           "exercise": {
@@ -4054,6 +4449,242 @@
           "expires_in"
         ],
         "title": "TokenOut",
+        "type": "object"
+      },
+      "TrainerProfileIn": {
+        "properties": {
+          "bio": {
+            "anyOf": [
+              {
+                "maxLength": 1200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bio"
+          },
+          "branches": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Branches"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 60,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 2,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "experience_years": {
+            "anyOf": [
+              {
+                "maximum": 60.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Experience Years"
+          },
+          "headline": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Headline"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person",
+                  "both"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published"
+          }
+        },
+        "title": "TrainerProfileIn",
+        "type": "object"
+      },
+      "TrainerProfileOut": {
+        "properties": {
+          "bio": {
+            "title": "Bio",
+            "type": "string"
+          },
+          "branches": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Branches",
+            "type": "array"
+          },
+          "certificates": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Certificates",
+            "type": "array"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "experience_years": {
+            "title": "Experience Years",
+            "type": "integer"
+          },
+          "has_photo": {
+            "default": false,
+            "title": "Has Photo",
+            "type": "boolean"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "published": {
+            "title": "Published",
+            "type": "boolean"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "display_name",
+          "headline",
+          "bio",
+          "branches",
+          "experience_years",
+          "place",
+          "city",
+          "published"
+        ],
+        "title": "TrainerProfileOut",
+        "type": "object"
+      },
+      "TrainerStatusOut": {
+        "description": "Where the user stands as a trainer: drives trainer mode in the apps.",
+        "properties": {
+          "published": {
+            "default": false,
+            "title": "Published",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "status": {
+            "enum": [
+              "none",
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "TrainerStatusOut",
         "type": "object"
       },
       "TrialIn": {
@@ -4592,6 +5223,95 @@
         "title": "SessionOut",
         "type": "object"
       },
+      "src__schemas__document__DocumentOut": {
+        "properties": {
+          "asset_count": {
+            "default": 0,
+            "title": "Asset Count",
+            "type": "integer"
+          },
+          "book_page_start": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Book Page Start"
+          },
+          "chunk_count": {
+            "default": 0,
+            "title": "Chunk Count",
+            "type": "integer"
+          },
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "file_path": {
+            "title": "File Path",
+            "type": "string"
+          },
+          "ingested_at": {
+            "format": "date-time",
+            "title": "Ingested At",
+            "type": "string"
+          },
+          "page_count": {
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "pipeline_version": {
+            "title": "Pipeline Version",
+            "type": "string"
+          },
+          "posture_group": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PostureGroup"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocStatus"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "document_id",
+          "source_id",
+          "file_path",
+          "title",
+          "posture_group",
+          "book_page_start",
+          "page_count",
+          "status",
+          "pipeline_version",
+          "ingested_at"
+        ],
+        "title": "DocumentOut",
+        "type": "object"
+      },
       "src__schemas__progress__RecordOut": {
         "properties": {
           "e1rm": {
@@ -4642,6 +5362,100 @@
           "previous_e1rm"
         ],
         "title": "RecordOut",
+        "type": "object"
+      },
+      "src__schemas__review__DecisionIn": {
+        "properties": {
+          "decision": {
+            "enum": [
+              "approve",
+              "reject",
+              "request_changes"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "required": [
+          "decision"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "src__schemas__trainer__DecisionIn": {
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "DecisionIn",
+        "type": "object"
+      },
+      "src__schemas__trainer__DocumentOut": {
+        "properties": {
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "size_bytes": {
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "document_id",
+          "kind",
+          "title",
+          "content_type",
+          "size_bytes",
+          "verified"
+        ],
+        "title": "DocumentOut",
         "type": "object"
       },
       "src__schemas__training__RecordOut": {
@@ -4784,6 +5598,247 @@
           }
         ],
         "summary": "Metrics",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/trainer-applications": {
+      "get": {
+        "operationId": "list_applications_api_v1_admin_trainer_applications_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "pending",
+                    "approved",
+                    "rejected"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": "pending",
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_ApplicationAdminOut_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Applications",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/trainer-applications/{application_id}": {
+      "get": {
+        "operationId": "get_application_api_v1_admin_trainer_applications__application_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Application Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Application",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/trainer-applications/{application_id}/decision": {
+      "post": {
+        "description": "Approval creates an unpublished profile; the applicant is notified either way.",
+        "operationId": "decide_api_v1_admin_trainer_applications__application_id__decision_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Application Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/src__schemas__trainer__DecisionIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decide",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/trainer-applications/{application_id}/documents/{document_id}": {
+      "get": {
+        "operationId": "open_document_api_v1_admin_trainer_applications__application_id__documents__document_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "application_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Application Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Open Document",
         "tags": [
           "admin"
         ]
@@ -5954,6 +7009,285 @@
         ]
       }
     },
+    "/api/v1/conversations": {
+      "get": {
+        "operationId": "my_conversations_api_v1_conversations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ConversationOut"
+                  },
+                  "title": "Response My Conversations Api V1 Conversations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Conversations",
+        "tags": [
+          "messages"
+        ]
+      },
+      "post": {
+        "description": "Opens (or returns) the conversation with a published trainer.",
+        "operationId": "start_api_v1_conversations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartConversationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/api/v1/conversations/unread-count": {
+      "get": {
+        "operationId": "unread_api_v1_conversations_unread_count_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Unread",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/messages": {
+      "get": {
+        "operationId": "read_messages_api_v1_conversations__conversation_id__messages_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MessageOut"
+                  },
+                  "title": "Response Read Messages Api V1 Conversations  Conversation Id  Messages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Read Messages",
+        "tags": [
+          "messages"
+        ]
+      },
+      "post": {
+        "operationId": "send_api_v1_conversations__conversation_id__messages_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MessageIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Send",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
+    "/api/v1/conversations/{conversation_id}/read": {
+      "post": {
+        "operationId": "mark_read_api_v1_conversations__conversation_id__read_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Conversation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Mark Read",
+        "tags": [
+          "messages"
+        ]
+      }
+    },
     "/api/v1/documents": {
       "get": {
         "operationId": "list_documents_api_v1_documents_get",
@@ -6067,7 +7401,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DocumentOut"
+                  "$ref": "#/components/schemas/src__schemas__document__DocumentOut"
                 }
               }
             },
@@ -6404,7 +7738,7 @@
     },
     "/api/v1/me/export": {
       "get": {
-        "description": "Right of access: the account, profile, consent history and sessions as JSON. Conversations are\nnot included: the raw messages are never stored (only masked text inside the agent's memory).",
+        "description": "Right of access: the account, profile, consent history, sessions, messages with trainers and the\ntrainer profile as JSON. AI coach chats are not included: the raw messages are never stored (only\nmasked text inside the agent's memory).",
         "operationId": "export_my_data_api_v1_me_export_get",
         "responses": {
           "200": {
@@ -7526,7 +8860,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DecisionIn"
+                "$ref": "#/components/schemas/src__schemas__review__DecisionIn"
               }
             }
           },
@@ -7583,7 +8917,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DecisionIn"
+                "$ref": "#/components/schemas/src__schemas__review__DecisionIn"
               }
             }
           },
@@ -7945,7 +9279,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DecisionIn"
+                "$ref": "#/components/schemas/src__schemas__review__DecisionIn"
               }
             }
           },
@@ -8224,6 +9558,474 @@
         "summary": "Today",
         "tags": [
           "training"
+        ]
+      }
+    },
+    "/api/v1/trainer/application": {
+      "post": {
+        "description": "Sends the application for review (1–3 business days). The ID number is stored encrypted and\ndeleted with the ID images 30 days after the decision.",
+        "operationId": "apply_api_v1_trainer_application_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Apply",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/application/documents": {
+      "post": {
+        "description": "Encrypted before it is written; only admins reviewing the application can open it.",
+        "operationId": "upload_document_api_v1_trainer_application_documents_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_document_api_v1_trainer_application_documents_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/src__schemas__trainer__DocumentOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Upload Document",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/application/documents/{document_id}": {
+      "delete": {
+        "description": "Only drafts (not yet sent) can be removed.",
+        "operationId": "delete_document_api_v1_trainer_application_documents__document_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Document",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/profile": {
+      "get": {
+        "operationId": "my_profile_api_v1_trainer_profile_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Profile",
+        "tags": [
+          "trainer"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_profile_api_v1_trainer_profile_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainerProfileIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Profile",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/profile/photo": {
+      "put": {
+        "description": "The portfolio photo: re-encoded, metadata stripped; shown to signed-in members.",
+        "operationId": "set_photo_api_v1_trainer_profile_photo_put",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_set_photo_api_v1_trainer_profile_photo_put"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Photo",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/status": {
+      "get": {
+        "operationId": "my_status_api_v1_trainer_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerStatusOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Status",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainers": {
+      "get": {
+        "operationId": "list_trainers_api_v1_trainers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Branch"
+            }
+          },
+          {
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 60,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 60,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrainerProfileOut"
+                  },
+                  "title": "Response List Trainers Api V1 Trainers Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Trainers",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainers/{trainer_id}": {
+      "get": {
+        "description": "A published portfolio (an unpublished one only to its owner, for the preview).",
+        "operationId": "get_trainer_api_v1_trainers__trainer_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trainer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trainer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Trainer",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainers/{trainer_id}/photo": {
+      "get": {
+        "operationId": "trainer_photo_api_v1_trainers__trainer_id__photo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trainer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trainer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Trainer Photo",
+        "tags": [
+          "trainer"
         ]
       }
     },

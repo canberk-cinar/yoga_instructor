@@ -34,3 +34,20 @@ def program_ready(coach: str) -> dict[str, str]:
         "link": "/program",
         "action": "Programı aç",
     }
+
+
+def trainer_approved() -> dict[str, str]:
+    return {
+        "type": "system",
+        "title": "Hoca başvurun onaylandı",
+        "body": "Profilini tamamlayıp yayınladığında öğrenciler seni görebilir.",
+        "link": "/trainer/profile",
+        "action": "Profilimi düzenle",
+    }
+
+
+def trainer_rejected(reason: str | None) -> dict[str, str]:
+    body = "Başvurun şu an onaylanamadı."
+    if reason:
+        body += f" Not: {reason}"
+    return {"type": "system", "title": "Hoca başvurun sonuçlandı", "body": body, "link": "/trainer"}

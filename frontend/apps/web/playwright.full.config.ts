@@ -38,7 +38,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `${python} -m alembic -x db_url=${databaseUrl} upgrade head && ${python} -m uvicorn main:app --port 8765`,
+      command: `${python} -m alembic -x db_url=${databaseUrl} upgrade head && ${python} seed_admin.py && ${python} -m uvicorn main:app --port 8765`,
       cwd: backendDir,
       url: `${API}/api/v1/health/ready`,
       reuseExistingServer: false,
@@ -51,6 +51,9 @@ export default defineConfig({
         YOGA_CORS_ORIGINS: JSON.stringify([WEB]),
         YOGA_APP_BASE_URL: WEB,
         YOGA_RATE_LIMIT_ENABLED: "false",
+        // e2e-only admin for reviewing trainer applications (e2e-full/helpers.ts ADMIN)
+        YOGA_ADMIN_EMAIL: "e2e-admin@example.com",
+        YOGA_ADMIN_PASSWORD: "e2e-admin-password-2026",
         // The agent runs with the scripted fake provider: the graph, safety gates and memory are real.
         YOGA_LLM_ENABLED: "true",
         YOGA_LLM_PROVIDER: "fake",

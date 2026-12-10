@@ -18,6 +18,7 @@ from src.database.models.enums import (
     UserRole,
 )
 from src.database.models.glossary import GlossaryAlias, GlossaryTerm
+from src.database.models.messaging import Conversation, Message
 from src.database.models.monitoring import Feedback, TurnEvent
 from src.database.models.notification import Notification
 from src.database.models.privacy import ChatThread, Condition, Consent
@@ -26,6 +27,7 @@ from src.database.models.rate_limit import RateLimitHit
 from src.database.models.review import ReviewDecision
 from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
 from src.database.models.source import Source
+from src.database.models.trainer import TrainerApplication, TrainerDocument, TrainerProfile
 from src.database.models.training import Program, ProgramSession, WorkoutLog
 from src.database.models.user import LLMRequestLog, RefreshToken, User
 
@@ -44,6 +46,7 @@ __all__ = [
     "Condition",
     "Consent",
     "ContraindicationRule",
+    "Conversation",
     "DocStatus",
     "Document",
     "Expertise",
@@ -51,6 +54,7 @@ __all__ = [
     "GlossaryAlias",
     "GlossaryTerm",
     "LLMRequestLog",
+    "Message",
     "Notification",
     "PostureGroup",
     "Program",
@@ -64,6 +68,9 @@ __all__ = [
     "RuleAction",
     "Source",
     "Subscription",
+    "TrainerApplication",
+    "TrainerDocument",
+    "TrainerProfile",
     "TurnEvent",
     "User",
     "UserProfile",

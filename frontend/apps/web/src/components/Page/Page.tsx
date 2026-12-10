@@ -13,12 +13,20 @@ import s from "./Page.module.css";
 export function AppShell() {
   const { pathname } = useLocation();
   const { me } = useAuth();
-  const mode = pathname === "/trainer" || pathname.startsWith("/trainer/") ? "trainer" : "member";
+  const inTrainerArea = pathname === "/trainer" || pathname.startsWith("/trainer/");
+  // The trainer menu is for approved trainers; applicants keep the member menu.
+  const mode = inTrainerArea && me?.trainer.status === "approved" ? "trainer" : "member";
   const unread = useQuery({
     queryKey: ["unread"],
     enabled: !!me,
     refetchInterval: 60_000,
-    queryFn: async () => (await unwrap(api.GET("/api/v1/notifications/unread-count"))).unread,
+    queryFn: async () => {
+      const [n, m] = await Promise.all([
+        unwrap(api.GET("/api/v1/notifications/unread-count")),
+        unwrap(api.GET("/api/v1/conversations/unread-count")),
+      ]);
+      return n.unread + m.unread;
+    },
   });
   const { refetch } = unread;
   useEffect(() => {

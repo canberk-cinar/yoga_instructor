@@ -19,6 +19,12 @@ import { Onboarding } from "./routes/onboarding/Onboarding";
 import { NotFound, Placeholder } from "./routes/Placeholder";
 import { Settings } from "./routes/settings/Settings";
 import { Inbox } from "./routes/inbox/Inbox";
+import { TrainerApplications } from "./routes/admin/TrainerApplications";
+import { Apply } from "./routes/trainer/Apply";
+import { Explore } from "./routes/trainer/Explore";
+import { Portfolio } from "./routes/trainer/Portfolio";
+import { ProfileEdit } from "./routes/trainer/ProfileEdit";
+import { TrainerGate } from "./routes/trainer/TrainerGate";
 import { Premium } from "./routes/premium/Premium";
 import { Progress } from "./routes/progress/Progress";
 import { Today } from "./routes/Today";
@@ -76,19 +82,28 @@ export const routes: RouteObject[] = [
       { path: "workout/:sessionId", element: <Workout /> },
       { path: "workouts/:logId", element: <WorkoutDone /> },
       { path: "progress", element: <Progress /> },
-      soon("explore", "Keşfet"),
+      { path: "explore", element: <Explore /> },
+      { path: "trainers/:trainerId", element: <Portfolio /> },
+      { path: "admin/trainer-applications", element: <TrainerApplications /> },
       soon("live", "Canlı ders"),
       { path: "premium", element: <Premium /> },
       { path: "notifications", element: <Inbox /> },
-      soon("trainer", "Takvim"),
-      soon("trainer/groups", "Grup dersleri"),
-      soon("trainer/profile", "Profilim"),
-      soon("trainer/assistant", "Ders asistanı"),
-      soon("trainer/studio", "Stüdyo"),
-      soon("trainer/library", "Hazır dersler"),
-      soon("trainer/students", "Öğrencilerim"),
-      soon("trainer/income", "Kazanç"),
-      soon("trainer/inbox", "Bildirimler ve mesajlar"),
+      { path: "trainer/apply", element: <Apply /> },
+      {
+        path: "trainer",
+        element: <TrainerGate />,
+        children: [
+          { index: true, element: <Placeholder title="Takvim" /> },
+          soon("groups", "Grup dersleri"),
+          { path: "profile", element: <ProfileEdit /> },
+          soon("assistant", "Ders asistanı"),
+          soon("studio", "Stüdyo"),
+          soon("library", "Hazır dersler"),
+          soon("students", "Öğrencilerim"),
+          soon("income", "Kazanç"),
+          { path: "inbox", element: <Inbox /> },
+        ],
+      },
       { path: "*", element: <NotFound /> },
     ],
   },

@@ -45,6 +45,12 @@ export const ME = {
     ai_daily: 10,
     trial_available: true,
   },
+  trainer: {
+    status: "none" as "none" | "pending" | "approved" | "rejected",
+    reason: null as string | null,
+    submitted_at: null as string | null,
+    published: false,
+  },
 };
 
 export type MeFixture = typeof ME;
@@ -100,6 +106,8 @@ export function fakeApi(
     "GET /api/v1/me": () => opts.me ?? ME,
     "GET /api/v1/today": () => TODAY_EMPTY,
     "GET /api/v1/notifications/unread-count": () => ({ unread: 0 }),
+    "GET /api/v1/conversations/unread-count": () => ({ unread: 0 }),
+    "GET /api/v1/conversations": () => [],
     ...routes,
   };
   const calls: Request[] = [];

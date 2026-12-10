@@ -38,12 +38,26 @@ describe("routes", () => {
     expect(screen.getByRole("link", { name: "Profil ve ayarlar" })).toHaveTextContent("D");
   });
 
-  it("trainer routes show the trainer menu", async () => {
-    fakeApi();
+  it("trainer routes show the trainer menu to approved trainers", async () => {
+    fakeApi(
+      {},
+      { me: { ...ME, trainer: { status: "approved", reason: null, submitted_at: null, published: true } } },
+    );
     renderRoute("/trainer/income");
     const nav = await screen.findByRole("navigation", { name: "Ana menü" });
     expect(within(nav).getByRole("link", { name: "Kazanç" })).toHaveAttribute("aria-current", "page");
     expect(within(nav).queryByRole("link", { name: "Program" })).toBeNull();
+  });
+
+  it("applicants keep the member menu in the trainer area", async () => {
+    fakeApi();
+    renderRoute("/trainer");
+    const nav = await screen.findByRole("navigation", { name: "Ana menü" });
+    expect(within(nav).getByRole("link", { name: "Program" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Başvuruya başla" })).toHaveAttribute(
+      "href",
+      "/trainer/apply",
+    );
   });
 
   it("coaches come from the API; a coach without sources is marked as coming soon", async () => {

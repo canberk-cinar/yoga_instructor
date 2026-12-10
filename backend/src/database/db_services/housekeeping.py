@@ -11,6 +11,7 @@ from typing import cast
 
 from sqlalchemy import CursorResult, delete
 
+from src.config import get_settings
 from src.database.db import SessionLocal
 from src.database.db_services import auth_code as auth_code_db
 from src.database.db_services import billing as billing_db
@@ -18,8 +19,10 @@ from src.database.db_services import monitoring as monitoring_db
 from src.database.db_services import notifications as notification_db
 from src.database.db_services import rate_limit as rate_limit_db
 from src.database.db_services import refresh_token as token_db
+from src.database.db_services import trainer as trainer_db
 from src.database.db_services.llm_usage import WINDOW
 from src.database.models import LLMRequestLog
+from src.services.storage import PrivateStorage
 from src.shared import notification_texts as texts
 from src.shared.plans import PLANS
 
@@ -63,8 +66,23 @@ async def notify_trials_ending() -> int:
     return sent
 
 
-async def run_once() -> dict[str, int]:
-    """Run every purge; returns rows removed per job (-1 for a job that failed)."""
+async def purge_trainer_documents(storage: PrivateStorage | None) -> int:
+    """ID images and numbers 30 days after the decision; unsent drafts after a day (rows and files)."""
+    async with SessionLocal() as db:
+        keys = await trainer_db.purge_expired(db, timedelta(days=get_settings().id_document_retention_days))
+    if storage is not None:
+        for key in keys:
+            storage.delete(key)
+    return len(keys)
+
+
+async def run_once(storage: PrivateStorage | None = None) -> dict[str, int]:
+    """Run every purge; returns rows removed per job (-1 for a job that failed). Without `storage`
+    the file side of document purges is skipped (rows still go)."""
+
+    async def trainer_documents() -> int:
+        return await purge_trainer_documents(storage)
+
     jobs = {
         "refresh_tokens": token_db.purge_expired,
         "llm_request_logs": purge_quota_log,
@@ -73,6 +91,7 @@ async def run_once() -> dict[str, int]:
         "monitoring": _purge_monitoring,
         "notifications": _purge_notifications,
         "trial_notices": notify_trials_ending,
+        "trainer_documents": trainer_documents,
     }
     removed: dict[str, int] = {}
     for name, job in jobs.items():

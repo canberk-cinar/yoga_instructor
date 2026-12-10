@@ -26,6 +26,7 @@ from src.database.db_services import housekeeping as housekeeping_db
 from src.observability import RequestContextMiddleware, configure_logging
 from src.routes import (
     admin_metrics,
+    admin_trainers,
     admin_users,
     answers,
     assets,
@@ -36,6 +37,7 @@ from src.routes import (
     chunks,
     coaches,
     consent,
+    conversations,
     documents,
     exercises,
     feedback,
@@ -47,11 +49,14 @@ from src.routes import (
     review,
     search,
     today,
+    trainer,
+    trainers,
     workouts,
 )
 from src.routes.errors import register_exception_handlers
+from src.services import crypto
 from src.services.mail import build_mailer
-from src.services.storage import LocalStorage
+from src.services.storage import LocalStorage, PrivateStorage
 from src.shared.constants import LEVELS
 
 log = logging.getLogger(__name__)
@@ -124,10 +129,10 @@ async def _load_semantic(app: FastAPI, settings: Settings):
         return None
 
 
-async def _housekeeping_loop(interval_hours: float) -> None:
+async def _housekeeping_loop(interval_hours: float, storage: PrivateStorage) -> None:
     """Cleanup now, then every `interval_hours`, until cancelled at shutdown."""
     while True:
-        await housekeeping_db.run_once()
+        await housekeeping_db.run_once(storage)
         await anyio.sleep(interval_hours * 3600)
 
 
@@ -174,6 +179,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.embedder = app.state.bridge = app.state.llm = app.state.agent = None
     app.state.mailer = build_mailer(settings)
     app.state.storage = LocalStorage(settings.private_storage_dir)
+    crypto.check_ready()  # prod refuses to start without the document key
     stack = AsyncExitStack()
     try:
         if settings.embedding_enabled:
@@ -190,7 +196,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             app.state.llm = get_llm(settings)  # no network call here; credentials are checked on first use
             log.info("LLM provider: %s (strong=%s)", app.state.llm.name, app.state.llm.model_for(Tier.strong))
             app.state.agent = await _build_agent(app, settings, stack)
-        housekeeping = asyncio.create_task(_housekeeping_loop(settings.housekeeping_interval_hours))
+        housekeeping = asyncio.create_task(_housekeeping_loop(settings.housekeeping_interval_hours, app.state.storage))
         stack.push_async_callback(_stop_task, housekeeping)
         log.info("Application started", extra={"env": settings.env})
         yield
@@ -237,6 +243,10 @@ def create_app() -> FastAPI:
         admin_metrics,
         feedback,
         notifications,
+        trainer,
+        trainers,
+        conversations,
+        admin_trainers,
         exercises,
         program,
         progress,

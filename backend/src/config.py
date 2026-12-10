@@ -36,6 +36,11 @@ class Settings(BaseSettings):
     # User uploads (progress photos): never under a public URL; served to the owner by the API only.
     private_storage_dir: Path = BACKEND_DIR / "storage" / "private"
     photo_max_bytes: int = 8 * 1024 * 1024
+    # Trainer applications (W6a): ID images and certificates are encrypted at rest with this key
+    # (Fernet: 32 url-safe base64 bytes). Required in prod; dev/test derive one from the JWT secret.
+    document_encryption_key: SecretStr | None = None
+    document_max_bytes: int = 10 * 1024 * 1024
+    id_document_retention_days: int = 30  # after the application decision
     figure_dpi: int = 300
 
     # Phase 1: simple admin token; real user auth comes with the agent phase
