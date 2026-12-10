@@ -19,6 +19,9 @@ class Settings(BaseSettings):
 
     env: Literal["dev", "test", "prod"] = "dev"
     log_level: str = "INFO"
+    # Browser origins allowed to call the API (the web app). Empty = no CORS headers (same-origin only).
+    # Credentials are allowed for these origins only (the refresh cookie, W1); never "*".
+    cors_origins: list[str] = []
     log_json: bool = True  # one JSON object per line (src/observability.py); false = plain text for local reading
 
     # Database

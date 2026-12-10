@@ -1,0 +1,84 @@
+.box {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 22px;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.empty {
+  border-style: dashed;
+  border-color: var(--color-line-muted);
+}
+.icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  font-weight: 600;
+}
+.title {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.body {
+  max-width: 400px;
+  font-size: 14px;
+  color: var(--color-text-secondary);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.skeleton {
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: 22px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+/* Only the placeholders pulse: an animated opacity on the label would break its contrast. */
+.bar,
+.block {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.bar {
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-line);
+}
+.block {
+  height: 120px;
+  border-radius: 18px;
+  background: var(--color-subtle);
+}
+.offline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
+  font-size: 14px;
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-dot);
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}

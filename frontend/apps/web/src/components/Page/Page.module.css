@@ -1,0 +1,28 @@
+.main {
+  padding: 40px 40px 72px;
+}
+.inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.title {
+  font-size: var(--type-h1-size);
+  letter-spacing: var(--type-h1-tracking);
+  line-height: 1.1;
+}
+@media (max-width: 1100px) {
+  .main {
+    padding: 32px 24px 64px;
+  }
+}
+@media (max-width: 760px) {
+  .main {
+    padding: 20px 16px 48px;
+  }
+  .title {
+    font-size: var(--type-h2-size);
+  }
+}

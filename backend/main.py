@@ -18,6 +18,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 
 import anyio.to_thread
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from src.config import Settings, get_settings
 from src.database.db import SessionLocal, dispose_engine
@@ -193,6 +194,18 @@ def create_app() -> FastAPI:
     app = FastAPI(title="Yoga Instructor", version="0.1.0", lifespan=lifespan)
     register_exception_handlers(app)
     app.add_middleware(RequestContextMiddleware)
+    if settings.cors_origins:
+        if "*" in settings.cors_origins:
+            raise ValueError("YOGA_CORS_ORIGINS must list exact origins, not '*' (credentials are allowed)")
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=settings.cors_origins,
+            allow_credentials=True,
+            allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+            allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
+            expose_headers=["X-Request-ID", "Retry-After"],
+            max_age=600,
+        )
     for r in (
         health,
         auth,

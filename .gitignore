@@ -232,6 +232,7 @@ backend/storage/
 
 # Design document (local only)
 /plan.md
+/frontend_plan.md
 
 # Local-only docs: architecture, phase plan, knowledge book, test reports
 backend/local_docs/

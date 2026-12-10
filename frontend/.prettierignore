@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+**/src/api/schema.d.ts
+**/openapi.json
+**/src/styles/tokens.css
