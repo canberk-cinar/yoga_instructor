@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
-import { Button } from "../../components/Button/Button";
+import { Button, ButtonLink } from "../../components/Button/Button";
 import { Card } from "../../components/Card/Card";
 import { Tag } from "../../components/Chip/Chip";
 import { Page } from "../../components/Page/Page";
@@ -45,6 +45,10 @@ export function Portfolio() {
     );
   const p = q.data;
   const own = me?.user.user_id === p.user_id;
+  const bookable: Record<string, number> = {};
+  if ((p.place === "online" || p.place === "both") && p.price_online) bookable.online = p.price_online;
+  if ((p.place === "in_person" || p.place === "both") && p.price_in_person)
+    bookable.in_person = p.price_in_person;
 
   async function message() {
     setBusy(true);
@@ -91,9 +95,17 @@ export function Portfolio() {
               {t.trainer.message}
             </Button>
           )}
-          <Button variant="secondary" disabled>
-            {t.trainer.bookSoon}
-          </Button>
+          {!own && Object.keys(bookable).length > 0 ? (
+            <ButtonLink variant="secondary" to={`/trainers/${p.user_id}/book`}>
+              {t.trainer.book}
+            </ButtonLink>
+          ) : (
+            !own && (
+              <Button variant="secondary" disabled>
+                {t.trainer.bookSoon}
+              </Button>
+            )
+          )}
         </div>
       </section>
       {error && (
@@ -124,6 +136,21 @@ export function Portfolio() {
           <p style={{ margin: 0, whiteSpace: "pre-line" }}>{p.bio}</p>
         </Card>
       )}
+      {(p.rating_count > 0 || Object.keys(bookable).length > 0 || p.gyms.length > 0) && (
+        <Card as="section" aria-label={t.booking.bookTitle}>
+          {p.rating_avg !== null && p.rating_avg !== undefined && (
+            <strong style={{ fontWeight: 600 }}>
+              {fill(t.booking.ratingLine, { avg: p.rating_avg, count: p.rating_count, lessons: p.lessons })}
+            </strong>
+          )}
+          {Object.entries(bookable).map(([m, price]) => (
+            <span key={m}>
+              {t.booking[`mode_${m as "online"}`]} · {fill(t.booking.price, { n: price })}
+            </span>
+          ))}
+          {p.gyms.length > 0 && <span style={{ fontSize: 14 }}>{p.gyms.map((g) => g.name).join(" · ")}</span>}
+        </Card>
+      )}
       {p.certificates.length > 0 && (
         <Card as="section" aria-labelledby="cert-h">
           <h2 id="cert-h" style={{ fontSize: 20 }}>
@@ -148,6 +175,50 @@ export function Portfolio() {
           </ul>
         </Card>
       )}
+      <Reviews id={p.user_id} />
     </Page>
+  );
+}
+
+function Reviews({ id }: { id: string }) {
+  const t = useT();
+  const q = useQuery({
+    queryKey: ["reviews", id],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/trainers/{trainer_id}/reviews", { params: { path: { trainer_id: id } } })),
+  });
+  if (!q.data) return null;
+  return (
+    <Card as="section" aria-labelledby="rv-h">
+      <h2 id="rv-h" style={{ fontSize: 20 }}>
+        {t.booking.reviews}
+      </h2>
+      {q.data.items.length === 0 ? (
+        <span style={{ color: "var(--color-text-secondary)" }}>{t.booking.reviewsEmpty}</span>
+      ) : (
+        <ul
+          style={{
+            margin: 0,
+            padding: 0,
+            listStyle: "none",
+            display: "flex",
+            flexDirection: "column",
+            gap: 12,
+          }}
+        >
+          {q.data.items.map((r) => (
+            <li key={r.review_id} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span>
+                <span aria-label={fill(t.booking.star, { n: r.rating })} style={{ color: "#C99A00" }}>
+                  {"★".repeat(r.rating)}
+                </span>{" "}
+                <strong style={{ fontWeight: 600 }}>{r.author}</strong>
+              </span>
+              {r.comment && <span style={{ fontSize: 14 }}>{r.comment}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }

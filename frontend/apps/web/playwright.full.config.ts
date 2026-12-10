@@ -38,7 +38,7 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `${python} -m alembic -x db_url=${databaseUrl} upgrade head && ${python} seed_admin.py && ${python} -m uvicorn main:app --port 8765`,
+      command: `${python} -m alembic -x db_url=${databaseUrl} upgrade head && ${python} seed_admin.py && ${python} -m scripts.import_osm_gyms --from-file tests/fixtures/overpass_sample.json --city İstanbul && ${python} -m uvicorn main:app --port 8765`,
       cwd: backendDir,
       url: `${API}/api/v1/health/ready`,
       reuseExistingServer: false,

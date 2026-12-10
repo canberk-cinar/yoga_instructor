@@ -19,6 +19,9 @@ import { Onboarding } from "./routes/onboarding/Onboarding";
 import { NotFound, Placeholder } from "./routes/Placeholder";
 import { Settings } from "./routes/settings/Settings";
 import { Inbox } from "./routes/inbox/Inbox";
+import { Book } from "./routes/booking/Book";
+import { Bookings } from "./routes/booking/Bookings";
+import { TrainerHome } from "./routes/booking/TrainerHome";
 import { TrainerApplications } from "./routes/admin/TrainerApplications";
 import { Apply } from "./routes/trainer/Apply";
 import { Explore } from "./routes/trainer/Explore";
@@ -84,6 +87,8 @@ export const routes: RouteObject[] = [
       { path: "progress", element: <Progress /> },
       { path: "explore", element: <Explore /> },
       { path: "trainers/:trainerId", element: <Portfolio /> },
+      { path: "trainers/:trainerId/book", element: <Book /> },
+      { path: "bookings", element: <Bookings /> },
       { path: "admin/trainer-applications", element: <TrainerApplications /> },
       soon("live", "Canlı ders"),
       { path: "premium", element: <Premium /> },
@@ -93,7 +98,7 @@ export const routes: RouteObject[] = [
         path: "trainer",
         element: <TrainerGate />,
         children: [
-          { index: true, element: <Placeholder title="Takvim" /> },
+          { index: true, element: <TrainerHome /> },
           soon("groups", "Grup dersleri"),
           { path: "profile", element: <ProfileEdit /> },
           soon("assistant", "Ders asistanı"),

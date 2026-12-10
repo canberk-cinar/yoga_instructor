@@ -1,0 +1,6 @@
+{"version": 0.6, "osm3s": {"copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."},
+ "elements": [
+  {"type": "node", "id": 9001, "lat": 40.9871, "lon": 29.0262, "tags": {"leisure": "fitness_centre", "name": "Demir Salon Moda", "addr:street": "Moda Caddesi", "addr:housenumber": "41", "addr:suburb": "Moda", "opening_hours": "Mo-Su 06:00-23:00"}},
+  {"type": "way", "id": 9002, "center": {"lat": 40.9905, "lon": 29.0301}, "tags": {"sport": "yoga", "name": "Nefes Yoga Stüdyo", "addr:city": "İstanbul"}},
+  {"type": "node", "id": 9003, "lat": 40.9950, "lon": 29.0350, "tags": {"leisure": "sports_centre", "sport": "boxing", "name": "Atölye Box"}}
+ ]}

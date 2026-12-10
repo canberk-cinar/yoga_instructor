@@ -29,6 +29,8 @@ type Profile = {
   experience_years: number;
   place: Place;
   city: string | null;
+  price_online: number | null;
+  price_in_person: number | null;
 };
 
 /** Design: WebPortfolioEdit (basics, photo, publish). Gyms and student transformations come later. */
@@ -68,6 +70,8 @@ export function ProfileEdit() {
     experience_years: p.experience_years,
     place: p.place as Place,
     city: p.city,
+    price_online: p.price_online ?? null,
+    price_in_person: p.price_in_person ?? null,
   };
   const set = (patch: Partial<Profile>) => setDraft({ ...d, ...patch });
 
@@ -200,6 +204,26 @@ export function ProfileEdit() {
           maxLength={60}
           onChange={(e) => set({ city: e.target.value })}
         />
+        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+          <Field
+            label={t.booking.priceOnline}
+            type="number"
+            inputMode="numeric"
+            min={50}
+            max={20000}
+            value={d.price_online ?? ""}
+            onChange={(e) => set({ price_online: e.target.value ? Number(e.target.value) : null })}
+          />
+          <Field
+            label={t.booking.priceInPerson}
+            type="number"
+            inputMode="numeric"
+            min={50}
+            max={20000}
+            value={d.price_in_person ?? ""}
+            onChange={(e) => set({ price_in_person: e.target.value ? Number(e.target.value) : null })}
+          />
+        </div>
         <Segmented
           label={t.trainer.place}
           value={d.place}
@@ -240,6 +264,81 @@ export function ProfileEdit() {
           </Button>
         </div>
       </Card>
+      <GymPicker selected={p.gyms} onSaved={(out) => qc.setQueryData(["my-trainer-profile"], out)} />
     </Page>
+  );
+}
+
+type Brief = { gym_id: string; name: string; district: string | null };
+
+/** Gyms where the trainer teaches in person, searched in the OpenStreetMap-based list. */
+function GymPicker({ selected, onSaved }: { selected: Brief[]; onSaved: (out: never) => void }) {
+  const t = useT();
+  const [q, setQ] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const found = useQuery({
+    queryKey: ["gym-search", q],
+    enabled: q.trim().length >= 2,
+    queryFn: () => unwrap(api.GET("/api/v1/gyms", { params: { query: { q: q.trim(), limit: 20 } } })),
+  });
+  async function save(ids: string[]) {
+    setError(null);
+    try {
+      onSaved((await unwrap(api.PUT("/api/v1/trainer/gyms", { body: { gym_ids: ids } }))) as never);
+    } catch (err) {
+      setError(errorText(err, t.states.errorBody));
+    }
+  }
+  const ids = selected.map((g) => g.gym_id);
+  return (
+    <Card as="section" aria-labelledby="gyms-h">
+      <h2 id="gyms-h" style={{ fontSize: 20 }}>
+        {t.booking.myGyms}
+      </h2>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {selected.map((g) => (
+          <Chip key={g.gym_id} selected onClick={() => void save(ids.filter((x) => x !== g.gym_id))}>
+            {g.name} ×
+          </Chip>
+        ))}
+      </div>
+      <Field
+        label={t.booking.gymSearch}
+        hint={t.booking.gymSearchHint}
+        value={q}
+        maxLength={80}
+        onChange={(e) => setQ(e.target.value)}
+      />
+      {found.data && (
+        <ul
+          style={{
+            margin: 0,
+            padding: 0,
+            listStyle: "none",
+            display: "flex",
+            flexDirection: "column",
+            gap: 6,
+          }}
+        >
+          {found.data
+            .filter((g) => !ids.includes(g.gym_id))
+            .map((g) => (
+              <li key={g.gym_id}>
+                <Button
+                  variant="ghost"
+                  size="small"
+                  disabled={ids.length >= 10}
+                  onClick={() => void save([...ids, g.gym_id])}
+                >
+                  + {g.name}
+                  {g.district ? ` · ${g.district}` : ""}
+                </Button>
+              </li>
+            ))}
+        </ul>
+      )}
+      {error && <div role="alert">{error}</div>}
+      <span style={{ fontSize: 12, color: "var(--color-text-secondary)" }}>{t.booking.attribution}</span>
+    </Card>
   );
 }

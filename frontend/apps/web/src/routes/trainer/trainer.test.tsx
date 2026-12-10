@@ -36,6 +36,12 @@ const PROFILE = {
   has_photo: false,
   published: true,
   certificates: ["NASM CPT"],
+  price_online: 650,
+  price_in_person: null,
+  rating_avg: null,
+  rating_count: 0,
+  lessons: 0,
+  gyms: [],
 };
 const APPROVED = {
   ...ME,
@@ -177,7 +183,7 @@ describe("portfolio and messages", () => {
     expect(await screen.findByRole("heading", { level: 1, name: "Elif Kaya" })).toBeInTheDocument();
     expect(screen.getByText("Yoga · Vinyasa")).toBeInTheDocument();
     expect(screen.getByText("NASM CPT")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Randevu yakında" })).toBeDisabled();
+    expect(screen.getByRole("link", { name: "Randevu al" })).toHaveAttribute("href", "/trainers/t1/book");
 
     await user.click(screen.getByRole("button", { name: "Mesaj gönder" }));
     expect(await screen.findByText("Henüz mesaj yok. İlk mesajı sen yaz.")).toBeInTheDocument();
@@ -196,7 +202,7 @@ describe("portfolio and messages", () => {
         return new URL(req.url).searchParams.get("branch") === "kuvvet" ? [] : [PROFILE];
       },
     });
-    renderRoute("/explore");
+    renderRoute("/explore?tab=trainers");
     const user = userEvent.setup();
     expect(await screen.findByRole("link", { name: "Elif Kaya" })).toHaveAttribute("href", "/trainers/t1");
     await user.click(screen.getByRole("button", { name: "Kuvvet" }));

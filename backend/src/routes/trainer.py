@@ -10,8 +10,11 @@ from fastapi import APIRouter, File, Form, UploadFile, status
 
 from src.auth.dependencies import CurrentUser
 from src.config import get_settings
+from src.database.db_services import booking as booking_db
+from src.database.db_services import gyms as gyms_db
 from src.database.db_services import trainer as trainer_db
 from src.routes.deps import DbDep, StorageDep, rate_limit
+from src.schemas.booking import AvailabilityIn, AvailabilityOut, GymBrief, TrainerGymsIn, WeeklySlot
 from src.schemas.trainer import (
     ApplicationIn,
     DocKind,
@@ -49,6 +52,8 @@ async def profile_out(db: Any, user_id: uuid.UUID) -> TrainerProfileOut:
     out = TrainerProfileOut.model_validate(prof)
     out.has_photo = prof.photo_key is not None
     out.certificates = [c.title for c in await trainer_db.certificates(db, user_id)]
+    out.rating_avg, out.rating_count, out.lessons = await booking_db.rating_summary(db, user_id)
+    out.gyms = [GymBrief(gym_id=g.gym_id, name=g.name, district=g.district) for g in await gyms_db.gyms_of(db, user_id)]
     return out
 
 
@@ -159,4 +164,35 @@ async def set_photo(
     key = f"{trainer_db.document_prefix(user.user_id)}/photo.jpg"
     await anyio.to_thread.run_sync(storage.put, key, clean.data)
     await trainer_db.update_profile(db, user.user_id, {"photo_key": key})
+    return await profile_out(db, user.user_id)
+
+
+async def _own_profile(db, user_id: uuid.UUID):
+    prof = await trainer_db.profile(db, user_id)
+    if prof is None:
+        raise NotFoundError("No trainer profile")
+    return prof
+
+
+@router.get("/availability", response_model=AvailabilityOut)
+async def my_availability(user: CurrentUser, db: DbDep) -> AvailabilityOut:
+    await _own_profile(db, user.user_id)
+    return AvailabilityOut(
+        slots=[WeeklySlot(weekday=w, minute=m) for w, m in sorted(await booking_db.weekly(db, user.user_id))]
+    )
+
+
+@router.put("/availability", response_model=AvailabilityOut)
+async def set_availability(user: CurrentUser, db: DbDep, req: AvailabilityIn) -> AvailabilityOut:
+    """The weekly grid of lesson starts (Istanbul time); repeats every week. Existing bookings stay."""
+    await _own_profile(db, user.user_id)
+    await booking_db.set_weekly(db, user.user_id, {(s.weekday, s.minute) for s in req.slots})
+    return await my_availability(user, db)
+
+
+@router.put("/gyms", response_model=TrainerProfileOut)
+async def set_gyms(user: CurrentUser, db: DbDep, req: TrainerGymsIn) -> TrainerProfileOut:
+    """Gyms where the trainer teaches in person (from the OpenStreetMap-based list)."""
+    await _own_profile(db, user.user_id)
+    await gyms_db.set_trainer_gyms(db, user.user_id, req.gym_ids)
     return await profile_out(db, user.user_id)

@@ -3,15 +3,22 @@
 from __future__ import annotations
 
 import uuid
+from datetime import UTC, date, datetime, timedelta
 
 import anyio
 from fastapi import APIRouter, Query, Response
 
 from src.auth.dependencies import CurrentUser
+from src.database.db_services import booking as booking_db
+from src.database.db_services import gyms as gyms_db
 from src.database.db_services import trainer as trainer_db
+from src.database.db_services import user as user_db
+from src.routes.bookings import short_name
 from src.routes.deps import DbDep, StorageDep
 from src.routes.trainer import profile_out
+from src.schemas.booking import GymBrief, ReviewOut, ReviewsOut, SlotOut, SlotsOut
 from src.schemas.trainer import TrainerProfileOut
+from src.services.booking import LESSON_MINUTES, TZ, modes_for, open_slots, slot_start
 from src.services.trainers import unknown_branches
 from src.shared.errors import InvalidRequestError, NotFoundError
 
@@ -57,3 +64,38 @@ async def trainer_photo(user: CurrentUser, db: DbDep, storage: StorageDep, train
     except FileNotFoundError:  # a row whose file is gone (restored backup, moved storage): no photo
         raise NotFoundError("No photo") from None
     return Response(data, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=300"})
+
+
+@router.get("/{trainer_id}/slots", response_model=SlotsOut)
+async def trainer_slots(
+    user: CurrentUser,
+    db: DbDep,
+    trainer_id: uuid.UUID,
+    start: date | None = None,
+    days: int = Query(default=7, ge=1, le=14),
+) -> SlotsOut:
+    """Open lesson times (Istanbul wall time, returned in UTC) for a week; `taken` ones are shown crossed out."""
+    prof = await _visible(db, user.user_id, trainer_id)
+    now = datetime.now(UTC)
+    first = start or now.astimezone(TZ).date()
+    window = (slot_start(first, 0), slot_start(first + timedelta(days=days), 0))
+    slots = open_slots(
+        await booking_db.weekly(db, trainer_id), first, days, await booking_db.taken(db, trainer_id, *window), now
+    )
+    gyms = [GymBrief(gym_id=g.gym_id, name=g.name, district=g.district) for g in await gyms_db.gyms_of(db, trainer_id)]
+    return SlotsOut(
+        modes=modes_for(prof.place, prof.price_online, prof.price_in_person), minutes=LESSON_MINUTES,
+        slots=[SlotOut(starts_at=s.starts_at, taken=s.taken) for s in slots], gyms=gyms,
+    )  # fmt: skip
+
+
+@router.get("/{trainer_id}/reviews", response_model=ReviewsOut)
+async def trainer_reviews(user: CurrentUser, db: DbDep, trainer_id: uuid.UUID) -> ReviewsOut:
+    await _visible(db, user.user_id, trainer_id)
+    avg, count, lessons = await booking_db.rating_summary(db, trainer_id)
+    items = []
+    for r in await booking_db.reviews_of(db, trainer_id):
+        author = await user_db.get_by_id(db, r.member_id)
+        items.append(ReviewOut(review_id=r.review_id, rating=r.rating, comment=r.comment,
+                               author=short_name(author.display_name if author else None), created_at=r.created_at))  # fmt: skip
+    return ReviewsOut(average=avg, count=count, lessons=lessons, items=items)

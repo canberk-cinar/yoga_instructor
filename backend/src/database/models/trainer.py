@@ -106,6 +106,9 @@ class TrainerProfile(Base):
     city: Mapped[str | None] = mapped_column(String(60))
     photo_key: Mapped[str | None] = mapped_column(String(200))
     published: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    # Lesson prices in whole TRY (W6b); None = that kind of lesson is not offered
+    price_online: Mapped[int | None] = mapped_column(Integer)
+    price_in_person: Mapped[int | None] = mapped_column(Integer)
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()

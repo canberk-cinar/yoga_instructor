@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from src.schemas.booking import GymBrief
+
 Place = Literal["online", "in_person", "both"]
 DocKind = Literal["id_front", "id_back", "certificate"]
 
@@ -63,6 +65,12 @@ class TrainerProfileOut(BaseModel):
     has_photo: bool = False
     published: bool
     certificates: list[str] = []
+    price_online: int | None = None
+    price_in_person: int | None = None
+    rating_avg: float | None = None
+    rating_count: int = 0
+    lessons: int = 0
+    gyms: list[GymBrief] = []
 
 
 class TrainerProfileIn(BaseModel):
@@ -74,6 +82,8 @@ class TrainerProfileIn(BaseModel):
     place: Place | None = None
     city: str | None = Field(default=None, max_length=60)
     published: bool | None = None
+    price_online: int | None = Field(default=None, ge=50, le=20000)
+    price_in_person: int | None = Field(default=None, ge=50, le=20000)
 
 
 class ApplicationAdminOut(BaseModel):

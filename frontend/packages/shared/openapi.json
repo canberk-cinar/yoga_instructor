@@ -963,6 +963,39 @@
         "title": "AssetOut",
         "type": "object"
       },
+      "AvailabilityIn": {
+        "properties": {
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklySlot"
+            },
+            "maxItems": 168,
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slots"
+        ],
+        "title": "AvailabilityIn",
+        "type": "object"
+      },
+      "AvailabilityOut": {
+        "properties": {
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/WeeklySlot"
+            },
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slots"
+        ],
+        "title": "AvailabilityOut",
+        "type": "object"
+      },
       "Body_set_photo_api_v1_trainer_profile_photo_put": {
         "properties": {
           "file": {
@@ -1046,6 +1079,192 @@
         "title": "Body_upload_photo_api_v1_progress_photos_post",
         "type": "object"
       },
+      "BookingIn": {
+        "properties": {
+          "accept_policy": {
+            "const": true,
+            "title": "Accept Policy",
+            "type": "boolean"
+          },
+          "gym_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gym Id"
+          },
+          "mode": {
+            "enum": [
+              "online",
+              "in_person"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "share_program": {
+            "default": false,
+            "title": "Share Program",
+            "type": "boolean"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "trainer_id": {
+            "format": "uuid",
+            "title": "Trainer Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trainer_id",
+          "starts_at",
+          "mode",
+          "accept_policy"
+        ],
+        "title": "BookingIn",
+        "type": "object"
+      },
+      "BookingOut": {
+        "properties": {
+          "booking_id": {
+            "format": "uuid",
+            "title": "Booking Id",
+            "type": "string"
+          },
+          "can_review": {
+            "title": "Can Review",
+            "type": "boolean"
+          },
+          "canceled_by": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Canceled By"
+          },
+          "ended": {
+            "title": "Ended",
+            "type": "boolean"
+          },
+          "free_cancel": {
+            "title": "Free Cancel",
+            "type": "boolean"
+          },
+          "gym": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GymBrief"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "other_id": {
+            "format": "uuid",
+            "title": "Other Id",
+            "type": "string"
+          },
+          "other_name": {
+            "title": "Other Name",
+            "type": "string"
+          },
+          "price": {
+            "title": "Price",
+            "type": "integer"
+          },
+          "role": {
+            "enum": [
+              "member",
+              "trainer"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "shared_summary": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shared Summary"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "booking_id",
+          "role",
+          "other_id",
+          "other_name",
+          "mode",
+          "gym",
+          "starts_at",
+          "minutes",
+          "price",
+          "status",
+          "note",
+          "shared_summary",
+          "canceled_by",
+          "free_cancel",
+          "ended",
+          "can_review"
+        ],
+        "title": "BookingOut",
+        "type": "object"
+      },
       "CancelIn": {
         "properties": {
           "audience": {
@@ -1059,6 +1278,24 @@
           }
         },
         "title": "CancelIn",
+        "type": "object"
+      },
+      "CancelOut": {
+        "properties": {
+          "booking": {
+            "$ref": "#/components/schemas/BookingOut"
+          },
+          "late": {
+            "description": "Canceled by the member less than 24 hours before the start",
+            "title": "Late",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "booking",
+          "late"
+        ],
+        "title": "CancelOut",
         "type": "object"
       },
       "ChangePasswordIn": {
@@ -2331,6 +2568,217 @@
           "count"
         ],
         "title": "GuardCount",
+        "type": "object"
+      },
+      "GymBrief": {
+        "properties": {
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "gym_id": {
+            "format": "uuid",
+            "title": "Gym Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "gym_id",
+          "name",
+          "district"
+        ],
+        "title": "GymBrief",
+        "type": "object"
+      },
+      "GymDetailOut": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "attribution": {
+            "default": "© OpenStreetMap katkıcıları (ODbL)",
+            "title": "Attribution",
+            "type": "string"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "gym_id": {
+            "format": "uuid",
+            "title": "Gym Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "object"
+          },
+          "trainer_ids": {
+            "default": [],
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Trainer Ids",
+            "type": "array"
+          },
+          "trainers": {
+            "default": 0,
+            "title": "Trainers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "gym_id",
+          "name",
+          "kind",
+          "address",
+          "district",
+          "city",
+          "lat",
+          "lon",
+          "tags"
+        ],
+        "title": "GymDetailOut",
+        "type": "object"
+      },
+      "GymOut": {
+        "properties": {
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City"
+          },
+          "district": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "District"
+          },
+          "gym_id": {
+            "format": "uuid",
+            "title": "Gym Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "tags": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "object"
+          },
+          "trainers": {
+            "default": 0,
+            "title": "Trainers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "gym_id",
+          "name",
+          "kind",
+          "address",
+          "district",
+          "city",
+          "lat",
+          "lon",
+          "tags"
+        ],
+        "title": "GymOut",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -3822,73 +4270,6 @@
         "title": "ResetPasswordIn",
         "type": "object"
       },
-      "ReviewIn": {
-        "properties": {
-          "mood": {
-            "anyOf": [
-              {
-                "enum": [
-                  "great",
-                  "ok",
-                  "tired"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Mood"
-          },
-          "pain_areas": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 4,
-            "title": "Pain Areas",
-            "type": "array"
-          },
-          "rpe": {
-            "maximum": 10.0,
-            "minimum": 1.0,
-            "title": "Rpe",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "rpe"
-        ],
-        "title": "ReviewIn",
-        "type": "object"
-      },
-      "ReviewOut": {
-        "properties": {
-          "adjustment": {
-            "title": "Adjustment",
-            "type": "string"
-          },
-          "feedback": {
-            "title": "Feedback",
-            "type": "string"
-          },
-          "pain_needs_consent": {
-            "description": "Pain areas were sent without the health consent and not stored",
-            "title": "Pain Needs Consent",
-            "type": "boolean"
-          },
-          "workout": {
-            "$ref": "#/components/schemas/WorkoutOut"
-          }
-        },
-        "required": [
-          "workout",
-          "feedback",
-          "adjustment",
-          "pain_needs_consent"
-        ],
-        "title": "ReviewOut",
-        "type": "object"
-      },
       "ReviewResultOut": {
         "properties": {
           "engine_reloaded": {
@@ -3926,6 +4307,44 @@
         ],
         "title": "ReviewStatus",
         "type": "string"
+      },
+      "ReviewsOut": {
+        "properties": {
+          "average": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average"
+          },
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/src__schemas__booking__ReviewOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "lessons": {
+            "title": "Lessons",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "average",
+          "count",
+          "lessons",
+          "items"
+        ],
+        "title": "ReviewsOut",
+        "type": "object"
       },
       "RuleDecisionIn": {
         "description": "Edits a reviewer makes together with the decision; omitted fields stay as they are.",
@@ -4271,6 +4690,63 @@
         "title": "SetIn",
         "type": "object"
       },
+      "SlotOut": {
+        "properties": {
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "taken": {
+            "title": "Taken",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "starts_at",
+          "taken"
+        ],
+        "title": "SlotOut",
+        "type": "object"
+      },
+      "SlotsOut": {
+        "properties": {
+          "gyms": {
+            "items": {
+              "$ref": "#/components/schemas/GymBrief"
+            },
+            "title": "Gyms",
+            "type": "array"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "modes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Offered lesson modes and their prices (TRY)",
+            "title": "Modes",
+            "type": "object"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/SlotOut"
+            },
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "modes",
+          "minutes",
+          "slots",
+          "gyms"
+        ],
+        "title": "SlotsOut",
+        "type": "object"
+      },
       "StartConversationIn": {
         "properties": {
           "trainer_id": {
@@ -4451,6 +4927,24 @@
         "title": "TokenOut",
         "type": "object"
       },
+      "TrainerGymsIn": {
+        "properties": {
+          "gym_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "title": "Gym Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "gym_ids"
+        ],
+        "title": "TrainerGymsIn",
+        "type": "object"
+      },
       "TrainerProfileIn": {
         "properties": {
           "bio": {
@@ -4547,6 +5041,32 @@
             ],
             "title": "Place"
           },
+          "price_in_person": {
+            "anyOf": [
+              {
+                "maximum": 20000.0,
+                "minimum": 50.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price In Person"
+          },
+          "price_online": {
+            "anyOf": [
+              {
+                "maximum": 20000.0,
+                "minimum": 50.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Online"
+          },
           "published": {
             "anyOf": [
               {
@@ -4602,6 +5122,14 @@
             "title": "Experience Years",
             "type": "integer"
           },
+          "gyms": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/GymBrief"
+            },
+            "title": "Gyms",
+            "type": "array"
+          },
           "has_photo": {
             "default": false,
             "title": "Has Photo",
@@ -4611,13 +5139,56 @@
             "title": "Headline",
             "type": "string"
           },
+          "lessons": {
+            "default": 0,
+            "title": "Lessons",
+            "type": "integer"
+          },
           "place": {
             "title": "Place",
             "type": "string"
           },
+          "price_in_person": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price In Person"
+          },
+          "price_online": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Online"
+          },
           "published": {
             "title": "Published",
             "type": "boolean"
+          },
+          "rating_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rating Avg"
+          },
+          "rating_count": {
+            "default": 0,
+            "title": "Rating Count",
+            "type": "integer"
           },
           "user_id": {
             "format": "uuid",
@@ -5030,6 +5601,30 @@
         "title": "WeekOut",
         "type": "object"
       },
+      "WeeklySlot": {
+        "properties": {
+          "minute": {
+            "description": "Minutes after midnight, Istanbul time",
+            "maximum": 1439.0,
+            "minimum": 0.0,
+            "title": "Minute",
+            "type": "integer"
+          },
+          "weekday": {
+            "description": "0 = Monday",
+            "maximum": 6.0,
+            "minimum": 0.0,
+            "title": "Weekday",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "weekday",
+          "minute"
+        ],
+        "title": "WeeklySlot",
+        "type": "object"
+      },
       "WorkoutIn": {
         "properties": {
           "finished_at": {
@@ -5221,6 +5816,75 @@
           "current"
         ],
         "title": "SessionOut",
+        "type": "object"
+      },
+      "src__schemas__booking__ReviewIn": {
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 600,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "rating": {
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Rating",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rating"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "src__schemas__booking__ReviewOut": {
+        "properties": {
+          "author": {
+            "title": "Author",
+            "type": "string"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "rating": {
+            "title": "Rating",
+            "type": "integer"
+          },
+          "review_id": {
+            "format": "uuid",
+            "title": "Review Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "review_id",
+          "rating",
+          "comment",
+          "author",
+          "created_at"
+        ],
+        "title": "ReviewOut",
         "type": "object"
       },
       "src__schemas__document__DocumentOut": {
@@ -5484,6 +6148,73 @@
           "reps"
         ],
         "title": "RecordOut",
+        "type": "object"
+      },
+      "src__schemas__training__ReviewIn": {
+        "properties": {
+          "mood": {
+            "anyOf": [
+              {
+                "enum": [
+                  "great",
+                  "ok",
+                  "tired"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mood"
+          },
+          "pain_areas": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Pain Areas",
+            "type": "array"
+          },
+          "rpe": {
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Rpe",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rpe"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
+      "src__schemas__training__ReviewOut": {
+        "properties": {
+          "adjustment": {
+            "title": "Adjustment",
+            "type": "string"
+          },
+          "feedback": {
+            "title": "Feedback",
+            "type": "string"
+          },
+          "pain_needs_consent": {
+            "description": "Pain areas were sent without the health consent and not stored",
+            "title": "Pain Needs Consent",
+            "type": "boolean"
+          },
+          "workout": {
+            "$ref": "#/components/schemas/WorkoutOut"
+          }
+        },
+        "required": [
+          "workout",
+          "feedback",
+          "adjustment",
+          "pain_needs_consent"
+        ],
+        "title": "ReviewOut",
         "type": "object"
       },
       "src__schemas__training__SessionOut": {
@@ -6511,6 +7242,311 @@
         ]
       }
     },
+    "/api/v1/bookings": {
+      "get": {
+        "operationId": "my_bookings_api_v1_bookings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "default": "member",
+              "enum": [
+                "member",
+                "trainer"
+              ],
+              "title": "Role",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/BookingOut"
+                  },
+                  "title": "Response My Bookings Api V1 Bookings Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Bookings",
+        "tags": [
+          "bookings"
+        ]
+      },
+      "post": {
+        "description": "A lesson request at one of the trainer's open weekly times. The trainer confirms it.",
+        "operationId": "request_booking_api_v1_bookings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BookingIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Booking",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{booking_id}/accept": {
+      "post": {
+        "operationId": "accept_api_v1_bookings__booking_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Accept",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{booking_id}/cancel": {
+      "post": {
+        "description": "Either side cancels a request or a confirmed lesson before it starts. A member's cancellation\nwithin 24 hours is recorded as late (it matters once payments exist).",
+        "operationId": "cancel_api_v1_bookings__booking_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{booking_id}/decline": {
+      "post": {
+        "operationId": "decline_api_v1_bookings__booking_id__decline_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BookingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Decline",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
+    "/api/v1/bookings/{booking_id}/review": {
+      "post": {
+        "description": "Only the member of a lesson that took place, once.",
+        "operationId": "review_api_v1_bookings__booking_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/src__schemas__booking__ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/src__schemas__booking__ReviewOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review",
+        "tags": [
+          "bookings"
+        ]
+      }
+    },
     "/api/v1/catalog": {
       "get": {
         "description": "Public and static per release: cacheable for an hour.",
@@ -7497,6 +8533,161 @@
         "summary": "Send Feedback",
         "tags": [
           "feedback"
+        ]
+      }
+    },
+    "/api/v1/gyms": {
+      "get": {
+        "operationId": "list_gyms_api_v1_gyms_get",
+        "parameters": [
+          {
+            "description": "south,west,north,east",
+            "in": "query",
+            "name": "bbox",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "south,west,north,east",
+              "title": "Bbox"
+            }
+          },
+          {
+            "in": "query",
+            "name": "city",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "City"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 200,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GymOut"
+                  },
+                  "title": "Response List Gyms Api V1 Gyms Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Gyms",
+        "tags": [
+          "gyms"
+        ]
+      }
+    },
+    "/api/v1/gyms/{gym_id}": {
+      "get": {
+        "operationId": "get_gym_api_v1_gyms__gym_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "gym_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Gym Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GymDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Gym",
+        "tags": [
+          "gyms"
         ]
       }
     },
@@ -9697,6 +10888,124 @@
         ]
       }
     },
+    "/api/v1/trainer/availability": {
+      "get": {
+        "operationId": "my_availability_api_v1_trainer_availability_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Availability",
+        "tags": [
+          "trainer"
+        ]
+      },
+      "put": {
+        "description": "The weekly grid of lesson starts (Istanbul time); repeats every week. Existing bookings stay.",
+        "operationId": "set_availability_api_v1_trainer_availability_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilityIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Availability",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/gyms": {
+      "put": {
+        "description": "Gyms where the trainer teaches in person (from the OpenStreetMap-based list).",
+        "operationId": "set_gyms_api_v1_trainer_gyms_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainerGymsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainerProfileOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Gyms",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
     "/api/v1/trainer/profile": {
       "get": {
         "operationId": "my_profile_api_v1_trainer_profile_get",
@@ -10029,6 +11338,132 @@
         ]
       }
     },
+    "/api/v1/trainers/{trainer_id}/reviews": {
+      "get": {
+        "operationId": "trainer_reviews_api_v1_trainers__trainer_id__reviews_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trainer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trainer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Trainer Reviews",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainers/{trainer_id}/slots": {
+      "get": {
+        "description": "Open lesson times (Istanbul wall time, returned in UTC) for a week; `taken` ones are shown crossed out.",
+        "operationId": "trainer_slots_api_v1_trainers__trainer_id__slots_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "trainer_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Trainer Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 14,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SlotsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Trainer Slots",
+        "tags": [
+          "trainer"
+        ]
+      }
+    },
     "/api/v1/users/{user_id}/consents": {
       "get": {
         "operationId": "consent_status_api_v1_users__user_id__consents_get",
@@ -10297,7 +11732,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReviewIn"
+                "$ref": "#/components/schemas/src__schemas__training__ReviewIn"
               }
             }
           },
@@ -10308,7 +11743,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ReviewOut"
+                  "$ref": "#/components/schemas/src__schemas__training__ReviewOut"
                 }
               }
             },

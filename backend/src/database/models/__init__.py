@@ -3,6 +3,7 @@
 from src.database.models.account import AuthCode, UserProfile
 from src.database.models.asset import Asset, ChunkAsset
 from src.database.models.billing import Subscription
+from src.database.models.booking import Availability, Booking, Gym, Review, TrainerGym
 from src.database.models.chunk import Chunk
 from src.database.models.document import Document
 from src.database.models.embedding import ChunkEmbedding
@@ -36,7 +37,9 @@ __all__ = [
     "Asset",
     "AssetKind",
     "AuthCode",
+    "Availability",
     "BodyMetric",
+    "Booking",
     "ChatThread",
     "Chunk",
     "ChunkAsset",
@@ -53,6 +56,7 @@ __all__ = [
     "Feedback",
     "GlossaryAlias",
     "GlossaryTerm",
+    "Gym",
     "LLMRequestLog",
     "Message",
     "Notification",
@@ -62,6 +66,7 @@ __all__ = [
     "ProgressPhoto",
     "RateLimitHit",
     "RefreshToken",
+    "Review",
     "ReviewDecision",
     "ReviewDecisionKind",
     "ReviewStatus",
@@ -70,6 +75,7 @@ __all__ = [
     "Subscription",
     "TrainerApplication",
     "TrainerDocument",
+    "TrainerGym",
     "TrainerProfile",
     "TurnEvent",
     "User",

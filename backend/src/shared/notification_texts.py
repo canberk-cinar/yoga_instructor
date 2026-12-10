@@ -51,3 +51,39 @@ def trainer_rejected(reason: str | None) -> dict[str, str]:
     if reason:
         body += f" Not: {reason}"
     return {"type": "system", "title": "Hoca başvurun sonuçlandı", "body": body, "link": "/trainer"}
+
+
+def _when(at: datetime) -> str:
+    from zoneinfo import ZoneInfo
+
+    return at.astimezone(ZoneInfo("Europe/Istanbul")).strftime("%d.%m.%Y %H:%M")
+
+
+def booking_requested(member: str, at: datetime, mode: str) -> dict[str, str]:
+    kind = "online" if mode == "online" else "salonda"
+    return {
+        "type": "booking",
+        "title": f"Yeni randevu talebi · {member}",
+        "body": f"{_when(at)} · {kind}. Onaylamak ya da reddetmek için takvimine bak.",
+        "link": "/trainer",
+        "action": "Talebi aç",
+    }
+
+
+def booking_decided(trainer: str, at: datetime, accepted: bool) -> dict[str, str]:
+    if accepted:
+        return {"type": "booking", "title": "Randevun onaylandı", "body": f"{_when(at)} · {trainer}.",
+                "link": "/bookings", "action": "Randevularım"}  # fmt: skip
+    return {"type": "booking", "title": "Randevu talebin onaylanmadı",
+            "body": f"{trainer}, {_when(at)} için talebini kabul edemedi. Başka bir saat seçebilirsin.",
+            "link": "/bookings"}  # fmt: skip
+
+
+def booking_canceled(by: str, at: datetime, for_trainer: bool) -> dict[str, str]:
+    return {"type": "booking", "title": "Randevu iptal edildi", "body": f"{by}, {_when(at)} dersini iptal etti.",
+            "link": "/trainer" if for_trainer else "/bookings"}  # fmt: skip
+
+
+def review_received(rating: int) -> dict[str, str]:
+    return {"type": "booking", "title": f"Yeni değerlendirme · {rating}/5", "body": "Bir öğrencin dersini değerlendirdi.",
+            "link": "/trainer/profile"}  # fmt: skip

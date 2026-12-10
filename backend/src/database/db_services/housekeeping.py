@@ -15,6 +15,7 @@ from src.config import get_settings
 from src.database.db import SessionLocal
 from src.database.db_services import auth_code as auth_code_db
 from src.database.db_services import billing as billing_db
+from src.database.db_services import booking as booking_db
 from src.database.db_services import monitoring as monitoring_db
 from src.database.db_services import notifications as notification_db
 from src.database.db_services import rate_limit as rate_limit_db
@@ -76,6 +77,11 @@ async def purge_trainer_documents(storage: PrivateStorage | None) -> int:
     return len(keys)
 
 
+async def complete_bookings() -> int:
+    async with SessionLocal() as db:
+        return await booking_db.complete_ended(db)
+
+
 async def run_once(storage: PrivateStorage | None = None) -> dict[str, int]:
     """Run every purge; returns rows removed per job (-1 for a job that failed). Without `storage`
     the file side of document purges is skipped (rows still go)."""
@@ -92,6 +98,7 @@ async def run_once(storage: PrivateStorage | None = None) -> dict[str, int]:
         "notifications": _purge_notifications,
         "trial_notices": notify_trials_ending,
         "trainer_documents": trainer_documents,
+        "bookings": complete_bookings,
     }
     removed: dict[str, int] = {}
     for name, job in jobs.items():

@@ -341,6 +341,102 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/bookings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Bookings */
+        get: operations["my_bookings_api_v1_bookings_get"];
+        put?: never;
+        /**
+         * Request Booking
+         * @description A lesson request at one of the trainer's open weekly times. The trainer confirms it.
+         */
+        post: operations["request_booking_api_v1_bookings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept */
+        post: operations["accept_api_v1_bookings__booking_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel
+         * @description Either side cancels a request or a confirmed lesson before it starts. A member's cancellation
+         *     within 24 hours is recorded as late (it matters once payments exist).
+         */
+        post: operations["cancel_api_v1_bookings__booking_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline */
+        post: operations["decline_api_v1_bookings__booking_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bookings/{booking_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review
+         * @description Only the member of a lesson that took place, once.
+         */
+        post: operations["review_api_v1_bookings__booking_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog": {
         parameters: {
             query?: never;
@@ -641,6 +737,40 @@ export interface paths {
         put?: never;
         /** Send Feedback */
         post: operations["send_feedback_api_v1_feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gyms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Gyms */
+        get: operations["list_gyms_api_v1_gyms_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/gyms/{gym_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Gym */
+        get: operations["get_gym_api_v1_gyms__gym_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1525,6 +1655,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trainer/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Availability */
+        get: operations["my_availability_api_v1_trainer_availability_get"];
+        /**
+         * Set Availability
+         * @description The weekly grid of lesson starts (Istanbul time); repeats every week. Existing bookings stay.
+         */
+        put: operations["set_availability_api_v1_trainer_availability_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/gyms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Gyms
+         * @description Gyms where the trainer teaches in person (from the OpenStreetMap-based list).
+         */
+        put: operations["set_gyms_api_v1_trainer_gyms_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trainer/profile": {
         parameters: {
             query?: never;
@@ -1626,6 +1797,43 @@ export interface paths {
         };
         /** Trainer Photo */
         get: operations["trainer_photo_api_v1_trainers__trainer_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers/{trainer_id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trainer Reviews */
+        get: operations["trainer_reviews_api_v1_trainers__trainer_id__reviews_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainers/{trainer_id}/slots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Trainer Slots
+         * @description Open lesson times (Istanbul wall time, returned in UTC) for a week; `taken` ones are shown crossed out.
+         */
+        get: operations["trainer_slots_api_v1_trainers__trainer_id__slots_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2071,6 +2279,16 @@ export interface components {
             /** Width */
             width: number | null;
         };
+        /** AvailabilityIn */
+        AvailabilityIn: {
+            /** Slots */
+            slots: components["schemas"]["WeeklySlot"][];
+        };
+        /** AvailabilityOut */
+        AvailabilityOut: {
+            /** Slots */
+            slots: components["schemas"]["WeeklySlot"][];
+        };
         /** Body_set_photo_api_v1_trainer_profile_photo_put */
         Body_set_photo_api_v1_trainer_profile_photo_put: {
             /**
@@ -2113,6 +2331,84 @@ export interface components {
              */
             taken_on: string;
         };
+        /** BookingIn */
+        BookingIn: {
+            /**
+             * Accept Policy
+             * @constant
+             */
+            accept_policy: true;
+            /** Gym Id */
+            gym_id?: string | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "online" | "in_person";
+            /** Note */
+            note?: string | null;
+            /**
+             * Share Program
+             * @default false
+             */
+            share_program: boolean;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Trainer Id
+             * Format: uuid
+             */
+            trainer_id: string;
+        };
+        /** BookingOut */
+        BookingOut: {
+            /**
+             * Booking Id
+             * Format: uuid
+             */
+            booking_id: string;
+            /** Can Review */
+            can_review: boolean;
+            /** Canceled By */
+            canceled_by: string | null;
+            /** Ended */
+            ended: boolean;
+            /** Free Cancel */
+            free_cancel: boolean;
+            gym: components["schemas"]["GymBrief"] | null;
+            /** Minutes */
+            minutes: number;
+            /** Mode */
+            mode: string;
+            /** Note */
+            note: string | null;
+            /**
+             * Other Id
+             * Format: uuid
+             */
+            other_id: string;
+            /** Other Name */
+            other_name: string;
+            /** Price */
+            price: number;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "member" | "trainer";
+            /** Shared Summary */
+            shared_summary: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Status */
+            status: string;
+        };
         /** CancelIn */
         CancelIn: {
             /**
@@ -2121,6 +2417,15 @@ export interface components {
              * @enum {string}
              */
             audience: "member" | "trainer";
+        };
+        /** CancelOut */
+        CancelOut: {
+            booking: components["schemas"]["BookingOut"];
+            /**
+             * Late
+             * @description Canceled by the member less than 24 hours before the start
+             */
+            late: boolean;
         };
         /** ChangePasswordIn */
         ChangePasswordIn: {
@@ -2604,6 +2909,90 @@ export interface components {
             source: string;
             /** Status */
             status: string;
+        };
+        /** GymBrief */
+        GymBrief: {
+            /** District */
+            district: string | null;
+            /**
+             * Gym Id
+             * Format: uuid
+             */
+            gym_id: string;
+            /** Name */
+            name: string;
+        };
+        /** GymDetailOut */
+        GymDetailOut: {
+            /** Address */
+            address: string | null;
+            /**
+             * Attribution
+             * @default © OpenStreetMap katkıcıları (ODbL)
+             */
+            attribution: string;
+            /** City */
+            city: string | null;
+            /** District */
+            district: string | null;
+            /**
+             * Gym Id
+             * Format: uuid
+             */
+            gym_id: string;
+            /** Kind */
+            kind: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Name */
+            name: string;
+            /** Tags */
+            tags: {
+                [key: string]: string;
+            };
+            /**
+             * Trainer Ids
+             * @default []
+             */
+            trainer_ids: string[];
+            /**
+             * Trainers
+             * @default 0
+             */
+            trainers: number;
+        };
+        /** GymOut */
+        GymOut: {
+            /** Address */
+            address: string | null;
+            /** City */
+            city: string | null;
+            /** District */
+            district: string | null;
+            /**
+             * Gym Id
+             * Format: uuid
+             */
+            gym_id: string;
+            /** Kind */
+            kind: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Name */
+            name: string;
+            /** Tags */
+            tags: {
+                [key: string]: string;
+            };
+            /**
+             * Trainers
+             * @default 0
+             */
+            trainers: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -3153,28 +3542,6 @@ export interface components {
             /** Token */
             token: string;
         };
-        /** ReviewIn */
-        ReviewIn: {
-            /** Mood */
-            mood?: ("great" | "ok" | "tired") | null;
-            /** Pain Areas */
-            pain_areas?: string[];
-            /** Rpe */
-            rpe: number;
-        };
-        /** ReviewOut */
-        ReviewOut: {
-            /** Adjustment */
-            adjustment: string;
-            /** Feedback */
-            feedback: string;
-            /**
-             * Pain Needs Consent
-             * @description Pain areas were sent without the health consent and not stored
-             */
-            pain_needs_consent: boolean;
-            workout: components["schemas"]["WorkoutOut"];
-        };
         /** ReviewResultOut */
         ReviewResultOut: {
             /** Engine Reloaded */
@@ -3191,6 +3558,17 @@ export interface components {
          * @enum {string}
          */
         ReviewStatus: "pending" | "approved" | "rejected" | "needs_changes";
+        /** ReviewsOut */
+        ReviewsOut: {
+            /** Average */
+            average: number | null;
+            /** Count */
+            count: number;
+            /** Items */
+            items: components["schemas"]["src__schemas__booking__ReviewOut"][];
+            /** Lessons */
+            lessons: number;
+        };
         /**
          * RuleDecisionIn
          * @description Edits a reviewer makes together with the decision; omitted fields stay as they are.
@@ -3311,6 +3689,32 @@ export interface components {
             /** Set No */
             set_no: number;
         };
+        /** SlotOut */
+        SlotOut: {
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Taken */
+            taken: boolean;
+        };
+        /** SlotsOut */
+        SlotsOut: {
+            /** Gyms */
+            gyms: components["schemas"]["GymBrief"][];
+            /** Minutes */
+            minutes: number;
+            /**
+             * Modes
+             * @description Offered lesson modes and their prices (TRY)
+             */
+            modes: {
+                [key: string]: number;
+            };
+            /** Slots */
+            slots: components["schemas"]["SlotOut"][];
+        };
         /** StartConversationIn */
         StartConversationIn: {
             /**
@@ -3395,6 +3799,11 @@ export interface components {
              */
             token_type: "bearer";
         };
+        /** TrainerGymsIn */
+        TrainerGymsIn: {
+            /** Gym Ids */
+            gym_ids: string[];
+        };
         /** TrainerProfileIn */
         TrainerProfileIn: {
             /** Bio */
@@ -3411,6 +3820,10 @@ export interface components {
             headline?: string | null;
             /** Place */
             place?: ("online" | "in_person" | "both") | null;
+            /** Price In Person */
+            price_in_person?: number | null;
+            /** Price Online */
+            price_online?: number | null;
             /** Published */
             published?: boolean | null;
         };
@@ -3432,16 +3845,37 @@ export interface components {
             /** Experience Years */
             experience_years: number;
             /**
+             * Gyms
+             * @default []
+             */
+            gyms: components["schemas"]["GymBrief"][];
+            /**
              * Has Photo
              * @default false
              */
             has_photo: boolean;
             /** Headline */
             headline: string;
+            /**
+             * Lessons
+             * @default 0
+             */
+            lessons: number;
             /** Place */
             place: string;
+            /** Price In Person */
+            price_in_person?: number | null;
+            /** Price Online */
+            price_online?: number | null;
             /** Published */
             published: boolean;
+            /** Rating Avg */
+            rating_avg?: number | null;
+            /**
+             * Rating Count
+             * @default 0
+             */
+            rating_count: number;
             /**
              * User Id
              * Format: uuid
@@ -3593,6 +4027,19 @@ export interface components {
             /** Volume Kg */
             volume_kg: number;
         };
+        /** WeeklySlot */
+        WeeklySlot: {
+            /**
+             * Minute
+             * @description Minutes after midnight, Istanbul time
+             */
+            minute: number;
+            /**
+             * Weekday
+             * @description 0 = Monday
+             */
+            weekday: number;
+        };
         /** WorkoutIn */
         WorkoutIn: {
             /**
@@ -3665,6 +4112,32 @@ export interface components {
              * @description The login (refresh-token family)
              */
             session_id: string;
+        };
+        /** ReviewIn */
+        src__schemas__booking__ReviewIn: {
+            /** Comment */
+            comment?: string | null;
+            /** Rating */
+            rating: number;
+        };
+        /** ReviewOut */
+        src__schemas__booking__ReviewOut: {
+            /** Author */
+            author: string;
+            /** Comment */
+            comment: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Rating */
+            rating: number;
+            /**
+             * Review Id
+             * Format: uuid
+             */
+            review_id: string;
         };
         /** DocumentOut */
         src__schemas__document__DocumentOut: {
@@ -3771,6 +4244,28 @@ export interface components {
             name: string;
             /** Reps */
             reps: number;
+        };
+        /** ReviewIn */
+        src__schemas__training__ReviewIn: {
+            /** Mood */
+            mood?: ("great" | "ok" | "tired") | null;
+            /** Pain Areas */
+            pain_areas?: string[];
+            /** Rpe */
+            rpe: number;
+        };
+        /** ReviewOut */
+        src__schemas__training__ReviewOut: {
+            /** Adjustment */
+            adjustment: string;
+            /** Feedback */
+            feedback: string;
+            /**
+             * Pain Needs Consent
+             * @description Pain areas were sent without the health consent and not stored
+             */
+            pain_needs_consent: boolean;
+            workout: components["schemas"]["WorkoutOut"];
         };
         /** SessionOut */
         src__schemas__training__SessionOut: {
@@ -4384,6 +4879,198 @@ export interface operations {
             };
         };
     };
+    my_bookings_api_v1_bookings_get: {
+        parameters: {
+            query?: {
+                role?: "member" | "trainer";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    request_booking_api_v1_bookings_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    accept_api_v1_bookings__booking_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_api_v1_bookings__booking_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CancelOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decline_api_v1_bookings__booking_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_api_v1_bookings__booking_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["src__schemas__booking__ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["src__schemas__booking__ReviewOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     get_catalog_api_v1_catalog_get: {
         parameters: {
             query?: never;
@@ -4919,6 +5606,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_gyms_api_v1_gyms_get: {
+        parameters: {
+            query?: {
+                /** @description south,west,north,east */
+                bbox?: string | null;
+                city?: string | null;
+                q?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_gym_api_v1_gyms__gym_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gym_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GymDetailOut"];
                 };
             };
             /** @description Validation Error */
@@ -6363,6 +7116,92 @@ export interface operations {
             };
         };
     };
+    my_availability_api_v1_trainer_availability_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityOut"];
+                };
+            };
+        };
+    };
+    set_availability_api_v1_trainer_availability_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvailabilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_gyms_api_v1_trainer_gyms_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainerGymsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TrainerProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_profile_api_v1_trainer_profile_get: {
         parameters: {
             query?: never;
@@ -6563,6 +7402,71 @@ export interface operations {
             };
         };
     };
+    trainer_reviews_api_v1_trainers__trainer_id__reviews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trainer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    trainer_slots_api_v1_trainers__trainer_id__slots_get: {
+        parameters: {
+            query?: {
+                start?: string | null;
+                days?: number;
+            };
+            header?: never;
+            path: {
+                trainer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SlotsOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     consent_status_api_v1_users__user_id__consents_get: {
         parameters: {
             query?: never;
@@ -6732,7 +7636,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReviewIn"];
+                "application/json": components["schemas"]["src__schemas__training__ReviewIn"];
             };
         };
         responses: {
@@ -6742,7 +7646,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ReviewOut"];
+                    "application/json": components["schemas"]["src__schemas__training__ReviewOut"];
                 };
             };
             /** @description Validation Error */

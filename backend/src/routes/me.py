@@ -10,6 +10,7 @@ from fastapi import APIRouter, Request, status
 
 from src.auth.dependencies import CurrentUser
 from src.auth.jwt import access_session_id, hash_password_async, verify_password_async
+from src.database.db_services import booking as booking_db
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import messaging as messaging_db
@@ -156,6 +157,18 @@ async def export_my_data(user: CurrentUser, db: DbDep) -> dict[str, Any]:
             for r in await token_db.active_sessions(db, user.user_id)
         ],
         "messages": await messaging_db.export_for(db, user.user_id),
+        "bookings": [
+            {
+                "as": role,
+                "starts_at": b.starts_at.isoformat(),
+                "mode": b.mode,
+                "status": b.status,
+                "price": b.price,
+                "note": b.note,
+            }
+            for role in ("member", "trainer")
+            for b in await booking_db.list_for(db, user.user_id, role, limit=1000)
+        ],
         "trainer_profile": (
             (await profile_out(db, user.user_id)).model_dump(mode="json")
             if await trainer_db.profile(db, user.user_id)

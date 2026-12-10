@@ -243,7 +243,7 @@ async def test_export_contains_account_profile_and_consents(client):
     headers = _bearer(await _register(client))
     await _grant_health(client, headers)
     data = (await client.get("/api/v1/me/export", headers=headers)).json()
-    assert set(data) == {"user", "profile", "consents", "sessions", "messages", "trainer_profile"}
+    assert set(data) == {"user", "profile", "consents", "sessions", "messages", "trainer_profile", "bookings"}
     assert {c["scope"] for c in data["consents"]} == {"health_data", "cross_border_llm"}
 
 
