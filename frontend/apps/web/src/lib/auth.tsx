@@ -1,5 +1,5 @@
 import { ApiError, type Schemas, unwrap } from "@forma/shared/api";
-import type { Me } from "@forma/shared/domain";
+import { accountGate, type Me } from "@forma/shared/domain";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { api, session } from "./api";
@@ -107,8 +107,4 @@ export function useAuth(): AuthValue {
 }
 
 /** Where a signed-in account must go before the app: verify e-mail, then onboarding. */
-export function gateFor(me: Me): "/verify-email" | "/onboarding" | null {
-  if (!me.user.email_verified) return "/verify-email";
-  if (!me.profile.onboarding_completed_at) return "/onboarding";
-  return null;
-}
+export const gateFor = accountGate;

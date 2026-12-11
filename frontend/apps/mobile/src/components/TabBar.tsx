@@ -2,7 +2,7 @@
  * MobileTabBar (5 member tabs) and MobileTrainerTabBar (3 trainer tabs, with a count badge).
  * Presentational: the router layout passes the active key and the press handler.
  */
-import { messages } from "@forma/shared/i18n";
+import type { Messages } from "@forma/shared/i18n";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -17,9 +17,7 @@ export interface TabItem {
   badge?: number;
 }
 
-const t = messages.tr;
-
-export const memberTabs: TabItem[] = [
+export const memberTabs = (t: Messages): TabItem[] => [
   { key: "index", label: t.nav.today, icon: "home" },
   { key: "program", label: t.nav.program, icon: "program" },
   { key: "coach", label: t.nav.coach, icon: "chat" },
@@ -27,7 +25,7 @@ export const memberTabs: TabItem[] = [
   { key: "live", label: t.nav.live, icon: "live" },
 ];
 
-export const trainerTabs: TabItem[] = [
+export const trainerTabs = (t: Messages): TabItem[] => [
   { key: "index", label: t.nav.today, icon: "home" },
   { key: "requests", label: t.mobile.requests, icon: "requests" },
   { key: "portfolio", label: t.mobile.portfolio, icon: "profile" },

@@ -61,6 +61,23 @@ export function passwordStrength(p: string): 0 | 1 | 2 | 3 | 4 {
   return Math.max(1, s) as 1 | 2 | 3 | 4;
 }
 
+/** Where a signed-in account must go before the app: verify the e-mail, then onboarding (web and mobile). */
+export function accountGate(me: Me): "/verify-email" | "/onboarding" | null {
+  if (!me.user.email_verified) return "/verify-email";
+  if (!me.profile.onboarding_completed_at) return "/onboarding";
+  return null;
+}
+
+/** The backend's {"detail"} as one line for a form alert (string, or the first validation message). */
+export function errorText(e: unknown, fallback: string): string {
+  const detail = (e as { detail?: unknown } | null)?.detail;
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail) && detail[0] && typeof detail[0] === "object" && "msg" in detail[0]) {
+    return String((detail[0] as { msg: unknown }).msg);
+  }
+  return fallback;
+}
+
 export const isEmail = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.trim());
 
 /** The colour category of a training day type (design: one colour per kind of day). */

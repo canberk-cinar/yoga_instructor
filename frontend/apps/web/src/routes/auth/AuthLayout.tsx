@@ -57,12 +57,5 @@ export function AuthLayout({
   );
 }
 
-/** The backend's {"detail"} as one line for a form alert. */
-export function errorText(e: unknown, fallback: string): string {
-  const detail = (e as { detail?: unknown } | null)?.detail;
-  if (typeof detail === "string") return detail;
-  if (Array.isArray(detail) && detail[0] && typeof detail[0] === "object" && "msg" in detail[0]) {
-    return String((detail[0] as { msg: unknown }).msg);
-  }
-  return fallback;
-}
+/** The backend's {"detail"} as one line for a form alert (shared with the mobile app). */
+export { errorText } from "@forma/shared/domain";

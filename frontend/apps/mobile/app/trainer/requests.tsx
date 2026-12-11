@@ -1,7 +1,7 @@
-import { messages } from "@forma/shared/i18n";
-
 import { Placeholder } from "../../src/components/Placeholder";
+import { useT } from "../../src/lib/auth";
 
 export default function Screen() {
-  return <Placeholder title={messages.tr.mobile.requests} />;
+  const t = useT();
+  return <Placeholder title={t.mobile.requests} />;
 }

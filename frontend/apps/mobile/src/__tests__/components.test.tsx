@@ -1,3 +1,4 @@
+import { messages } from "@forma/shared/i18n";
 import { fireEvent, screen } from "@testing-library/react-native";
 
 import { Button } from "../components/Button";
@@ -58,7 +59,9 @@ describe("StateScreen", () => {
 describe("TabBar", () => {
   it("shows the five member tabs and marks the active one", async () => {
     const onPress = jest.fn();
-    await renderThemed(<TabBar items={memberTabs} active="program" onPress={onPress} label="Alt menü" />);
+    await renderThemed(
+      <TabBar items={memberTabs(messages.tr)} active="program" onPress={onPress} label="Alt menü" />,
+    );
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map((t) => t.props.accessibilityLabel)).toEqual([
       "Bugün",
@@ -73,7 +76,7 @@ describe("TabBar", () => {
   });
 
   it("reads the trainer request count with the tab", async () => {
-    const items = trainerTabs.map((x) => (x.key === "requests" ? { ...x, badge: 3 } : x));
+    const items = trainerTabs(messages.tr).map((x) => (x.key === "requests" ? { ...x, badge: 3 } : x));
     await renderThemed(
       <TabBar items={items} active="index" onPress={() => {}} label="Eğitmen alt menüsü" />,
       "dark",

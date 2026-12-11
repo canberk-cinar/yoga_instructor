@@ -104,9 +104,9 @@ export default function Design() {
         </Card>
 
         <Text variant="h2">Alt menüler</Text>
-        <TabBar items={memberTabs} active={tab} onPress={setTab} label={t.mobile.tabs} />
+        <TabBar items={memberTabs(t)} active={tab} onPress={setTab} label={t.mobile.tabs} />
         <TabBar
-          items={trainerTabs.map((x) => (x.key === "requests" ? { ...x, badge: 3 } : x))}
+          items={trainerTabs(t).map((x) => (x.key === "requests" ? { ...x, badge: 3 } : x))}
           active={trainerTab}
           onPress={setTrainerTab}
           label={t.mobile.trainerTabs}

@@ -9,3 +9,27 @@ jest.mock("expo-secure-store", () => {
     __reset: () => data.clear(),
   };
 });
+
+// Fonts load instantly under Jest (the root layout waits for them).
+jest.mock("@expo-google-fonts/inter", () => ({
+  useFonts: () => [true, null],
+  Inter_400Regular: 1,
+  Inter_500Medium: 2,
+  Inter_600SemiBold: 3,
+}));
+
+// Sharing / file system are native; the data export test checks the call only.
+jest.mock("expo-sharing", () => ({ shareAsync: jest.fn(async () => undefined) }));
+jest.mock("expo-file-system", () => {
+  class File {
+    uri: string;
+    exists = false;
+    constructor(...parts: unknown[]) {
+      this.uri = `file:///cache/${String(parts.at(-1))}`;
+    }
+    create() {}
+    delete() {}
+    write() {}
+  }
+  return { File, Paths: { cache: "cache" } };
+});

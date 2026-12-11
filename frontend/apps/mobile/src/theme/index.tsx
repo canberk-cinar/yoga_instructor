@@ -12,6 +12,7 @@ import {
   type CoachSlug,
   color,
   type ColorName,
+  markFill,
   minTouch,
   radius,
   space,
@@ -39,6 +40,15 @@ export function coachColors(slug: CoachSlug, scheme: Scheme) {
   const c = coach[slug];
   const i = index(scheme);
   return { bg: c.bg[i], text: c.text[i], strong: c.strong, line: c.line[i] };
+}
+
+/** Fills of the AI coaches' marks (CoachMark). */
+export function markColors(scheme: Scheme) {
+  const i = index(scheme);
+  return Object.fromEntries(Object.entries(markFill).map(([k, pair]) => [k, pair[i]])) as Record<
+    keyof typeof markFill,
+    string
+  >;
 }
 
 /**

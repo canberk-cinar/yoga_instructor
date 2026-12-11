@@ -1,76 +1,71 @@
 import { ApiError } from "@forma/shared/api";
-import { messages } from "@forma/shared/i18n";
+import { errorText, isEmail } from "@forma/shared/domain";
 import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, StyleSheet } from "react-native";
 
+import { AuthScreen, LinkRow } from "../src/components/AuthScreen";
 import { Button } from "../src/components/Button";
 import { Field } from "../src/components/Field";
-import { Header, Screen } from "../src/components/Surface";
-import { Text } from "../src/components/Text";
-import { useAuth } from "../src/lib/auth";
+import { Notice, PasswordField } from "../src/components/Form";
+import { useAuth, useT } from "../src/lib/auth";
 
-const t = messages.tr;
-
-/** A plain sign-in so the shell can be used; M1 brings the full MobileLogin / signup / onboarding. */
+/** MobileLogin (AuthFlow, start=login). */
 export default function Login() {
+  const t = useT();
   const router = useRouter();
   const { status, login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [touched, setTouched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   if (status === "ready") return <Redirect href="/" />;
 
   const submit = async () => {
+    setTouched(true);
+    if (!isEmail(email) || !password) return;
     setBusy(true);
     setError(null);
     try {
       await login(email.trim(), password);
     } catch (e) {
-      setError(e instanceof ApiError && e.status < 500 ? t.mobile.loginFailed : t.mobile.network);
+      setError(
+        e instanceof ApiError && e.status === 401
+          ? t.auth.wrongLogin
+          : e instanceof ApiError
+            ? errorText(e, t.states.errorBody)
+            : t.mobile.network,
+      );
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <Screen edges={["top", "bottom"]} padded={false} scroll={false}>
-        <Header title={t.auth.login} onBack={() => router.back()} backLabel={t.mobile.back} />
-        <Screen edges={[]}>
-          <Text variant="title">{t.auth.loginTitle}</Text>
-          <Text tone="secondary">{t.auth.loginLead}</Text>
-          <Field
-            label={t.auth.email}
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-          />
-          <Field
-            label={t.auth.password}
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            autoComplete="current-password"
-            textContentType="password"
-            error={error}
-            onSubmitEditing={submit}
-          />
-          <Button
-            label={t.auth.login}
-            size="lg"
-            loading={busy}
-            disabled={!email || !password}
-            onPress={submit}
-          />
-        </Screen>
-      </Screen>
-    </KeyboardAvoidingView>
+    <AuthScreen title={t.auth.loginTitle} lead={t.auth.loginLead} onBack={() => router.back()}>
+      {error ? <Notice>{error}</Notice> : null}
+      <Field
+        label={t.auth.email}
+        value={email}
+        onChangeText={setEmail}
+        onBlur={() => setTouched(true)}
+        error={touched && !isEmail(email) ? t.auth.invalidEmail : null}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        textContentType="emailAddress"
+      />
+      <PasswordField
+        label={t.auth.password}
+        value={password}
+        onChangeText={setPassword}
+        autoComplete="current-password"
+        textContentType="password"
+        onSubmitEditing={submit}
+      />
+      <LinkRow link={t.auth.forgot} onPress={() => router.push("/forgot-password")} />
+      <Button label={t.auth.login} size="lg" loading={busy} onPress={submit} />
+      <LinkRow text={t.auth.noAccount} link={t.auth.signup} onPress={() => router.replace("/signup")} />
+    </AuthScreen>
   );
 }
-
-const styles = StyleSheet.create({ fill: { flex: 1 } });

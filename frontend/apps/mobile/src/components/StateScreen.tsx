@@ -2,9 +2,10 @@
  * The shared states from the StateScreens / MobileStates artboards: loading, error, offline,
  * empty, cancelled, denied, and "soon" for screens the app does not have yet.
  */
-import { messages } from "@forma/shared/i18n";
+import type { Messages } from "@forma/shared/i18n";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { useT } from "../lib/auth";
 import { type Palette, radius, useTheme } from "../theme";
 import { Button } from "./Button";
 import { Icon, type IconName } from "./Icon";
@@ -12,9 +13,7 @@ import { Text } from "./Text";
 
 export type StateKind = "loading" | "error" | "offline" | "empty" | "cancelled" | "denied" | "soon";
 
-const t = messages.tr.states;
-
-const preset: Record<
+type Preset = Record<
   StateKind,
   {
     icon: IconName | null;
@@ -24,34 +23,39 @@ const preset: Record<
     body?: string;
     action?: string;
   }
-> = {
-  loading: { icon: null, bg: "brandLight", fg: "brandText", title: t.loading },
-  error: {
-    icon: "alert",
-    bg: "warningBg",
-    fg: "warningText",
-    title: t.errorTitle,
-    body: t.errorBody,
-    action: t.retry,
-  },
-  offline: {
-    icon: "wifiOff",
-    bg: "warningBg",
-    fg: "warningText",
-    title: t.reconnect,
-    body: t.offline,
-    action: t.reconnect,
-  },
-  empty: { icon: "inbox", bg: "subtle", fg: "textSecondary", title: t.emptyTitle },
-  cancelled: { icon: "x", bg: "negativeBg", fg: "negativeText", title: t.cancelled },
-  denied: { icon: "lock", bg: "subtle", fg: "textSecondary", title: t.deniedTitle, body: t.deniedBody },
-  soon: {
-    icon: "sparkle",
-    bg: "brandLight",
-    fg: "brandText",
-    title: messages.tr.mobile.soonTitle,
-    body: messages.tr.mobile.soonBody,
-  },
+>;
+
+const presets = (m: Messages): Preset => {
+  const t = m.states;
+  return {
+    loading: { icon: null, bg: "brandLight", fg: "brandText", title: t.loading },
+    error: {
+      icon: "alert",
+      bg: "warningBg",
+      fg: "warningText",
+      title: t.errorTitle,
+      body: t.errorBody,
+      action: t.retry,
+    },
+    offline: {
+      icon: "wifiOff",
+      bg: "warningBg",
+      fg: "warningText",
+      title: t.reconnect,
+      body: t.offline,
+      action: t.reconnect,
+    },
+    empty: { icon: "inbox", bg: "subtle", fg: "textSecondary", title: t.emptyTitle },
+    cancelled: { icon: "x", bg: "negativeBg", fg: "negativeText", title: t.cancelled },
+    denied: { icon: "lock", bg: "subtle", fg: "textSecondary", title: t.deniedTitle, body: t.deniedBody },
+    soon: {
+      icon: "sparkle",
+      bg: "brandLight",
+      fg: "brandText",
+      title: m.mobile.soonTitle,
+      body: m.mobile.soonBody,
+    },
+  };
 };
 
 export interface StateScreenProps {
@@ -66,7 +70,7 @@ export interface StateScreenProps {
 
 export function StateScreen({ kind, title, body, actionLabel, onAction, compact = false }: StateScreenProps) {
   const { c } = useTheme();
-  const p = preset[kind];
+  const p = presets(useT())[kind];
   const label = actionLabel ?? p.action;
   return (
     <View
