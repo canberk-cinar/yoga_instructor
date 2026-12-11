@@ -9,7 +9,8 @@
     "./api": "./src/api/index.ts",
     "./auth": "./src/auth/index.ts",
     "./domain": "./src/domain/index.ts",
-    "./i18n": "./src/i18n/index.ts"
+    "./i18n": "./src/i18n/index.ts",
+    "./poses": "./src/domain/poses.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

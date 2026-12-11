@@ -13,6 +13,7 @@ from src.auth.dependencies import CurrentUser
 from src.config import get_settings
 from src.database.db_services import booking as booking_db
 from src.database.db_services import classes as classes_db
+from src.database.db_services import lessons as lessons_db
 from src.database.db_services import trainer as trainer_db
 from src.database.db_services import user as user_db
 from src.routes.bookings import short_name
@@ -86,6 +87,13 @@ async def class_room(user: CurrentUser, db: DbDep, class_id: uuid.UUID) -> RoomT
         f"class-{c.class_id}", user.user_id, await _name(db, user.user_id, is_trainer), is_trainer, closes
     )
     trainer_name = await _name(db, c.trainer_id, True)
+    note = c.description or None
+    if c.lesson_id is not None:
+        plan = await lessons_db.get_visible(db, c.trainer_id, c.lesson_id)
+        outline = " · ".join(
+            f"{b['name']} ({b['minutes']} dk): {', '.join(m['name'] for m in b['moves'])}" for b in plan.blocks
+        )
+        note = f"{note} — {outline}" if note else outline
     return RoomTokenOut(url=get_settings().livekit_url, token=token, room=f"class-{c.class_id}",
                         identity=str(user.user_id), expires_at=expires, title=c.title,
-                        other_name=None if is_trainer else trainer_name, note=c.description or None)  # fmt: skip
+                        other_name=None if is_trainer else trainer_name, note=note[:1000] if note else None)  # fmt: skip

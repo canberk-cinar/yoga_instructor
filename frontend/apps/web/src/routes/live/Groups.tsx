@@ -94,6 +94,11 @@ function NewClass() {
     min: 3,
     price: 250,
     description: "",
+    lesson: "",
+  });
+  const lessons = useQuery({
+    queryKey: ["my-lessons"],
+    queryFn: () => unwrap(api.GET("/api/v1/trainer/lessons")),
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,6 +125,7 @@ function NewClass() {
             capacity: f.capacity,
             min_participants: f.min,
             price: f.price,
+            lesson_id: f.lesson || null,
           },
         }),
       );
@@ -138,6 +144,35 @@ function NewClass() {
       <h2 id="nc-h" style={{ fontSize: 20 }}>
         {t.live.newClass}
       </h2>
+      {!!lessons.data?.length && (
+        <label style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <span style={{ fontWeight: 600, fontSize: 13 }}>{t.live.lessonPlan}</span>
+          <select
+            value={f.lesson}
+            onChange={(e) => {
+              const l = lessons.data!.find((x) => x.lesson_id === e.target.value);
+              set(
+                l
+                  ? {
+                      lesson: l.lesson_id,
+                      title: l.title.slice(0, 80),
+                      minutes: Math.min(120, Math.max(20, l.minutes)),
+                      description: l.blurb.slice(0, 600),
+                    }
+                  : { lesson: "" },
+              );
+            }}
+            style={selectStyle}
+          >
+            <option value="">—</option>
+            {lessons.data.map((l) => (
+              <option key={l.lesson_id} value={l.lesson_id}>
+                {l.title}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <Field
         label={t.live.classTitle}
         value={f.title}

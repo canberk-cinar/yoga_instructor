@@ -21,6 +21,10 @@ import { Today } from "./routes/Today";
 /** Screens not built yet show a placeholder; each phase in frontend_plan.md replaces its own. */
 // Route-level code splitting: each screen group loads on first visit (sign-in and Today stay in the main bundle).
 const Chat = lazy(() => import("./routes/chat/Chat").then((m) => ({ default: m.Chat })));
+const Studio = lazy(() => import("./routes/studio/Studio").then((m) => ({ default: m.Studio })));
+const Assistant = lazy(() => import("./routes/studio/Assistant").then((m) => ({ default: m.Assistant })));
+const Library = lazy(() => import("./routes/studio/Library").then((m) => ({ default: m.Library })));
+const LessonDetail = lazy(() => import("./routes/studio/Library").then((m) => ({ default: m.LessonDetail })));
 const Coaches = lazy(() => import("./routes/Coaches").then((m) => ({ default: m.Coaches })));
 const DesignSystem = lazy(() => import("./routes/DesignSystem").then((m) => ({ default: m.DesignSystem })));
 const Onboarding = lazy(() =>
@@ -161,9 +165,10 @@ const routeTable: RouteObject[] = [
           { index: true, element: <TrainerHome /> },
           { path: "groups", element: <Groups /> },
           { path: "profile", element: <ProfileEdit /> },
-          soon("assistant", "Ders asistanı"),
-          soon("studio", "Stüdyo"),
-          soon("library", "Hazır dersler"),
+          { path: "assistant", element: <Assistant /> },
+          { path: "studio", element: <Studio /> },
+          { path: "library", element: <Library /> },
+          { path: "library/:lessonId", element: <LessonDetail /> },
           soon("students", "Öğrencilerim"),
           { path: "income", element: <Income /> },
           { path: "inbox", element: <Inbox /> },

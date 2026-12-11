@@ -191,6 +191,146 @@
         "title": "AlternativeOut",
         "type": "object"
       },
+      "AnimationIn": {
+        "properties": {
+          "lesson_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson Id"
+          },
+          "mirror": {
+            "default": false,
+            "title": "Mirror",
+            "type": "boolean"
+          },
+          "move": {
+            "maxLength": 30,
+            "minLength": 2,
+            "title": "Move",
+            "type": "string"
+          },
+          "narration": {
+            "default": true,
+            "title": "Narration",
+            "type": "boolean"
+          },
+          "speed": {
+            "default": "normal",
+            "enum": [
+              "slow",
+              "normal",
+              "fast"
+            ],
+            "title": "Speed",
+            "type": "string"
+          },
+          "style": {
+            "default": "line",
+            "enum": [
+              "line",
+              "color",
+              "outline"
+            ],
+            "title": "Style",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "move",
+          "title"
+        ],
+        "title": "AnimationIn",
+        "type": "object"
+      },
+      "AnimationOut": {
+        "properties": {
+          "animation_id": {
+            "format": "uuid",
+            "title": "Animation Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "lesson_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson Id"
+          },
+          "mirror": {
+            "default": false,
+            "title": "Mirror",
+            "type": "boolean"
+          },
+          "move": {
+            "maxLength": 30,
+            "minLength": 2,
+            "title": "Move",
+            "type": "string"
+          },
+          "narration": {
+            "default": true,
+            "title": "Narration",
+            "type": "boolean"
+          },
+          "speed": {
+            "default": "normal",
+            "enum": [
+              "slow",
+              "normal",
+              "fast"
+            ],
+            "title": "Speed",
+            "type": "string"
+          },
+          "style": {
+            "default": "line",
+            "enum": [
+              "line",
+              "color",
+              "outline"
+            ],
+            "title": "Style",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 80,
+            "minLength": 2,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "move",
+          "title",
+          "animation_id",
+          "created_at"
+        ],
+        "title": "AnimationOut",
+        "type": "object"
+      },
       "AnswerClaimOut": {
         "properties": {
           "chunk_ids": {
@@ -1059,6 +1199,83 @@
         "title": "AssetOut",
         "type": "object"
       },
+      "AssistantIn": {
+        "properties": {
+          "message": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "AssistantIn",
+        "type": "object"
+      },
+      "AssistantOut": {
+        "properties": {
+          "chips": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Chips",
+            "type": "array"
+          },
+          "coverage": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Movement area label → % of the trainer's lessons touching it",
+            "title": "Coverage",
+            "type": "object"
+          },
+          "intent": {
+            "title": "Intent",
+            "type": "string"
+          },
+          "lessons_seen": {
+            "title": "Lessons Seen",
+            "type": "integer"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LessonOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A drafted (unsaved) plan for the 'plan' intent"
+          },
+          "suggestions": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Suggestions",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "intent",
+          "coverage",
+          "suggestions",
+          "chips",
+          "lessons_seen"
+        ],
+        "title": "AssistantOut",
+        "type": "object"
+      },
       "AttendanceIn": {
         "properties": {
           "present": {
@@ -1157,6 +1374,37 @@
           "slots"
         ],
         "title": "AvailabilityOut",
+        "type": "object"
+      },
+      "BlockIn": {
+        "properties": {
+          "minutes": {
+            "maximum": 120.0,
+            "minimum": 1.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "moves": {
+            "items": {
+              "$ref": "#/components/schemas/src__schemas__lesson__MoveIn"
+            },
+            "maxItems": 20,
+            "title": "Moves",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "minutes",
+          "moves"
+        ],
+        "title": "BlockIn",
         "type": "object"
       },
       "Body_set_photo_api_v1_trainer_profile_photo_put": {
@@ -2199,6 +2447,18 @@
               }
             ]
           },
+          "lesson_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson Id"
+          },
           "level": {
             "title": "Level",
             "type": "string"
@@ -2340,6 +2600,19 @@
             ],
             "title": "Gym Id"
           },
+          "lesson_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A library lesson or one of the trainer's own",
+            "title": "Lesson Id"
+          },
           "level": {
             "default": "all",
             "enum": [
@@ -2445,6 +2718,18 @@
                 "type": "null"
               }
             ]
+          },
+          "lesson_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson Id"
           },
           "level": {
             "title": "Level",
@@ -3760,6 +4045,309 @@
         "title": "ItemOut",
         "type": "object"
       },
+      "LessonIn": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/BlockIn"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "blurb": {
+            "default": "",
+            "maxLength": 400,
+            "title": "Blurb",
+            "type": "string"
+          },
+          "branch": {
+            "maxLength": 30,
+            "title": "Branch",
+            "type": "string"
+          },
+          "level": {
+            "default": "all",
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced",
+              "all"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 180.0,
+            "minimum": 10.0,
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "place": {
+            "default": "both",
+            "enum": [
+              "online",
+              "in_person",
+              "both"
+            ],
+            "title": "Place",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          }
+        },
+        "required": [
+          "title",
+          "branch",
+          "minutes",
+          "blocks"
+        ],
+        "title": "LessonIn",
+        "type": "object"
+      },
+      "LessonOut": {
+        "properties": {
+          "based_on": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Based On"
+          },
+          "blocks": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
+          "blurb": {
+            "title": "Blurb",
+            "type": "string"
+          },
+          "branch": {
+            "title": "Branch",
+            "type": "string"
+          },
+          "lesson_id": {
+            "format": "uuid",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "level": {
+            "title": "Level",
+            "type": "string"
+          },
+          "library": {
+            "default": false,
+            "title": "Library",
+            "type": "boolean"
+          },
+          "minutes": {
+            "title": "Minutes",
+            "type": "integer"
+          },
+          "notice": {
+            "title": "Notice",
+            "type": "boolean"
+          },
+          "owned": {
+            "default": false,
+            "title": "Owned",
+            "type": "boolean"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "variant": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variant"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "status",
+          "branch",
+          "variant",
+          "level",
+          "minutes",
+          "place",
+          "title",
+          "blurb",
+          "blocks",
+          "notice",
+          "based_on",
+          "updated_at"
+        ],
+        "title": "LessonOut",
+        "type": "object"
+      },
+      "LessonPatch": {
+        "properties": {
+          "blocks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/BlockIn"
+                },
+                "maxItems": 10,
+                "minItems": 1,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blocks"
+          },
+          "blurb": {
+            "anyOf": [
+              {
+                "maxLength": 400,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Blurb"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "enum": [
+                  "beginner",
+                  "intermediate",
+                  "advanced",
+                  "all"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "minutes": {
+            "anyOf": [
+              {
+                "maximum": 180.0,
+                "minimum": 10.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Minutes"
+          },
+          "place": {
+            "anyOf": [
+              {
+                "enum": [
+                  "online",
+                  "in_person",
+                  "both"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 3,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "LessonPatch",
+        "type": "object"
+      },
+      "LibraryOut": {
+        "properties": {
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LessonOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "counts",
+          "items"
+        ],
+        "title": "LibraryOut",
+        "type": "object"
+      },
       "LoginIn": {
         "properties": {
           "email": {
@@ -4040,20 +4628,6 @@
           "discomfort"
         ],
         "title": "MetricsOut",
-        "type": "object"
-      },
-      "MoveIn": {
-        "properties": {
-          "scheduled_on": {
-            "format": "date",
-            "title": "Scheduled On",
-            "type": "string"
-          }
-        },
-        "required": [
-          "scheduled_on"
-        ],
-        "title": "MoveIn",
         "type": "object"
       },
       "NotificationOut": {
@@ -7498,6 +8072,40 @@
         "title": "DocumentOut",
         "type": "object"
       },
+      "src__schemas__lesson__MoveIn": {
+        "properties": {
+          "dose": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Dose",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "MoveIn",
+        "type": "object"
+      },
+      "src__schemas__lesson__ReviewIn": {
+        "properties": {
+          "approved": {
+            "title": "Approved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "approved"
+        ],
+        "title": "ReviewIn",
+        "type": "object"
+      },
       "src__schemas__progress__RecordOut": {
         "properties": {
           "e1rm": {
@@ -7642,6 +8250,20 @@
           "verified"
         ],
         "title": "DocumentOut",
+        "type": "object"
+      },
+      "src__schemas__training__MoveIn": {
+        "properties": {
+          "scheduled_on": {
+            "format": "date",
+            "title": "Scheduled On",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scheduled_on"
+        ],
+        "title": "MoveIn",
         "type": "object"
       },
       "src__schemas__training__RecordOut": {
@@ -8425,6 +9047,65 @@
         "summary": "Set Features",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/lessons/{lesson_id}/review": {
+      "post": {
+        "description": "Content review: an approved library lesson loses the draft badge.",
+        "operationId": "review_api_v1_admin_lessons__lesson_id__review_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/src__schemas__lesson__ReviewIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Review",
+        "tags": [
+          "lessons"
         ]
       }
     },
@@ -11230,6 +11911,233 @@
         ]
       }
     },
+    "/api/v1/lessons/library": {
+      "get": {
+        "operationId": "browse_api_v1_lessons_library_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "branch",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Branch"
+            }
+          },
+          {
+            "in": "query",
+            "name": "level",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 14,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Level"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_minutes",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 180,
+                  "minimum": 10,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Minutes"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Q"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Browse",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/v1/lessons/{lesson_id}": {
+      "get": {
+        "operationId": "get_lesson_api_v1_lessons__lesson_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Lesson",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/v1/lessons/{lesson_id}/copy": {
+      "post": {
+        "description": "\"Derse dönüştür\": the trainer's own editable copy.",
+        "operationId": "copy_api_v1_lessons__lesson_id__copy_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Copy",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
     "/api/v1/me": {
       "delete": {
         "description": "Right to erasure: conversations (checkpoints) first, then the account; profile, consents,\ncodes, refresh tokens and request logs are deleted with it (ON DELETE CASCADE).",
@@ -12274,7 +13182,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MoveIn"
+                "$ref": "#/components/schemas/src__schemas__training__MoveIn"
               }
             }
           },
@@ -13629,6 +14537,121 @@
         ]
       }
     },
+    "/api/v1/trainer/animations": {
+      "get": {
+        "operationId": "my_animations_api_v1_trainer_animations_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnimationOut"
+                  },
+                  "title": "Response My Animations Api V1 Trainer Animations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Animations",
+        "tags": [
+          "lessons"
+        ]
+      },
+      "post": {
+        "operationId": "save_animation_api_v1_trainer_animations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnimationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnimationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Save Animation",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/v1/trainer/animations/{animation_id}": {
+      "delete": {
+        "operationId": "delete_animation_api_v1_trainer_animations__animation_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "animation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Animation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Animation",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
     "/api/v1/trainer/application": {
       "post": {
         "description": "Sends the application for review (1–3 business days). The ID number is stored encrypted and\ndeleted with the ID images 30 days after the decision.",
@@ -13762,6 +14785,53 @@
         "summary": "Delete Document",
         "tags": [
           "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/assistant": {
+      "post": {
+        "description": "Rule-based for now (no LLM): analyses the trainer's lessons, suggests moves for weak areas,\ndrafts a plan from the library generator for the trainer's first branch.",
+        "operationId": "assistant_api_v1_trainer_assistant_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssistantIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssistantOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Assistant",
+        "tags": [
+          "lessons"
         ]
       }
     },
@@ -14146,6 +15216,177 @@
         "summary": "Set Gyms",
         "tags": [
           "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/lessons": {
+      "get": {
+        "operationId": "my_lessons_api_v1_trainer_lessons_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LessonOut"
+                  },
+                  "title": "Response My Lessons Api V1 Trainer Lessons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Lessons",
+        "tags": [
+          "lessons"
+        ]
+      },
+      "post": {
+        "operationId": "create_lesson_api_v1_trainer_lessons_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Lesson",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/v1/trainer/lessons/{lesson_id}": {
+      "delete": {
+        "operationId": "delete_lesson_api_v1_trainer_lessons__lesson_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Lesson",
+        "tags": [
+          "lessons"
+        ]
+      },
+      "patch": {
+        "operationId": "edit_lesson_api_v1_trainer_lessons__lesson_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LessonOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Edit Lesson",
+        "tags": [
+          "lessons"
         ]
       }
     },

@@ -211,6 +211,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/lessons/{lesson_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review
+         * @description Content review: an approved library lesson loses the draft badge.
+         */
+        post: operations["review_api_v1_admin_lessons__lesson_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/metrics": {
         parameters: {
             query?: never;
@@ -1141,6 +1161,60 @@ export interface paths {
         get: operations["ready_api_v1_health_ready_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Browse */
+        get: operations["browse_api_v1_lessons_library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Lesson */
+        get: operations["get_lesson_api_v1_lessons__lesson_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lessons/{lesson_id}/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copy
+         * @description "Derse dönüştür": the trainer's own editable copy.
+         */
+        post: operations["copy_api_v1_lessons__lesson_id__copy_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2087,6 +2161,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trainer/animations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Animations */
+        get: operations["my_animations_api_v1_trainer_animations_get"];
+        put?: never;
+        /** Save Animation */
+        post: operations["save_animation_api_v1_trainer_animations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/animations/{animation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Animation */
+        delete: operations["delete_animation_api_v1_trainer_animations__animation_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trainer/application": {
         parameters: {
             query?: never;
@@ -2143,6 +2252,27 @@ export interface paths {
          * @description Only drafts (not yet sent) can be removed.
          */
         delete: operations["delete_document_api_v1_trainer_application_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/assistant": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Assistant
+         * @description Rule-based for now (no LLM): analyses the trainer's lessons, suggests moves for weak areas,
+         *     drafts a plan from the library generator for the trainer's first branch.
+         */
+        post: operations["assistant_api_v1_trainer_assistant_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2279,6 +2409,42 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Lessons */
+        get: operations["my_lessons_api_v1_trainer_lessons_get"];
+        put?: never;
+        /** Create Lesson */
+        post: operations["create_lesson_api_v1_trainer_lessons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Lesson */
+        delete: operations["delete_lesson_api_v1_trainer_lessons__lesson_id__delete"];
+        options?: never;
+        head?: never;
+        /** Edit Lesson */
+        patch: operations["edit_lesson_api_v1_trainer_lessons__lesson_id__patch"];
         trace?: never;
     };
     "/api/v1/trainer/payout-account": {
@@ -2629,6 +2795,78 @@ export interface components {
             /** Needs */
             needs: string[];
         };
+        /** AnimationIn */
+        AnimationIn: {
+            /** Lesson Id */
+            lesson_id?: string | null;
+            /**
+             * Mirror
+             * @default false
+             */
+            mirror: boolean;
+            /** Move */
+            move: string;
+            /**
+             * Narration
+             * @default true
+             */
+            narration: boolean;
+            /**
+             * Speed
+             * @default normal
+             * @enum {string}
+             */
+            speed: "slow" | "normal" | "fast";
+            /**
+             * Style
+             * @default line
+             * @enum {string}
+             */
+            style: "line" | "color" | "outline";
+            /** Title */
+            title: string;
+        };
+        /** AnimationOut */
+        AnimationOut: {
+            /**
+             * Animation Id
+             * Format: uuid
+             */
+            animation_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Lesson Id */
+            lesson_id?: string | null;
+            /**
+             * Mirror
+             * @default false
+             */
+            mirror: boolean;
+            /** Move */
+            move: string;
+            /**
+             * Narration
+             * @default true
+             */
+            narration: boolean;
+            /**
+             * Speed
+             * @default normal
+             * @enum {string}
+             */
+            speed: "slow" | "normal" | "fast";
+            /**
+             * Style
+             * @default line
+             * @enum {string}
+             */
+            style: "line" | "color" | "outline";
+            /** Title */
+            title: string;
+        };
         /** AnswerClaimOut */
         AnswerClaimOut: {
             /** Chunk Ids */
@@ -2918,6 +3156,35 @@ export interface components {
             /** Width */
             width: number | null;
         };
+        /** AssistantIn */
+        AssistantIn: {
+            /** Message */
+            message: string;
+        };
+        /** AssistantOut */
+        AssistantOut: {
+            /** Chips */
+            chips: string[];
+            /**
+             * Coverage
+             * @description Movement area label → % of the trainer's lessons touching it
+             */
+            coverage: {
+                [key: string]: number;
+            };
+            /** Intent */
+            intent: string;
+            /** Lessons Seen */
+            lessons_seen: number;
+            /** @description A drafted (unsaved) plan for the 'plan' intent */
+            plan?: components["schemas"]["LessonOut"] | null;
+            /** Suggestions */
+            suggestions: {
+                [key: string]: string;
+            }[];
+            /** Text */
+            text: string;
+        };
         /** AttendanceIn */
         AttendanceIn: {
             /** Present */
@@ -2950,6 +3217,15 @@ export interface components {
         AvailabilityOut: {
             /** Slots */
             slots: components["schemas"]["WeeklySlot"][];
+        };
+        /** BlockIn */
+        BlockIn: {
+            /** Minutes */
+            minutes: number;
+            /** Moves */
+            moves: components["schemas"]["src__schemas__lesson__MoveIn"][];
+            /** Name */
+            name: string;
         };
         /** Body_set_photo_api_v1_trainer_profile_photo_put */
         Body_set_photo_api_v1_trainer_profile_photo_put: {
@@ -3364,6 +3640,8 @@ export interface components {
             /** Enrolled */
             enrolled: number;
             gym: components["schemas"]["GymBrief"] | null;
+            /** Lesson Id */
+            lesson_id?: string | null;
             /** Level */
             level: string;
             /** Min Participants */
@@ -3424,6 +3702,11 @@ export interface components {
             /** Gym Id */
             gym_id?: string | null;
             /**
+             * Lesson Id
+             * @description A library lesson or one of the trainer's own
+             */
+            lesson_id?: string | null;
+            /**
              * Level
              * @default all
              * @enum {string}
@@ -3466,6 +3749,8 @@ export interface components {
             /** Enrolled */
             enrolled: number;
             gym: components["schemas"]["GymBrief"] | null;
+            /** Lesson Id */
+            lesson_id?: string | null;
             /** Level */
             level: string;
             /** Min Participants */
@@ -4001,6 +4286,109 @@ export interface components {
             /** Zone */
             zone?: number | null;
         };
+        /** LessonIn */
+        LessonIn: {
+            /** Blocks */
+            blocks: components["schemas"]["BlockIn"][];
+            /**
+             * Blurb
+             * @default
+             */
+            blurb: string;
+            /** Branch */
+            branch: string;
+            /**
+             * Level
+             * @default all
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced" | "all";
+            /** Minutes */
+            minutes: number;
+            /**
+             * Place
+             * @default both
+             * @enum {string}
+             */
+            place: "online" | "in_person" | "both";
+            /** Title */
+            title: string;
+            /** Variant */
+            variant?: string | null;
+        };
+        /** LessonOut */
+        LessonOut: {
+            /** Based On */
+            based_on: string | null;
+            /** Blocks */
+            blocks: {
+                [key: string]: unknown;
+            }[];
+            /** Blurb */
+            blurb: string;
+            /** Branch */
+            branch: string;
+            /**
+             * Lesson Id
+             * Format: uuid
+             */
+            lesson_id: string;
+            /** Level */
+            level: string;
+            /**
+             * Library
+             * @default false
+             */
+            library: boolean;
+            /** Minutes */
+            minutes: number;
+            /** Notice */
+            notice: boolean;
+            /**
+             * Owned
+             * @default false
+             */
+            owned: boolean;
+            /** Place */
+            place: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Variant */
+            variant: string | null;
+        };
+        /** LessonPatch */
+        LessonPatch: {
+            /** Blocks */
+            blocks?: components["schemas"]["BlockIn"][] | null;
+            /** Blurb */
+            blurb?: string | null;
+            /** Level */
+            level?: ("beginner" | "intermediate" | "advanced" | "all") | null;
+            /** Minutes */
+            minutes?: number | null;
+            /** Place */
+            place?: ("online" | "in_person" | "both") | null;
+            /** Title */
+            title?: string | null;
+        };
+        /** LibraryOut */
+        LibraryOut: {
+            /** Counts */
+            counts: {
+                [key: string]: number;
+            };
+            /** Items */
+            items: components["schemas"]["LessonOut"][];
+            /** Total */
+            total: number;
+        };
         /** LoginIn */
         LoginIn: {
             /**
@@ -4129,14 +4517,6 @@ export interface components {
             turns: number;
             /** Turns With Errors */
             turns_with_errors: number;
-        };
-        /** MoveIn */
-        MoveIn: {
-            /**
-             * Scheduled On
-             * Format: date
-             */
-            scheduled_on: string;
         };
         /** NotificationOut */
         NotificationOut: {
@@ -5406,6 +5786,21 @@ export interface components {
             /** Title */
             title: string | null;
         };
+        /** MoveIn */
+        src__schemas__lesson__MoveIn: {
+            /**
+             * Dose
+             * @default
+             */
+            dose: string;
+            /** Name */
+            name: string;
+        };
+        /** ReviewIn */
+        src__schemas__lesson__ReviewIn: {
+            /** Approved */
+            approved: boolean;
+        };
         /** RecordOut */
         src__schemas__progress__RecordOut: {
             /**
@@ -5463,6 +5858,14 @@ export interface components {
             title: string;
             /** Verified */
             verified: boolean;
+        };
+        /** MoveIn */
+        src__schemas__training__MoveIn: {
+            /**
+             * Scheduled On
+             * Format: date
+             */
+            scheduled_on: string;
         };
         /** RecordOut */
         src__schemas__training__RecordOut: {
@@ -5897,6 +6300,41 @@ export interface operations {
                             [key: string]: boolean;
                         };
                     };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_api_v1_admin_lessons__lesson_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["src__schemas__lesson__ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonOut"];
                 };
             };
             /** @description Validation Error */
@@ -7537,6 +7975,104 @@ export interface operations {
             };
         };
     };
+    browse_api_v1_lessons_library_get: {
+        parameters: {
+            query?: {
+                branch?: string | null;
+                level?: string | null;
+                max_minutes?: number | null;
+                q?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LibraryOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_lesson_api_v1_lessons__lesson_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    copy_api_v1_lessons__lesson_id__copy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     me_api_v1_me_get: {
         parameters: {
             query?: never;
@@ -8240,7 +8776,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MoveIn"];
+                "application/json": components["schemas"]["src__schemas__training__MoveIn"];
             };
         };
         responses: {
@@ -9076,6 +9612,88 @@ export interface operations {
             };
         };
     };
+    my_animations_api_v1_trainer_animations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"][];
+                };
+            };
+        };
+    };
+    save_animation_api_v1_trainer_animations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnimationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnimationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_animation_api_v1_trainer_animations__animation_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                animation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     apply_api_v1_trainer_application_post: {
         parameters: {
             query?: never;
@@ -9159,6 +9777,39 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    assistant_api_v1_trainer_assistant_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantOut"];
+                };
             };
             /** @description Validation Error */
             422: {
@@ -9418,6 +10069,123 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrainerProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_lessons_api_v1_trainer_lessons_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonOut"][];
+                };
+            };
+        };
+    };
+    create_lesson_api_v1_trainer_lessons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_lesson_api_v1_trainer_lessons__lesson_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_lesson_api_v1_trainer_lessons__lesson_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonOut"];
                 };
             };
             /** @description Validation Error */

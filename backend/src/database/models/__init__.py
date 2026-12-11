@@ -22,6 +22,7 @@ from src.database.models.enums import (
 )
 from src.database.models.glossary import GlossaryAlias, GlossaryTerm
 from src.database.models.group_class import Enrollment, GroupClass
+from src.database.models.lesson_plan import LessonPlan, SavedAnimation
 from src.database.models.messaging import Conversation, Message
 from src.database.models.monitoring import Feedback, TurnEvent
 from src.database.models.notification import Notification
@@ -68,6 +69,7 @@ __all__ = [
     "GroupClass",
     "Gym",
     "LLMRequestLog",
+    "LessonPlan",
     "Message",
     "Notification",
     "PaymentOrder",
@@ -85,6 +87,7 @@ __all__ = [
     "ReviewDecisionKind",
     "ReviewStatus",
     "RuleAction",
+    "SavedAnimation",
     "Source",
     "Subscription",
     "TrainerApplication",

@@ -13,6 +13,7 @@ from src.auth.dependencies import CurrentUser
 from src.database.db_services import booking as booking_db
 from src.database.db_services import classes as classes_db
 from src.database.db_services import gyms as gyms_db
+from src.database.db_services import lessons as lessons_db
 from src.database.db_services import notifications as notification_db
 from src.database.db_services import trainer as trainer_db
 from src.database.models import GroupClass
@@ -67,6 +68,7 @@ async def class_out(db, c: GroupClass, viewer: uuid.UUID, counts=None, my_status
         cancel_reason=c.cancel_reason, enrolled=enrolled, waitlisted=waitlisted, my_status=my_status,
         room_open=c.mode == "online" and c.status == "scheduled" and in_room and opens <= now <= closes,
         my_paid=my_paid,
+        lesson_id=c.lesson_id,
     )  # fmt: skip
 
 
@@ -158,13 +160,15 @@ async def create_class(user: CurrentUser, db: DbDep, req: ClassIn) -> ClassOut:
     starts = req.starts_at.astimezone(UTC)
     if not (now + MIN_LEAD <= starts <= now + HORIZON):
         raise InvalidRequestError("Classes start at least 3 hours and at most 60 days ahead")
+    if req.lesson_id is not None:
+        await lessons_db.get_visible(db, user.user_id, req.lesson_id)
     if req.mode == "in_person" and not await booking_db.teaches_at(db, user.user_id, req.gym_id):  # type: ignore[arg-type]
         raise InvalidRequestError("Pick one of your gyms")
     c = await classes_db.create(
         db, user.user_id, title=req.title.strip(), branch=req.branch, level=req.level,
         description=req.description.strip(), mode=req.mode, gym_id=req.gym_id if req.mode == "in_person" else None,
         starts_at=starts, minutes=req.minutes, capacity=req.capacity, min_participants=req.min_participants,
-        price=req.price,
+        price=req.price, lesson_id=req.lesson_id,
     )  # fmt: skip
     return await class_out(db, c, user.user_id)
 

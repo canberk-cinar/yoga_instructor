@@ -58,6 +58,10 @@ class GroupClass(Base):
     price: Mapped[int] = mapped_column(Integer)  # TRY per person, paid to the trainer until W8
     status: Mapped[str] = mapped_column(String(10), server_default="scheduled")
     cancel_reason: Mapped[str | None] = mapped_column(String(200))
+    # W9a: the lesson plan the class follows (shown in the room's Plan tab)
+    lesson_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("lesson_plans.lesson_id", ondelete="SET NULL")
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

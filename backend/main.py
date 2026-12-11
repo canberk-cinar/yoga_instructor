@@ -46,6 +46,7 @@ from src.routes import (
     feedback,
     gyms,
     health,
+    lessons,
     me,
     notifications,
     payments,
@@ -188,6 +189,20 @@ async def _build_agent(app: FastAPI, settings: Settings, stack: AsyncExitStack):
     return ChatAgent(ctx, checkpointer=checkpointer)
 
 
+async def _sync_lesson_library() -> None:
+    """The ready-made lesson library follows its generator (seeds/lesson_library.yaml); review status is kept.
+    A failure is logged, not fatal: the rest of the app works without the library."""
+    from src.database.db_services import lessons as lessons_db
+    from src.services.training.lesson_library import library
+
+    try:
+        async with SessionLocal() as db:
+            n = await lessons_db.sync_library(db, library())
+        log.info("Lesson library synced: %d lessons", n)
+    except Exception:
+        log.exception("Lesson library sync failed")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
@@ -198,6 +213,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.payments = build_provider(settings)  # prod refuses the fake provider
     stack = AsyncExitStack()
     try:
+        await _sync_lesson_library()
         if settings.embedding_enabled:
             # Loaded ONCE per process (~1.2 GB in bfloat16): run uvicorn with --workers 1.
             from src.services.embedding.registry import get_provider
@@ -272,6 +288,7 @@ def create_app() -> FastAPI:
         rooms,
         payments,
         payouts,
+        lessons,
         conversations,
         admin_trainers,
         admin_panel,

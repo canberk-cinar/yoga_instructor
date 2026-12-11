@@ -1,0 +1,159 @@
+# Ready-made lesson library (W9a) — DRAFT content, reviewed by the content team before it loses the
+# "taslak" badge. Every lesson is generated from these lists by services/lessons/library.py.
+# dose: "45 sn", "8 tekrar", "3 tur"… (free text shown to the trainer). General content only:
+# no medical advice; health branches carry a notice.
+version: 1
+branches:
+  yoga:
+    warmup: [[Kedi-inek, 6 tekrar], [Çocuk pozu, 60 sn], [Güneş selamı A, 3 tur]]
+    cooldown: [[Supine twist, 60 sn her yan], [Mutlu bebek, 45 sn], [Şavasana, 3 dk]]
+    variants:
+      hatha: [[Dağ duruşu, 45 sn], [Ağaç duruşu, 30 sn her yan], [Warrior I, 30 sn her yan], [Warrior II, 30 sn her yan], [Triangle, 30 sn her yan], [Kobra, 20 sn], [Köprü, 30 sn], [Oturarak öne eğilme, 60 sn]]
+      vinyasa: [[Güneş selamı B, 3 tur], [Warrior I, 5 nefes], [Warrior II, 5 nefes], [Side angle, 5 nefes], [Plank → Chaturanga, 5 tekrar], [Upward dog, 3 nefes], [Downward dog, 5 nefes], [Crescent lunge, 5 nefes her yan]]
+      yin: [[Kelebek, 3 dk], [Dragon, 3 dk her yan], [Sleeping swan, 3 dk her yan], [Sfenks, 3 dk], [Destekli köprü, 3 dk], [Ayaklar duvarda, 4 dk]]
+      guc: [[Chair pose, 45 sn], [Warrior III, 30 sn her yan], [Plank tutuşu, 45 sn], [Boat pose, 30 sn], [Crow hazırlığı, 5 deneme], [Side plank, 30 sn her yan], [Chaturanga, 6 tekrar]]
+      ashtanga: [[Güneş selamı A, 5 tur], [Güneş selamı B, 3 tur], [Padangusthasana, 5 nefes], [Trikonasana, 5 nefes her yan], [Parsvakonasana, 5 nefes her yan], [Prasarita padottanasana, 5 nefes], [Dandasana, 5 nefes]]
+      hyoga: [[Destekli dağ duruşu, 60 sn], [Kedi-inek (yumuşak), 6 tekrar], [Warrior II (geniş duruş), 30 sn her yan], [Yan oturuş esnemesi, 45 sn her yan], [Destekli çömelme, 45 sn], [Yan yatış dinlenme, 3 dk]]
+    notice_variants: [hyoga]
+  pilates:
+    warmup: [[Pelvik tilt, 10 tekrar], [Nefes ve göğüs kafesi, 8 nefes], [Omuz döndürme, 10 tekrar]]
+    cooldown: [[Spine stretch forward, 6 tekrar], [Çocuk pozu, 60 sn], [Diyafram nefesi, 8 nefes]]
+    variants:
+      mat: [[The hundred, 100 sayım], [Roll up, 6 tekrar], [Single leg circle, 5 tekrar her yan], [Single leg stretch, 10 tekrar], [Swimming, 30 sn], [Side kick serisi, 8 tekrar her yan], [Teaser hazırlığı, 5 tekrar]]
+      reformer: [[Footwork, 10 tekrar her pozisyon], [Hundred (reformer), 100 sayım], [Long box pulling straps, 8 tekrar], [Elephant, 8 tekrar], [Knee stretch, 10 tekrar], [Side splits, 8 tekrar]]
+      hpilates: [[Yan yatış bacak kaldırma, 10 tekrar her yan], [Dört ayak üstü kol-bacak uzatma, 6 tekrar her yan], [Oturarak omuz açma, 10 tekrar], [Destekli squat, 8 tekrar], [Pelvik taban nefesi, 8 nefes]]
+    notice_variants: [hpilates]
+  meditasyon:
+    warmup: [[Rahat oturuş ve yerleşme, 2 dk], [Nefesi gözlemleme, 2 dk]]
+    cooldown: [[Sessiz oturuş, 2 dk], [Günlük niyeti belirleme, 1 dk]]
+    variants:
+      nefes: [[Kutu nefesi 4-4-4-4, 4 dk], [Uzatılmış nefes verme, 4 dk], [Alternatif burun nefesi, 4 dk], [Diyafram nefesi, 3 dk]]
+      medit: [[Beden taraması, 8 dk], [Nefes sayma, 5 dk], [Ses farkındalığı, 4 dk]]
+      stres: [[Progresif kas gevşetme, 8 dk], [5-4-3-2-1 topraklanma, 4 dk], [Şefkat meditasyonu, 5 dk]]
+  mobilite:
+    warmup: [[Boyun daireleri, 6 tekrar her yön], [Omuz döndürme, 10 tekrar], [Kalça daireleri, 8 tekrar her yön]]
+    cooldown: [[Çocuk pozu, 60 sn], [Supine twist, 45 sn her yan], [Derin nefes, 6 nefes]]
+    variants:
+      omurga: [[Kedi-inek, 8 tekrar], [Thread the needle, 6 tekrar her yan], [Göğüs açma (foam roller), 8 tekrar], [Jefferson curl (hafif), 6 tekrar], [Yan esneme, 30 sn her yan]]
+      kalca: [[90/90 geçişleri, 8 tekrar], [Kalça fleksör esnemesi, 45 sn her yan], [Pigeon, 60 sn her yan], [Kurbağa esnemesi, 60 sn], [Kalça CARs, 5 tekrar her yan]]
+      esneme: [[Hamstring esnemesi, 45 sn her yan], [Quadriceps esnemesi, 30 sn her yan], [Göğüs kapı esnemesi, 30 sn], [Baldır esnemesi, 30 sn her yan], [Lat esnemesi, 30 sn her yan]]
+  kuvvet:
+    warmup: [[Hafif kardiyo, 5 dk], [Vücut ağırlığı squat, 10 tekrar], [Kalça menteşesi drili, 10 tekrar], [Bantla omuz açma, 15 tekrar]]
+    cooldown: [[Kalça fleksör esnemesi, 45 sn her yan], [Hamstring esnemesi, 45 sn her yan], [Göğüs esnemesi, 30 sn]]
+    variants:
+      pl: [[Back squat, 5×5], [Bench press, 5×5], [Deadlift, 3×5], [Barbell row, 3×8], [Plank, 3×40 sn]]
+      kb: [[Kettlebell swing, 5×15], [Goblet squat, 4×10], [Turkish get-up, 3×2 her yan], [Kettlebell clean & press, 4×6 her yan], [Farmer's carry, 4×30 m]]
+      olimpik: [[Hang power clean, 5×3], [Push press, 4×5], [Front squat, 4×5], [Snatch grip RDL, 3×6], [Box jump, 4×5]]
+      vucut: [[Şınav, 4×10], [Split squat, 3×10 her yan], [Glute bridge, 3×15], [Inverted row, 4×8], [Side plank, 3×30 sn her yan]]
+  calisthenics:
+    warmup: [[Bilek mobilitesi, 1 dk], [Scapula push-up, 10 tekrar], [Aktif asılma, 3×20 sn]]
+    cooldown: [[Pasif asılma, 30 sn], [Göğüs esnemesi, 30 sn], [Bilek esnemesi, 30 sn]]
+    variants:
+      cbas: [[Diz şınavı / şınav, 4×8], [Avustralya barfiksi, 4×8], [Hollow body, 3×20 sn], [Squat, 4×15], [Dips (destekli), 3×8]]
+      barfiks: [[Negatif barfiks, 5×3], [Bantlı barfiks, 4×5], [Chin-up, 3×5], [Scapula pull-up, 3×10], [L-sit hazırlığı, 4×10 sn]]
+      statik: [[Duvar handstand, 5×20 sn], [Tuck planche lean, 5×15 sn], [L-sit, 5×10 sn], [Hollow tutuş, 4×20 sn], [Pike push-up, 4×6]]
+  fonksiyonel:
+    warmup: [[Jumping jack, 60 sn], [World's greatest stretch, 5 tekrar her yan], [Bear crawl, 20 m]]
+    cooldown: [[Yürüyüş, 3 dk], [Kalça esnemesi, 45 sn her yan], [Nefes, 6 nefes]]
+    variants:
+      fonk: [[Goblet squat, 3×12], [Med ball slam, 3×10], [Reverse lunge, 3×10 her yan], [Push-up, 3×10], [Suitcase carry, 3×30 m her yan]]
+      wod: [[AMRAP 12 dk: 10 KB swing + 10 burpee + 10 air squat, 1 tur]]
+      sirkuit: [[Step-up, 40 sn], [Dambıl row, 40 sn], [Mountain climber, 40 sn], [Thruster, 40 sn], [Plank, 40 sn]]
+  kondisyon:
+    warmup: [[Tempolu yürüyüş, 3 dk], [High knees, 30 sn], [Butt kicks, 30 sn], [Dinamik esneme, 2 dk]]
+    cooldown: [[Yavaş yürüyüş, 3 dk], [Baldır esnemesi, 30 sn her yan], [Quadriceps esnemesi, 30 sn her yan]]
+    variants:
+      hiit: [[30 sn burpee / 30 sn dinlenme, 6 tur], [30 sn jump squat / 30 sn dinlenme, 6 tur], [30 sn mountain climber / 30 sn dinlenme, 6 tur]]
+      tabata: [[Tabata squat, 8×20/10 sn], [Tabata şınav, 8×20/10 sn], [Tabata high knees, 8×20/10 sn]]
+      devre: [[Jumping jack, 45 sn], [Squat, 45 sn], [Şınav, 45 sn], [Skater, 45 sn], [Plank, 45 sn]]
+  boks:
+    warmup: [[İp atlama, 3 dk], [Gölge boksu, 2 dk], [Omuz ve bilek mobilitesi, 1 dk]]
+    cooldown: [[Hafif gölge boksu, 2 dk], [Omuz esnemesi, 30 sn her yan], [Nefes, 6 nefes]]
+    variants:
+      bteknik: [[Gard ve duruş, 3 dk], [Jab-cross, 3×2 dk], [Ayak çalışması, 3×2 dk], [Slip ve roll, 3×2 dk], [Kum torbası, 3×2 dk]]
+      boks: [[Kombinasyon 1-2-3, 4×2 dk], [Pad çalışması, 4×2 dk], [Kum torbası raundu, 4×3 dk], [Core: Russian twist, 3×20]]
+      spar: [[Teknik spar (hafif), 3×2 dk], [Savunma drili, 3×2 dk], [Kontra çalışması, 3×2 dk]]
+  kickboks:
+    warmup: [[İp atlama, 3 dk], [Kalça açma, 1 dk], [Gölge kickboks, 2 dk]]
+    cooldown: [[Kalça esnemesi, 45 sn her yan], [Hamstring esnemesi, 45 sn her yan], [Nefes, 6 nefes]]
+    variants:
+      kick: [[Jab-cross-low kick, 4×2 dk], [Ön tekme, 3×10 her yan], [Roundhouse, 3×10 her yan], [Pad çalışması, 4×2 dk]]
+      muay: [[Teep, 3×10 her yan], [Diz vuruşu, 3×12 her yan], [Dirsek kombinasyonu, 3×2 dk], [Clinch drili, 3×2 dk]]
+  yerdov:
+    warmup: [[Yer hareketleri (shrimp), 2×20 m], [Köprü ve dönüş, 10 tekrar], [Düşme teknikleri, 5 tekrar]]
+    cooldown: [[Boyun mobilitesi (yumuşak), 1 dk], [Kalça esnemesi, 45 sn her yan], [Nefes, 6 nefes]]
+    variants:
+      bjj: [[Guard retention drili, 3×2 dk], [Sweep (scissor), 3×5 her yan], [Pozisyon kaçışı, 3×2 dk], [Pozisyonel spar, 3×3 dk]]
+      judo: [[Ukemi, 3×5], [Kuzushi drili, 3×2 dk], [O-soto-gari, 3×8 her yan], [Randori (hafif), 3×3 dk]]
+      savunma: [[Duruş ve mesafe, 3 dk], [Kavrama kurtulma, 3×5 her yan], [Yerden kalkış, 3×5], [Senaryo drili, 3×2 dk]]
+  dans:
+    warmup: [[Tempolu adımlar, 3 dk], [Kalça ve omuz izolasyonu, 2 dk], [Dinamik esneme, 2 dk]]
+    cooldown: [[Yavaş koreografi, 2 dk], [Esneme, 3 dk], [Nefes, 6 nefes]]
+    variants:
+      zumba: [[Merengue bloğu, 4 dk], [Reggaeton bloğu, 4 dk], [Cumbia bloğu, 4 dk], [Salsa bloğu, 4 dk]]
+      latin: [[Salsa temel adım, 4 dk], [Bachata temel adım, 4 dk], [Dönüş tekniği, 4 dk], [Kısa koreografi, 6 dk]]
+      hiphop: [[Groove ve bounce, 4 dk], ["Temel adımlar (running man, kick ball change)", 5 dk], [Kısa koreografi, 8 dk]]
+      bale: [[Barre: plié, 3 dk], [Barre: tendu, 3 dk], [Barre: relevé, 3 dk], [Port de bras, 3 dk], [Orta alan adagio, 5 dk]]
+  kosu:
+    warmup: [[Tempolu yürüyüş, 5 dk], ["Koşu drilleri (A-skip, B-skip)", 4×20 m], [Dinamik esneme, 2 dk]]
+    cooldown: [[Yavaş yürüyüş, 5 dk], [Baldır esnemesi, 30 sn her yan], [Kalça esnemesi, 30 sn her yan]]
+    variants:
+      k5: [[Kolay koşu, 15 dk], [Strides, 4×20 sn]]
+      k10: [[Tempo koşusu, 20 dk], [Kolay koşu, 10 dk]]
+      maraton: [[Uzun koşu, 60 dk], [Hedef tempoda bölüm, 3×10 dk]]
+      patika: [[Yokuş tekrarları, 6×60 sn], [Teknik iniş, 4×2 dk], [Kolay patika koşusu, 20 dk]]
+  bisiklet:
+    warmup: [[Hafif pedal, 5 dk], [Kadans artışı, 3×1 dk]]
+    cooldown: [[Hafif pedal, 5 dk], [Quadriceps esnemesi, 30 sn her yan]]
+    variants:
+      spin: [[Tırmanış bloğu, 3×4 dk], [Sprint, 6×30 sn], [Tempo bloğu, 10 dk]]
+      yolbis: [[Dayanıklılık sürüşü, 45 dk], [Yokuş tekrarları, 4×5 dk]]
+  yuzme:
+    warmup: [[Kolay serbest, 200 m], [Bacak çalışması (tahta), 4×25 m]]
+    cooldown: [[Kolay sırtüstü, 100 m], [Havuz kenarında esneme, 3 dk]]
+    variants:
+      ybas: [[Nefes ve süzülme, 6×25 m], [Serbest kulaç drili, 6×25 m], [Sırtüstü temel, 4×25 m]]
+      yteknik: [[Catch-up drili, 6×50 m], [Tek kol serbest, 4×50 m], [Kurbağalama zamanlaması, 4×50 m]]
+      ykond: [[Pyramid 100-200-300-200-100 m, 1 set], [Sprint, 8×25 m]]
+  tirmanis:
+    warmup: [[Parmak ve bilek ısınması, 3 dk], [Kolay rota, 2 rota], [Omuz aktivasyonu, 10 tekrar]]
+    cooldown: [[Ön kol esnemesi, 45 sn], [Omuz esnemesi, 30 sn her yan], [Kalça esnemesi, 45 sn]]
+    variants:
+      tduvar: [[Ayak tekniği rotaları, 4 rota], [Dinlenme tutuşu drili, 3 rota], [Proje rota denemeleri, 4 deneme]]
+      bould: [[Kolay problemler, 6 problem], [Dinamik hareket drili, 5 deneme], [Proje problem, 5 deneme]]
+  postur:
+    warmup: [[Diyafram nefesi, 6 nefes], [Kedi-inek, 8 tekrar], [Pelvik tilt, 10 tekrar]]
+    cooldown: [[Çocuk pozu, 60 sn], [Göğüs açma, 45 sn], [Nefes, 6 nefes]]
+    variants:
+      bel: [[Bird-dog, 3×8 her yan], [Dead bug, 3×8 her yan], [Glute bridge, 3×12], [McGill curl-up, 3×6], [Side plank (dizden), 3×20 sn her yan]]
+      dizkalca: [[Clamshell, 3×12 her yan], [Duvar oturuşu (yüksek), 3×30 sn], [Step-down (alçak), 3×8 her yan], [Kalça abdüksiyonu (bant), 3×12]]
+      sakat: [[Kontrollü hareket açıklığı, 5 dk], [İzometrik tutuşlar, 3×20 sn], [Denge çalışması, 3×30 sn her yan]]
+    notice: true
+  hamile:
+    warmup: [[Oturarak nefes, 2 dk], [Omuz ve boyun mobilitesi, 2 dk], [Tempolu yürüyüş, 3 dk]]
+    cooldown: [[Yan yatış dinlenme, 3 dk], [Pelvik taban nefesi, 8 nefes]]
+    variants:
+      hamex: [[Destekli squat, 3×10], [Duvar şınavı, 3×10], [Yan yatış bacak kaldırma, 3×10 her yan], [Bantlı row, 3×12]]
+      dogum: [[Pelvik taban aktivasyonu, 3×8 nefes], [Dört ayak üstü kol-bacak, 3×6 her yan], [Glute bridge, 3×10], [Yürüyüş, 10 dk]]
+    notice: true
+  ileriyas:
+    warmup: [[Oturarak kol daireleri, 1 dk], [Ayak bileği mobilitesi, 1 dk], [Tempolu yürüyüş, 3 dk]]
+    cooldown: [[Oturarak esneme, 3 dk], [Nefes, 6 nefes]]
+    variants:
+      denge: [[Tek ayak duruşu (destekli), 3×20 sn her yan], [Topuk-parmak yürüyüşü, 3×10 adım], [Sandalyeden kalkış, 3×8], [Yana adım, 3×10]]
+      hafifk: [[Sandalye squat, 3×10], [Duvar şınavı, 3×10], [Bantlı row, 3×12], [Topuk kaldırma, 3×12]]
+    notice: true
+  cocuk:
+    warmup: [[Oyunlu ısınma (kovalamaca), 5 dk], [Hayvan yürüyüşleri, 3 dk]]
+    cooldown: [[Yavaş esneme oyunu, 3 dk], [Nefes balonu, 5 nefes]]
+    variants:
+      cjim: [[Yuvarlanma, 5 tekrar], [Denge kirişi yürüyüşü, 4 tur], [Amut hazırlığı (duvar), 4 deneme], [Engel parkuru, 3 tur]]
+      gatlet: [[Koşu oyunları, 6 dk], [Atlama drilleri, 4×5], [Top atma-tutma, 5 dk], [Bayrak yarışı, 3 tur]]
+  beslenme:
+    warmup: [[Tanışma ve hedefler, 5 dk]]
+    cooldown: [[Haftalık küçük hedef, 5 dk], [Sorular, 5 dk]]
+    variants:
+      kilo: [[Tabak modeli, 10 dk], [Porsiyon kontrolü, 10 dk], [Etiket okuma, 10 dk]]
+      kas: [[Protein kaynakları, 10 dk], [Antrenman öncesi-sonrası öğünler, 10 dk], [Haftalık menü planı, 10 dk]]
+      sporcu: [[Karbonhidrat ve performans, 10 dk], [Sıvı ve elektrolit, 10 dk], [Müsabaka günü planı, 10 dk]]
+    notice: true

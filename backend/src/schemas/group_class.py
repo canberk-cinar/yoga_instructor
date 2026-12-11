@@ -23,6 +23,7 @@ class ClassIn(BaseModel):
     capacity: int = Field(ge=2, le=50)
     min_participants: int = Field(ge=1, le=50)
     price: int = Field(ge=0, le=20000)
+    lesson_id: uuid.UUID | None = Field(default=None, description="A library lesson or one of the trainer's own")
 
     @model_validator(mode="after")
     def _min_le_capacity(self) -> ClassIn:
@@ -54,6 +55,7 @@ class ClassOut(BaseModel):
     waitlisted: int
     my_status: Literal["enrolled", "waitlisted"] | None = None
     my_paid: bool = False
+    lesson_id: uuid.UUID | None = None
     room_open: bool = False
 
 

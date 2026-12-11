@@ -192,6 +192,28 @@ const ORDER = {
   return_to: "/bookings",
 };
 
+const LESSON = {
+  lesson_id: "l1",
+  status: "draft",
+  owned: false,
+  library: true,
+  branch: "yoga",
+  variant: "hatha",
+  level: "beginner",
+  minutes: 30,
+  place: "both",
+  title: "Hatha · Başlangıç",
+  blurb: "30 dakikalık başlangıç Hatha dersi.",
+  notice: false,
+  based_on: null,
+  updated_at: iso(-5),
+  blocks: [
+    { name: "Isınma", minutes: 6, moves: [{ name: "Kedi-inek", dose: "6 tekrar" }] },
+    { name: "Ana bölüm", minutes: 19, moves: [{ name: "Warrior II", dose: "30 sn" }] },
+    { name: "Soğuma", minutes: 5, moves: [{ name: "Şavasana", dose: "3 dk" }] },
+  ],
+};
+
 // Most specific first; the first matching pattern answers.
 const FIXTURES: [RegExp, unknown][] = [
   [/\/auth\/refresh$/, { access_token: "t", refresh_token: null, expires_in: 900 }],
@@ -339,6 +361,10 @@ const FIXTURES: [RegExp, unknown][] = [
   [/\/admin\/accounts$/, []],
   [/\/admin\/admins$/, []],
   [/\/admin\/trainer-applications/, { items: [], total: 0, limit: 50, offset: 0 }],
+  [/\/lessons\/library/, { total: 1, counts: { yoga: 12 }, items: [LESSON] }],
+  [/\/lessons\/l1$/, LESSON],
+  [/\/trainer\/lessons$/, [{ ...LESSON, lesson_id: "l2", library: false, owned: true, status: "private" }]],
+  [/\/trainer\/animations$/, []],
   [/\/consent-texts$/, []],
   [/\/me\/consents/, []],
   [/\/me\/sessions$/, []],
@@ -381,6 +407,10 @@ const ROUTES = [
   "/trainer/groups",
   "/trainer/profile",
   "/trainer/income",
+  "/trainer/library",
+  "/trainer/library/l1",
+  "/trainer/assistant",
+  "/trainer/studio",
   "/admin",
   "/admin/features",
   "/admin/roles",

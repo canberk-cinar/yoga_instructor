@@ -412,6 +412,7 @@ export default function Room() {
                   onChange={(e) => setDraft(e.target.value)}
                   style={{
                     flex: 1,
+                    minWidth: 0,
                     height: 44,
                     padding: "0 14px",
                     borderRadius: 12,
