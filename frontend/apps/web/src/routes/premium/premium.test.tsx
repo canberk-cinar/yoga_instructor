@@ -56,7 +56,7 @@ describe("premium", () => {
     expect(await screen.findByText("₺100", { exact: false })).toBeInTheDocument(); // 1199 / 12, yearly by default
     expect(screen.getByText("₺1.199 yıllık faturalanır")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Aylık" }));
-    expect(screen.getByText("₺149", { exact: false })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Aylık satın al · ₺149" })).toBeInTheDocument();
     expect(screen.getByText("AI koç sohbeti · günde 100 mesaj")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "7 gün ücretsiz dene" }));

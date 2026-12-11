@@ -115,6 +115,7 @@ class Booking(Base):
     note: Mapped[str | None] = mapped_column(String(400))
     shared_summary: Mapped[str | None] = mapped_column(String(400))  # program summary the member chose to share
     canceled_by: Mapped[str | None] = mapped_column(String(8))  # member | trainer
+    paid: Mapped[bool] = mapped_column(Boolean, server_default="false")  # W8a: set by a paid order
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

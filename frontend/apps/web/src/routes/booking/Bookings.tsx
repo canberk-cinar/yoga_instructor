@@ -12,6 +12,7 @@ import { useToast } from "../../components/Toast/Toast";
 import { api } from "../../lib/api";
 import { useT } from "../../lib/i18n";
 import { roomOpen } from "../../lib/live";
+import { goToCheckout } from "../../lib/payments";
 import { errorText } from "../auth/AuthLayout";
 
 const TZ = "Europe/Istanbul";
@@ -40,6 +41,7 @@ type B = {
   can_review: boolean;
   note: string | null;
   shared_summary: string | null;
+  paid: boolean;
 };
 
 export function StatusTag({ status }: { status: string }) {
@@ -149,11 +151,27 @@ function Item({ b }: { b: B }) {
     }
   }
 
+  const [paying, setPaying] = useState(false);
+  async function pay() {
+    setPaying(true);
+    setError(null);
+    try {
+      const co = await unwrap(
+        api.POST("/api/v1/payments/booking/{booking_id}", { params: { path: { booking_id: b.booking_id } } }),
+      );
+      goToCheckout(co.page_url);
+    } catch (err) {
+      setError(errorText(err, t.states.errorBody));
+      setPaying(false);
+    }
+  }
+
   const cancellable = !b.ended && (b.status === "requested" || b.status === "confirmed");
   return (
     <Card as="article" aria-label={`${b.other_name} · ${when(b.starts_at)}`}>
       <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
         <strong style={{ fontWeight: 600, flex: 1 }}>{b.other_name}</strong>
+        {b.paid && <Tag tone="brand">{t.pay.paid}</Tag>}
         <StatusTag status={b.status} />
       </div>
       <span>
@@ -161,6 +179,14 @@ function Item({ b }: { b: B }) {
         {b.gym ? ` · ${b.gym.name}` : ""} · {fill(t.booking.price, { n: b.price })}
       </span>
       {error && <div role="alert">{error}</div>}
+      {b.status === "confirmed" && !b.paid && b.price > 0 && !b.ended && (
+        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <Button size="small" loading={paying} onClick={() => void pay()}>
+            {fill(t.pay.pay, { n: b.price })}
+          </Button>
+          <span style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>{t.pay.payDeadline}</span>
+        </div>
+      )}
       {b.mode === "online" && b.status === "confirmed" && roomOpen(b.starts_at, b.minutes) && (
         <div>
           <ButtonLink size="small" to={`/room/booking/${b.booking_id}`}>
@@ -189,8 +215,10 @@ function Item({ b }: { b: B }) {
           }}
         >
           <span>{t.booking.cancelConfirm}</span>
-          {!b.free_cancel && (
-            <span style={{ color: "var(--color-warning-text)" }}>{t.booking.cancelLate}</span>
+          {b.paid && (
+            <span style={{ color: b.free_cancel ? undefined : "var(--color-warning-text)" }}>
+              {b.free_cancel ? t.pay.refundFull : t.booking.cancelLate}
+            </span>
           )}
           <div style={{ display: "flex", gap: 8 }}>
             <Button size="small" loading={busy} onClick={() => void cancel()}>

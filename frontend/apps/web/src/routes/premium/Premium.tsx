@@ -12,7 +12,9 @@ import { ErrorState, LoadingState } from "../../components/StateScreen/StateScre
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useT } from "../../lib/i18n";
+import { goToCheckout } from "../../lib/payments";
 import { errorText } from "../auth/AuthLayout";
+import { PaymentHistory } from "../pay/PayPages";
 
 interface PlanSpec {
   audience: "member" | "trainer";
@@ -57,6 +59,19 @@ export function Premium() {
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [buying, setBuying] = useState(false);
+  async function buy() {
+    setBuying(true);
+    setError(null);
+    try {
+      const co = await unwrap(api.POST("/api/v1/payments/premium", { body: { period } }));
+      goToCheckout(co.page_url);
+    } catch (err) {
+      setError(errorText(err, t.states.errorBody));
+      setBuying(false);
+    }
+  }
 
   async function startTrial() {
     setBusy(true);
@@ -168,7 +183,8 @@ export function Premium() {
               <li key={f}>{t.premium[`feature_${f}` as "feature_program_chat"] ?? f}</li>
             ))}
           </ul>
-          {plan.status !== "canceled" && (
+          {plan.status === "active" && <span style={{ fontSize: 14 }}>{t.pay.noRenew}</span>}
+          {plan.status === "trialing" && (
             <Button
               variant="secondary"
               loading={busy}
@@ -290,22 +306,25 @@ export function Premium() {
               <Button variant="onHero" disabled>
                 {t.premium.trainerSoon}
               </Button>
-            ) : onPremium ? (
-              <Button variant="onHero" disabled>
-                {t.premium.current}
-              </Button>
-            ) : plan.trial_available ? (
-              <Button variant="onHero" onClick={() => setConfirming(true)}>
-                {t.premium.tryFree}
-              </Button>
             ) : (
-              <Button variant="onHero" disabled>
-                {t.premium.trialUsed}
-              </Button>
+              <>
+                {/* Buying is always possible: a paid period starts where the current access ends. */}
+                <Button variant="onHero" loading={buying} onClick={() => void buy()}>
+                  {fill(period === "year" ? t.pay.buyYear : t.pay.buyMonth, {
+                    price: tl(period === "year" ? paid.price_year : paid.price_month),
+                  })}
+                </Button>
+                {!onPremium && plan.trial_available && (
+                  <Button variant="secondary" onClick={() => setConfirming(true)}>
+                    {t.premium.tryFree}
+                  </Button>
+                )}
+              </>
             )}
           </article>
         </div>
       )}
+      <PaymentHistory />
       <p style={{ margin: 0, fontSize: 12, color: "var(--color-text-secondary)" }}>{t.premium.legal}</p>
     </Page>
   );

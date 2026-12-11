@@ -19,11 +19,13 @@ from src.database.db_services import booking as booking_db
 from src.database.db_services import classes as classes_db
 from src.database.db_services import monitoring as monitoring_db
 from src.database.db_services import notifications as notification_db
+from src.database.db_services import payments as payments_db
 from src.database.db_services import rate_limit as rate_limit_db
 from src.database.db_services import refresh_token as token_db
 from src.database.db_services import trainer as trainer_db
 from src.database.db_services.llm_usage import WINDOW
 from src.database.models import LLMRequestLog
+from src.services.payments import PaymentProvider
 from src.services.storage import PrivateStorage
 from src.shared import notification_texts as texts
 from src.shared.plans import PLANS
@@ -78,49 +80,99 @@ async def purge_trainer_documents(storage: PrivateStorage | None) -> int:
     return len(keys)
 
 
-async def complete_bookings() -> int:
+async def notify_paid_ending() -> int:
+    """Paid periods do not renew automatically yet (W8b): one reminder three days before the end."""
+    sent = 0
     async with SessionLocal() as db:
-        return await booking_db.complete_ended(db)
+        for sub in await billing_db.paid_ending(db, timedelta(days=3)):
+            sent += await notification_db.notify(
+                db, sub.user_id, dedupe_key=f"paid_end:{sub.subscription_id}",
+                **texts.premium_ending(PLANS[sub.plan]["name"], sub.access_until),
+            )  # fmt: skip
+    return sent
+
+
+# --- lifecycle (every few minutes): lessons, classes, refunds --------------------------------------
+
+PAY_DEADLINE = timedelta(hours=2)
+
+
+async def complete_bookings() -> int:
+    """Ended lessons complete, stale requests decline, unpaid lessons are canceled at the deadline."""
+    async with SessionLocal() as db:
+        n = await booking_db.complete_ended(db)
+        for b in await booking_db.cancel_unpaid(db, datetime.now(UTC) + PAY_DEADLINE):
+            n += 1
+            for who in (b.member_id, b.trainer_id):
+                await notification_db.notify(db, who, dedupe_key=f"booking_unpaid:{b.booking_id}",
+                                             **texts.booking_unpaid(b.starts_at))  # fmt: skip
+        return n
 
 
 async def group_classes() -> int:
-    """Cancel classes below their minimum two hours before the start (members notified); finish past ones."""
+    """At two hours before the start: unpaid seats are released, then classes below their minimum are
+    canceled (paid seats refunded in full, members notified); past classes finish."""
     now = datetime.now(UTC)
     async with SessionLocal() as db:
+        released = await classes_db.release_unpaid(db, now + PAY_DEADLINE, now)
+        for cls, member in released:
+            await notification_db.notify(db, member, dedupe_key=f"seat_unpaid:{cls.class_id}",
+                                         **texts.seat_released(cls.title, cls.starts_at))  # fmt: skip
         canceled = await classes_db.cancel_under_minimum(db, now)
         for cls, members in canceled:
+            for m in await classes_db.paid_members(db, cls.class_id) if cls.price > 0 else []:
+                order = await payments_db.paid_order(db, "class", cls.class_id, m)
+                if order is not None:
+                    await payments_db.queue_refund(db, order, order.amount, "class below minimum")
             for m in members:
                 await notification_db.notify(db, m, dedupe_key=f"class_cancel:{cls.class_id}",
                                              **texts.class_canceled(cls.title, cls.starts_at, minimum=True))  # fmt: skip
-        return len(canceled) + await classes_db.finish_past(db, now)
+        return len(released) + len(canceled) + await classes_db.finish_past(db, now)
+
+
+async def run_lifecycle(provider: PaymentProvider | None = None) -> dict[str, int]:
+    """Time-critical jobs (every `lifecycle_interval_minutes`): a 2-hour rule must not wait 6 hours.
+    Queued refunds are sent when a provider is given."""
+
+    async def refunds() -> int:
+        if provider is None:
+            return 0
+        async with SessionLocal() as db:
+            return await payments_db.process_refunds(db, provider)
+
+    return await _run({"bookings": complete_bookings, "group_classes": group_classes, "refunds": refunds})
+
+
+async def _run(jobs: dict) -> dict[str, int]:
+    done: dict[str, int] = {}
+    for name, job in jobs.items():
+        try:
+            done[name] = await job()
+        except Exception:
+            log.exception("Housekeeping job failed", extra={"job": name})
+            done[name] = -1
+    if any(n > 0 for n in done.values()):
+        log.info("Housekeeping: %s", {k: v for k, v in done.items() if v > 0})
+    return done
 
 
 async def run_once(storage: PrivateStorage | None = None) -> dict[str, int]:
-    """Run every purge; returns rows removed per job (-1 for a job that failed). Without `storage`
-    the file side of document purges is skipped (rows still go)."""
+    """Purges and reminders (every `housekeeping_interval_hours`); rows removed per job (-1 = failed).
+    Without `storage` the file side of document purges is skipped (rows still go)."""
 
     async def trainer_documents() -> int:
         return await purge_trainer_documents(storage)
 
-    jobs = {
-        "refresh_tokens": token_db.purge_expired,
-        "llm_request_logs": purge_quota_log,
-        "rate_limit_hits": rate_limit_db.purge,
-        "auth_codes": _purge_auth_codes,
-        "monitoring": _purge_monitoring,
-        "notifications": _purge_notifications,
-        "trial_notices": notify_trials_ending,
-        "trainer_documents": trainer_documents,
-        "bookings": complete_bookings,
-        "group_classes": group_classes,
-    }
-    removed: dict[str, int] = {}
-    for name, job in jobs.items():
-        try:
-            removed[name] = await job()
-        except Exception:
-            log.exception("Housekeeping job failed", extra={"job": name})
-            removed[name] = -1
-    if any(n > 0 for n in removed.values()):
-        log.info("Housekeeping removed rows: %s", {k: v for k, v in removed.items() if v > 0})
-    return removed
+    return await _run(
+        {
+            "refresh_tokens": token_db.purge_expired,
+            "llm_request_logs": purge_quota_log,
+            "rate_limit_hits": rate_limit_db.purge,
+            "auth_codes": _purge_auth_codes,
+            "monitoring": _purge_monitoring,
+            "notifications": _purge_notifications,
+            "trial_notices": notify_trials_ending,
+            "paid_notices": notify_paid_ending,
+            "trainer_documents": trainer_documents,
+        }
+    )

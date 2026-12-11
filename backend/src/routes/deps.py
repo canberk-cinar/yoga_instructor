@@ -20,6 +20,7 @@ from src.services.embedding.base import EmbeddingProvider
 from src.services.entitlements import Entitlements, entitlements
 from src.services.glossary.bridge import QueryBridge
 from src.services.mail import Mailer
+from src.services.payments import PaymentProvider
 from src.services.rate_limit import Limit, bucket_for
 from src.services.storage import PrivateStorage
 
@@ -60,6 +61,13 @@ def get_storage(request: Request) -> PrivateStorage:
 
 
 StorageDep = Annotated[PrivateStorage, Depends(get_storage)]
+
+
+def get_payments(request: Request) -> PaymentProvider:
+    return request.app.state.payments
+
+
+PaymentsDep = Annotated[PaymentProvider, Depends(get_payments)]
 EmbedderDep = Annotated[EmbeddingProvider | None, Depends(get_embedder)]
 BridgeDep = Annotated[QueryBridge | None, Depends(get_bridge)]
 LLMDep = Annotated[LLMProvider | None, Depends(get_llm)]

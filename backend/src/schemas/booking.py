@@ -98,11 +98,13 @@ class BookingOut(BaseModel):
     free_cancel: bool
     ended: bool
     can_review: bool
+    paid: bool = False
 
 
 class CancelOut(BaseModel):
     booking: BookingOut
     late: bool = Field(description="Canceled by the member less than 24 hours before the start")
+    refunded: int = Field(default=0, description="Refund queued for this cancellation, in kuruş")
 
 
 class ReviewIn(BaseModel):

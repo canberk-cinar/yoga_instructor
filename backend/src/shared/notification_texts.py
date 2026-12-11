@@ -111,3 +111,21 @@ def class_canceled(title: str, at: datetime, minimum: bool) -> dict[str, str]:
 def class_reminder(title: str, at: datetime) -> dict[str, str]:
     return {"type": "remind", "title": f"Hatırlatma · {title}", "body": f"{_when(at)}. Hocan seni bekliyor.",
             "link": "/live", "action": "Derslerim"}  # fmt: skip
+
+
+def premium_ending(plan: str, until: datetime) -> dict[str, str]:
+    return {"type": "pay", "title": f"{plan} süren yakında bitiyor",
+            "body": f"Erişimin {until:%d.%m.%Y} tarihinde biter. Devam etmek için yeni dönem satın alabilirsin.",
+            "link": "/premium", "action": "Aboneliği yönet"}  # fmt: skip
+
+
+def booking_unpaid(at: datetime) -> dict[str, str]:
+    return {"type": "booking", "title": "Ödenmeyen ders iptal edildi",
+            "body": f"{_when(at)} dersi, ödeme ders saatinden 2 saat öncesine kadar yapılmadığı için iptal edildi.",
+            "link": "/bookings"}  # fmt: skip
+
+
+def seat_released(title: str, at: datetime) -> dict[str, str]:
+    return {"type": "group", "title": f"Yerin bırakıldı · {title}",
+            "body": f"{_when(at)} dersi için ödeme 2 saat öncesine kadar yapılmadığından yer başkasına açıldı.",
+            "link": "/live"}  # fmt: skip

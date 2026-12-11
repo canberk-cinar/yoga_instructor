@@ -85,3 +85,46 @@ async def trials_ending(db: AsyncSession, within: timedelta) -> list[Subscriptio
         )
     )
     return list(rows.all())
+
+
+PERIOD_DAYS = {"month": 30, "year": 365}
+
+
+async def activate_paid(db: AsyncSession, user_id: uuid.UUID, plan: str, period: str, provider: str) -> Subscription:
+    """A paid period starts where the current access ends (a trial or earlier period is not lost). Commits."""
+    audience = PLANS[plan]["audience"]
+    now = datetime.now(UTC)
+    cur = await current(db, user_id, audience)
+    start = max(now, cur.access_until) if cur else now
+    row = Subscription(
+        user_id=user_id, audience=audience, plan=plan, period=period, status="active",
+        access_until=start + timedelta(days=PERIOD_DAYS[period]), provider=provider,
+    )  # fmt: skip
+    db.add(row)
+    await db.commit()
+    await db.refresh(row)
+    return row
+
+
+async def paid_ending(db: AsyncSession, within: timedelta) -> list[Subscription]:
+    """Paid periods (no auto-renewal yet) whose access ends inside `within`, with no later period bought."""
+    now = datetime.now(UTC)
+    rows = (
+        await db.scalars(
+            select(Subscription).where(
+                Subscription.status == "active", Subscription.access_until > now,
+                Subscription.access_until <= now + within,
+            )
+        )
+    ).all()  # fmt: skip
+    out = []
+    for s in rows:
+        later = await db.scalar(
+            select(Subscription.subscription_id).where(
+                Subscription.user_id == s.user_id, Subscription.audience == s.audience,
+                Subscription.access_until > s.access_until,
+            )
+        )  # fmt: skip
+        if later is None:
+            out.append(s)
+    return out

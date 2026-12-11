@@ -390,8 +390,8 @@ export interface paths {
         put?: never;
         /**
          * Cancel
-         * @description Either side cancels a request or a confirmed lesson before it starts. A member's cancellation
-         *     within 24 hours is recorded as late (it matters once payments exist).
+         * @description Either side cancels a request or a confirmed lesson before it starts. A paid lesson is refunded:
+         *     fully by a trainer, or by a member until 24 hours before; half after that (late).
          */
         post: operations["cancel_api_v1_bookings__booking_id__cancel_post"];
         delete?: never;
@@ -650,7 +650,8 @@ export interface paths {
         put?: never;
         /**
          * Leave
-         * @description Frees the seat; the first on the waitlist takes it and is notified.
+         * @description Frees the seat; the first on the waitlist takes it and is notified. A paid seat is refunded
+         *     in full until 24 hours before, half after that.
          */
         post: operations["leave_api_v1_classes__class_id__leave_post"];
         delete?: never;
@@ -1207,6 +1208,123 @@ export interface paths {
         put?: never;
         /** Mark Read */
         post: operations["mark_read_api_v1_notifications__notification_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/booking/{booking_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay Booking
+         * @description A confirmed lesson is paid by its member until two hours before the start.
+         */
+        post: operations["pay_booking_api_v1_payments_booking__booking_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/class/{class_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay Class
+         * @description An enrolled seat is paid until two hours before the start; unpaid seats are released then.
+         */
+        post: operations["pay_class_api_v1_payments_class__class_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/fake/{token}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fake Complete
+         * @description Development/test only: the simulated card page reports its outcome.
+         */
+        post: operations["fake_complete_api_v1_payments_fake__token__complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Orders */
+        get: operations["my_orders_api_v1_payments_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Order
+         * @description A pending order is checked with the provider again (e.g. the browser never came back).
+         */
+        get: operations["get_order_api_v1_payments_orders__order_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/premium": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pay Premium
+         * @description One paid period (month or year), added after the current access. Renewal is manual until W8b.
+         */
+        post: operations["pay_premium_api_v1_payments_premium_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1854,7 +1972,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel Class */
+        /**
+         * Cancel Class
+         * @description Everyone is notified; every paid seat is refunded in full.
+         */
         post: operations["cancel_class_api_v1_trainer_classes__class_id__cancel_post"];
         delete?: never;
         options?: never;
@@ -2603,6 +2724,11 @@ export interface components {
             other_id: string;
             /** Other Name */
             other_name: string;
+            /**
+             * Paid
+             * @default false
+             */
+            paid: boolean;
             /** Price */
             price: number;
             /**
@@ -2642,6 +2768,12 @@ export interface components {
              * @description Canceled by the member less than 24 hours before the start
              */
             late: boolean;
+            /**
+             * Refunded
+             * @description Refund queued for this cancellation, in kuruş
+             * @default 0
+             */
+            refunded: number;
         };
         /** ChangePasswordIn */
         ChangePasswordIn: {
@@ -2755,6 +2887,18 @@ export interface components {
              * @description For /feedback; null if the turn could not be recorded
              */
             turn_id?: string | null;
+        };
+        /** CheckoutOut */
+        CheckoutOut: {
+            /** Amount */
+            amount: number;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Page Url */
+            page_url: string;
         };
         /** ChunkOut */
         ChunkOut: {
@@ -2898,6 +3042,11 @@ export interface components {
             minutes: number;
             /** Mode */
             mode: string;
+            /**
+             * My Paid
+             * @default false
+             */
+            my_paid: boolean;
             /** My Status */
             my_status?: ("enrolled" | "waitlisted") | null;
             /**
@@ -2995,6 +3144,11 @@ export interface components {
             minutes: number;
             /** Mode */
             mode: string;
+            /**
+             * My Paid
+             * @default false
+             */
+            my_paid: boolean;
             /** My Status */
             my_status?: ("enrolled" | "waitlisted") | null;
             /** Price */
@@ -3241,6 +3395,11 @@ export interface components {
             slug: string;
             /** Tr */
             tr: string;
+        };
+        /** FakeCompleteIn */
+        FakeCompleteIn: {
+            /** Success */
+            success: boolean;
         };
         /** FeedbackIn */
         FeedbackIn: {
@@ -3594,6 +3753,42 @@ export interface components {
             /** Type */
             type: string;
         };
+        /** OrderOut */
+        OrderOut: {
+            /** Amount */
+            amount: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Currency */
+            currency: string;
+            /** Description */
+            description: string;
+            /** Failure */
+            failure: string | null;
+            /**
+             * Order Id
+             * Format: uuid
+             */
+            order_id: string;
+            /** Paid At */
+            paid_at: string | null;
+            /** Purpose */
+            purpose: string;
+            /** Refunded Amount */
+            refunded_amount: number;
+            /**
+             * Refunds
+             * @default []
+             */
+            refunds: components["schemas"]["RefundOut"][];
+            /** Return To */
+            return_to: string;
+            /** Status */
+            status: string;
+        };
         /** Page[AdminUserOut] */
         Page_AdminUserOut_: {
             /** Items */
@@ -3719,6 +3914,14 @@ export interface components {
          * @enum {string}
          */
         PostureGroup: "standing" | "seated" | "kneeling" | "supine" | "prone" | "arm_support";
+        /** PremiumCheckoutIn */
+        PremiumCheckoutIn: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "month" | "year";
+        };
         /** ProfileOut */
         ProfileOut: {
             /** City */
@@ -3888,6 +4091,20 @@ export interface components {
         RefreshIn: {
             /** Refresh Token */
             refresh_token: string;
+        };
+        /** RefundOut */
+        RefundOut: {
+            /** Amount */
+            amount: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Reason */
+            reason: string;
+            /** Status */
+            status: string;
         };
         /** RegisterIn */
         RegisterIn: {
@@ -6712,6 +6929,187 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_booking_api_v1_payments_booking__booking_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                booking_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_class_api_v1_payments_class__class_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                class_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fake_complete_api_v1_payments_fake__token__complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FakeCompleteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    my_orders_api_v1_payments_orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"][];
+                };
+            };
+        };
+    };
+    get_order_api_v1_payments_orders__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pay_premium_api_v1_payments_premium_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PremiumCheckoutIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutOut"];
+                };
             };
             /** @description Validation Error */
             422: {

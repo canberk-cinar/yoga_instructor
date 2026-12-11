@@ -76,5 +76,6 @@ class Enrollment(Base):
     member_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.user_id", ondelete="CASCADE"))
     status: Mapped[str] = mapped_column(String(10))
     attended: Mapped[bool] = mapped_column(Boolean, server_default="false")
+    paid: Mapped[bool] = mapped_column(Boolean, server_default="false")  # W8a; free classes count as paid
     # ordering for the waitlist (first come, first served); refreshed on every join
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

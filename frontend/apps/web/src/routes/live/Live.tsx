@@ -16,6 +16,7 @@ import { api } from "../../lib/api";
 import { useCatalog } from "../../lib/catalog";
 import { useT } from "../../lib/i18n";
 import { roomOpen } from "../../lib/live";
+import { goToCheckout } from "../../lib/payments";
 import { branchLabel } from "../../lib/trainers";
 import { errorText } from "../auth/AuthLayout";
 import { when } from "../booking/Bookings";
@@ -38,6 +39,7 @@ type Cls = {
   enrolled: number;
   waitlisted: number;
   my_status: "enrolled" | "waitlisted" | null;
+  my_paid: boolean;
   room_open: boolean;
 };
 
@@ -119,6 +121,21 @@ function ClassCard({ c }: { c: Cls }) {
   const [error, setError] = useState<string | null>(null);
   const full = c.enrolled >= c.capacity;
 
+  const [paying, setPaying] = useState(false);
+  async function pay() {
+    setPaying(true);
+    setError(null);
+    try {
+      const co = await unwrap(
+        api.POST("/api/v1/payments/class/{class_id}", { params: { path: { class_id: c.class_id } } }),
+      );
+      goToCheckout(co.page_url);
+    } catch (err) {
+      setError(errorText(err, t.states.errorBody));
+      setPaying(false);
+    }
+  }
+
   async function act(what: "enroll" | "leave") {
     setBusy(true);
     setError(null);
@@ -183,6 +200,15 @@ function ClassCard({ c }: { c: Cls }) {
           </Button>
         )}
       </div>
+      {c.my_status === "enrolled" && !c.my_paid && c.price > 0 && (
+        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <Button size="small" loading={paying} onClick={() => void pay()}>
+            {fill(t.pay.pay, { n: c.price })}
+          </Button>
+          <span style={{ fontSize: 13, color: "var(--color-text-secondary)" }}>{t.pay.payDeadline}</span>
+        </div>
+      )}
+      {c.my_paid && c.price > 0 && <Tag tone="brand">{t.pay.paid}</Tag>}
       {error && <div role="alert">{error}</div>}
     </Card>
   );

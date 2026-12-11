@@ -7,7 +7,7 @@ import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, Request, status
 
 from src.auth.dependencies import CurrentUser
 from src.database.db_services import booking as booking_db
@@ -17,7 +17,8 @@ from src.database.db_services import notifications as notification_db
 from src.database.db_services import trainer as trainer_db
 from src.database.models import GroupClass
 from src.routes.bookings import short_name
-from src.routes.deps import DbDep, rate_limit
+from src.routes.deps import DbDep, PaymentsDep, rate_limit
+from src.routes.payments import refund_seat
 from src.schemas.booking import GymBrief
 from src.schemas.group_class import (
     AttendanceIn,
@@ -36,6 +37,12 @@ from src.shared.errors import ConflictError, ForbiddenError, InvalidRequestError
 router = APIRouter(prefix="/api/v1", tags=["classes"])
 
 MIN_LEAD = timedelta(hours=3)
+
+
+def _ip(request: Request) -> str:
+    return request.client.host if request.client else "127.0.0.1"
+
+
 HORIZON = timedelta(days=60)
 
 
@@ -47,9 +54,10 @@ async def class_out(db, c: GroupClass, viewer: uuid.UUID, counts=None, my_status
     if c.gym_id:
         g = await gyms_db.get(db, c.gym_id)
         gym = GymBrief(gym_id=g.gym_id, name=g.name, district=g.district)
-    if my_status is None and viewer != c.trainer_id:
-        e = await classes_db.enrollment(db, c.class_id, viewer)
-        my_status = e.status if e and e.status in ("enrolled", "waitlisted") else None
+    e = await classes_db.enrollment(db, c.class_id, viewer) if viewer != c.trainer_id else None
+    if my_status is None and e is not None:
+        my_status = e.status if e.status in ("enrolled", "waitlisted") else None
+    my_paid = bool(e and e.paid)
     opens, closes = lesson_window(c.starts_at, c.minutes)
     in_room = viewer == c.trainer_id or my_status == "enrolled"
     return ClassOut(
@@ -58,6 +66,7 @@ async def class_out(db, c: GroupClass, viewer: uuid.UUID, counts=None, my_status
         minutes=c.minutes, capacity=c.capacity, min_participants=c.min_participants, price=c.price, status=c.status,
         cancel_reason=c.cancel_reason, enrolled=enrolled, waitlisted=waitlisted, my_status=my_status,
         room_open=c.mode == "online" and c.status == "scheduled" and in_room and opens <= now <= closes,
+        my_paid=my_paid,
     )  # fmt: skip
 
 
@@ -112,12 +121,16 @@ async def enroll(user: CurrentUser, db: DbDep, class_id: uuid.UUID) -> EnrollOut
 
 
 @router.post("/classes/{class_id}/leave", response_model=ClassOut)
-async def leave(user: CurrentUser, db: DbDep, class_id: uuid.UUID) -> ClassOut:
-    """Frees the seat; the first on the waitlist takes it and is notified."""
+async def leave(user: CurrentUser, db: DbDep, provider: PaymentsDep, class_id: uuid.UUID, request: Request) -> ClassOut:
+    """Frees the seat; the first on the waitlist takes it and is notified. A paid seat is refunded
+    in full until 24 hours before, half after that."""
     c = await classes_db.get(db, class_id)
     if c.status != "scheduled" or c.starts_at <= datetime.now(UTC):
         raise ConflictError("This class can no longer be left")
+    paid = await classes_db.was_paid(db, class_id, user.user_id)
     promoted = await classes_db.leave(db, class_id, user.user_id)
+    if paid and c.price > 0:
+        await refund_seat(db, provider, c, user.user_id, "member", _ip(request))
     if promoted is not None:
         await notification_db.notify(db, promoted, dedupe_key=f"class_promoted:{class_id}",
                                      **texts.class_promoted(c.title, c.starts_at))  # fmt: skip
@@ -164,9 +177,16 @@ async def trainer_classes(user: CurrentUser, db: DbDep) -> list[ClassOut]:
 
 
 @router.post("/trainer/classes/{class_id}/cancel", response_model=ClassOut)
-async def cancel_class(user: CurrentUser, db: DbDep, class_id: uuid.UUID, req: CancelClassIn) -> ClassOut:
+async def cancel_class(
+    user: CurrentUser, db: DbDep, provider: PaymentsDep, class_id: uuid.UUID, req: CancelClassIn, request: Request
+) -> ClassOut:
+    """Everyone is notified; every paid seat is refunded in full."""
     c = await _own_class(db, user.user_id, class_id)
-    for member in await classes_db.cancel(db, c, req.reason.strip()):
+    paid = await classes_db.paid_members(db, class_id) if c.price > 0 else []
+    members = await classes_db.cancel(db, c, req.reason.strip())
+    for m in paid:
+        await refund_seat(db, provider, c, m, "trainer", _ip(request))
+    for member in members:
         await notification_db.notify(db, member, dedupe_key=f"class_cancel:{class_id}",
                                      **texts.class_canceled(c.title, c.starts_at, minimum=False))  # fmt: skip
     return await class_out(db, c, user.user_id)

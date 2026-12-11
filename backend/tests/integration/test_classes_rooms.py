@@ -109,10 +109,10 @@ async def test_capacity_waitlist_promotion_and_notifications(client):
 async def test_housekeeping_cancels_under_minimum_and_attendance(client):
     _, admin = await make_user(role=UserRole.admin)
     _, t_h, _ = await approved_trainer(client, admin)
-    low = (await client.post("/api/v1/trainer/classes", json=_class(min_participants=2), headers=t_h)).json()[
+    low = (await client.post("/api/v1/trainer/classes", json=_class(min_participants=2, price=0), headers=t_h)).json()[
         "class_id"
     ]
-    full = (await client.post("/api/v1/trainer/classes", json=_class(min_participants=1), headers=t_h)).json()[
+    full = (await client.post("/api/v1/trainer/classes", json=_class(min_participants=1, price=0), headers=t_h)).json()[
         "class_id"
     ]
     a, a_h = await make_user()
@@ -121,7 +121,7 @@ async def test_housekeeping_cancels_under_minimum_and_attendance(client):
     soon = datetime.now(UTC) + timedelta(hours=1)
     await _move(low, soon)
     await _move(full, soon)
-    await housekeeping_db.run_once()
+    await housekeeping_db.run_lifecycle()
     states = {x["class_id"]: x["status"] for x in (await client.get("/api/v1/trainer/classes", headers=t_h)).json()}
     assert states[low] == "canceled" and states[full] == "scheduled"
     assert any(
@@ -138,7 +138,7 @@ async def test_housekeeping_cancels_under_minimum_and_attendance(client):
     ).json()
     assert marked["participants"][0]["attended"] is True
     await _move(full, datetime.now(UTC) - timedelta(hours=3))
-    await housekeeping_db.run_once()
+    await housekeeping_db.run_lifecycle()
     assert {x["class_id"]: x["status"] for x in (await client.get("/api/v1/trainer/classes", headers=t_h)).json()}[
         full
     ] == "done"

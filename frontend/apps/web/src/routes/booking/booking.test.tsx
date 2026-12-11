@@ -160,7 +160,7 @@ describe("booking", () => {
 
   it("my bookings: cancel with a late warning, review a finished lesson", async () => {
     let list = [
-      booking({ booking_id: "b1", status: "confirmed", free_cancel: false }),
+      booking({ booking_id: "b1", status: "confirmed", free_cancel: false, paid: true }),
       booking({ booking_id: "b2", status: "completed", ended: true, can_review: true }),
     ];
     const reviews: unknown[] = [];
@@ -180,7 +180,7 @@ describe("booking", () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "İptal et" }));
     expect(
-      screen.getByText("Ders saatine 24 saatten az kaldı: geç iptal olarak kaydedilecek."),
+      screen.getByText("Ders saatine 24 saatten az kaldı: ödediğin ücretin yarısı iade edilir."),
     ).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Evet, iptal et" }));
     await waitFor(() => expect(screen.getAllByText("İptal edildi").length).toBeGreaterThan(0));

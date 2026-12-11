@@ -91,10 +91,11 @@ async def enroll(db: AsyncSession, class_id: uuid.UUID, member_id: uuid.UUID, no
         .where(Enrollment.class_id == class_id, Enrollment.status == "enrolled")
     )
     status = "enrolled" if (taken or 0) < cls.capacity else "waitlisted"
+    free = cls.price == 0  # nothing to pay: the seat counts as paid
     if existing is None:
-        db.add(Enrollment(class_id=class_id, member_id=member_id, status=status, joined_at=now))
+        db.add(Enrollment(class_id=class_id, member_id=member_id, status=status, joined_at=now, paid=free))
     else:
-        existing.status, existing.joined_at = status, now
+        existing.status, existing.joined_at, existing.paid = status, now, free
     await db.commit()
     return status
 
@@ -174,8 +175,8 @@ async def mine(db: AsyncSession, member_id: uuid.UUID) -> list[tuple[GroupClass,
 
 
 async def cancel_under_minimum(db: AsyncSession, now: datetime) -> list[tuple[GroupClass, list[uuid.UUID]]]:
-    """Housekeeping: scheduled classes starting within two hours that have not reached their minimum
-    are canceled. Returns (class, members) to notify. Commits."""
+    """Lifecycle job (every few minutes): scheduled classes starting within two hours that have not
+    reached their minimum are canceled. Returns (class, members) to notify and refund. Commits."""
     due = (
         await db.scalars(
             select(GroupClass).where(
@@ -207,3 +208,45 @@ async def finish_past(db: AsyncSession, now: datetime) -> int:
     )
     await db.commit()
     return getattr(result, "rowcount", 0) or 0
+
+
+async def mark_paid(db: AsyncSession, class_id: uuid.UUID, member_id: uuid.UUID) -> bool:
+    """Marks a seat paid if the member still holds it. Commits."""
+    done = await db.execute(
+        update(Enrollment)
+        .where(Enrollment.class_id == class_id, Enrollment.member_id == member_id, Enrollment.status == "enrolled")
+        .values(paid=True)
+        .returning(Enrollment.enrollment_id)
+    )
+    ok = done.scalar_one_or_none() is not None
+    await db.commit()
+    return ok
+
+
+async def was_paid(db: AsyncSession, class_id: uuid.UUID, member_id: uuid.UUID) -> bool:
+    e = await enrollment(db, class_id, member_id)
+    return bool(e and e.paid)
+
+
+async def paid_members(db: AsyncSession, class_id: uuid.UUID) -> list[uuid.UUID]:
+    rows = await db.scalars(
+        select(Enrollment.member_id).where(Enrollment.class_id == class_id, Enrollment.paid.is_(True),
+                                           Enrollment.status == "enrolled")
+    )  # fmt: skip
+    return list(rows.all())
+
+
+async def release_unpaid(db: AsyncSession, deadline: datetime, now: datetime) -> list[tuple[GroupClass, uuid.UUID]]:
+    """Seats not paid by the deadline (two hours before the start) are released. Commits."""
+    rows = await db.execute(
+        select(GroupClass, Enrollment)
+        .join(Enrollment, Enrollment.class_id == GroupClass.class_id)
+        .where(GroupClass.status == "scheduled", GroupClass.starts_at <= deadline, GroupClass.starts_at > now,
+               Enrollment.status == "enrolled", Enrollment.paid.is_(False))
+    )  # fmt: skip
+    out = []
+    for cls, e in rows.all():
+        e.status = "left"
+        out.append((cls, e.member_id))
+    await db.commit()
+    return out

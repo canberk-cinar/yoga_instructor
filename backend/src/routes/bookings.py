@@ -7,7 +7,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Literal
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, status
 
 from src.auth.dependencies import CurrentUser
 from src.database.db_services import booking as booking_db
@@ -17,7 +17,8 @@ from src.database.db_services import trainer as trainer_db
 from src.database.db_services import training as training_db
 from src.database.db_services import user as user_db
 from src.database.models import Booking
-from src.routes.deps import DbDep, rate_limit
+from src.routes.deps import DbDep, PaymentsDep, rate_limit
+from src.routes.payments import refund_booking
 from src.schemas.booking import BookingIn, BookingOut, CancelOut, GymBrief, ReviewIn, ReviewOut
 from src.services.booking import can_book_at, ended, free_cancellation, is_offered, modes_for
 from src.shared import notification_texts as texts
@@ -52,6 +53,7 @@ async def booking_out(db, b: Booking, role: str, reviewed: bool, now: datetime) 
         status=b.status, note=b.note, shared_summary=b.shared_summary, canceled_by=b.canceled_by,
         free_cancel=free_cancellation(b.starts_at, now), ended=is_ended,
         can_review=role == "member" and b.status in ("confirmed", "completed") and is_ended and not reviewed,
+        paid=b.paid,
     )  # fmt: skip
 
 
@@ -128,9 +130,11 @@ async def decline(user: CurrentUser, db: DbDep, booking_id: uuid.UUID) -> Bookin
 
 
 @router.post("/{booking_id}/cancel", response_model=CancelOut)
-async def cancel(user: CurrentUser, db: DbDep, booking_id: uuid.UUID) -> CancelOut:
-    """Either side cancels a request or a confirmed lesson before it starts. A member's cancellation
-    within 24 hours is recorded as late (it matters once payments exist)."""
+async def cancel(
+    user: CurrentUser, db: DbDep, provider: PaymentsDep, booking_id: uuid.UUID, request: Request
+) -> CancelOut:
+    """Either side cancels a request or a confirmed lesson before it starts. A paid lesson is refunded:
+    fully by a trainer, or by a member until 24 hours before; half after that (late)."""
     now = datetime.now(UTC)
     b, role = await booking_db.get_for(db, user.user_id, booking_id)
     if b.status not in ("requested", "confirmed") or b.starts_at <= now:
@@ -147,7 +151,9 @@ async def cancel(user: CurrentUser, db: DbDep, booking_id: uuid.UUID) -> CancelO
         db, target, dedupe_key=f"booking_cancel:{b.booking_id}",
         **texts.booking_canceled(by, b.starts_at, for_trainer=role == "member"),
     )  # fmt: skip
-    return CancelOut(booking=await booking_out(db, b, role, False, now), late=late)
+    ip = request.client.host if request.client else "127.0.0.1"
+    refunded = await refund_booking(db, provider, b, "member" if role == "member" else "trainer", ip)
+    return CancelOut(booking=await booking_out(db, b, role, False, now), late=late, refunded=refunded)
 
 
 @router.post("/{booking_id}/review", response_model=ReviewOut, status_code=status.HTTP_201_CREATED)

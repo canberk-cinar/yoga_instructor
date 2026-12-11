@@ -23,6 +23,7 @@ from src.database.models.group_class import Enrollment, GroupClass
 from src.database.models.messaging import Conversation, Message
 from src.database.models.monitoring import Feedback, TurnEvent
 from src.database.models.notification import Notification
+from src.database.models.payment import PaymentOrder, PaymentRefund
 from src.database.models.privacy import ChatThread, Condition, Consent
 from src.database.models.progress import BodyMetric, ProgressPhoto
 from src.database.models.rate_limit import RateLimitHit
@@ -63,6 +64,8 @@ __all__ = [
     "LLMRequestLog",
     "Message",
     "Notification",
+    "PaymentOrder",
+    "PaymentRefund",
     "PostureGroup",
     "Program",
     "ProgramSession",

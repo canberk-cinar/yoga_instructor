@@ -1229,6 +1229,11 @@
             "title": "Other Name",
             "type": "string"
           },
+          "paid": {
+            "default": false,
+            "title": "Paid",
+            "type": "boolean"
+          },
           "price": {
             "title": "Price",
             "type": "integer"
@@ -1322,6 +1327,12 @@
             "description": "Canceled by the member less than 24 hours before the start",
             "title": "Late",
             "type": "boolean"
+          },
+          "refunded": {
+            "default": 0,
+            "description": "Refund queued for this cancellation, in kuruş",
+            "title": "Refunded",
+            "type": "integer"
           }
         },
         "required": [
@@ -1574,6 +1585,30 @@
           "errors"
         ],
         "title": "ChatResponse",
+        "type": "object"
+      },
+      "CheckoutOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "page_url": {
+            "title": "Page Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "page_url",
+          "amount"
+        ],
+        "title": "CheckoutOut",
         "type": "object"
       },
       "ChunkOut": {
@@ -2035,6 +2070,11 @@
             "title": "Mode",
             "type": "string"
           },
+          "my_paid": {
+            "default": false,
+            "title": "My Paid",
+            "type": "boolean"
+          },
           "my_status": {
             "anyOf": [
               {
@@ -2276,6 +2316,11 @@
           "mode": {
             "title": "Mode",
             "type": "string"
+          },
+          "my_paid": {
+            "default": false,
+            "title": "My Paid",
+            "type": "boolean"
           },
           "my_status": {
             "anyOf": [
@@ -2849,6 +2894,19 @@
           "cues"
         ],
         "title": "ExerciseOut",
+        "type": "object"
+      },
+      "FakeCompleteIn": {
+        "properties": {
+          "success": {
+            "title": "Success",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "title": "FakeCompleteIn",
         "type": "object"
       },
       "FeedbackIn": {
@@ -3728,6 +3786,94 @@
         "title": "NotificationOut",
         "type": "object"
       },
+      "OrderOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "title": "Currency",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "failure": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Failure"
+          },
+          "order_id": {
+            "format": "uuid",
+            "title": "Order Id",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "refunded_amount": {
+            "title": "Refunded Amount",
+            "type": "integer"
+          },
+          "refunds": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/RefundOut"
+            },
+            "title": "Refunds",
+            "type": "array"
+          },
+          "return_to": {
+            "title": "Return To",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id",
+          "purpose",
+          "description",
+          "amount",
+          "currency",
+          "status",
+          "refunded_amount",
+          "failure",
+          "created_at",
+          "paid_at",
+          "return_to"
+        ],
+        "title": "OrderOut",
+        "type": "object"
+      },
       "Page_AdminUserOut_": {
         "properties": {
           "items": {
@@ -4042,6 +4188,23 @@
         ],
         "title": "PostureGroup",
         "type": "string"
+      },
+      "PremiumCheckoutIn": {
+        "properties": {
+          "period": {
+            "enum": [
+              "month",
+              "year"
+            ],
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period"
+        ],
+        "title": "PremiumCheckoutIn",
+        "type": "object"
       },
       "ProfileOut": {
         "properties": {
@@ -4646,6 +4809,35 @@
           "refresh_token"
         ],
         "title": "RefreshIn",
+        "type": "object"
+      },
+      "RefundOut": {
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "reason",
+          "status",
+          "created_at"
+        ],
+        "title": "RefundOut",
         "type": "object"
       },
       "RegisterIn": {
@@ -7914,7 +8106,7 @@
     },
     "/api/v1/bookings/{booking_id}/cancel": {
       "post": {
-        "description": "Either side cancels a request or a confirmed lesson before it starts. A member's cancellation\nwithin 24 hours is recorded as late (it matters once payments exist).",
+        "description": "Either side cancels a request or a confirmed lesson before it starts. A paid lesson is refunded:\nfully by a trainer, or by a member until 24 hours before; half after that (late).",
         "operationId": "cancel_api_v1_bookings__booking_id__cancel_post",
         "parameters": [
           {
@@ -8736,7 +8928,7 @@
     },
     "/api/v1/classes/{class_id}/leave": {
       "post": {
-        "description": "Frees the seat; the first on the waitlist takes it and is notified.",
+        "description": "Frees the seat; the first on the waitlist takes it and is notified. A paid seat is refunded\nin full until 24 hours before, half after that.",
         "operationId": "leave_api_v1_classes__class_id__leave_post",
         "parameters": [
           {
@@ -10156,6 +10348,288 @@
         "summary": "Mark Read",
         "tags": [
           "notifications"
+        ]
+      }
+    },
+    "/api/v1/payments/booking/{booking_id}": {
+      "post": {
+        "description": "A confirmed lesson is paid by its member until two hours before the start.",
+        "operationId": "pay_booking_api_v1_payments_booking__booking_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "booking_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Booking Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pay Booking",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/payments/class/{class_id}": {
+      "post": {
+        "description": "An enrolled seat is paid until two hours before the start; unpaid seats are released then.",
+        "operationId": "pay_class_api_v1_payments_class__class_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "class_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Class Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pay Class",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/payments/fake/{token}/complete": {
+      "post": {
+        "description": "Development/test only: the simulated card page reports its outcome.",
+        "operationId": "fake_complete_api_v1_payments_fake__token__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FakeCompleteIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Fake Complete",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/payments/orders": {
+      "get": {
+        "operationId": "my_orders_api_v1_payments_orders_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OrderOut"
+                  },
+                  "title": "Response My Orders Api V1 Payments Orders Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "My Orders",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/payments/orders/{order_id}": {
+      "get": {
+        "description": "A pending order is checked with the provider again (e.g. the browser never came back).",
+        "operationId": "get_order_api_v1_payments_orders__order_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Order",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/v1/payments/premium": {
+      "post": {
+        "description": "One paid period (month or year), added after the current access. Renewal is manual until W8b.",
+        "operationId": "pay_premium_api_v1_payments_premium_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PremiumCheckoutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pay Premium",
+        "tags": [
+          "payments"
         ]
       }
     },
@@ -11980,6 +12454,7 @@
     },
     "/api/v1/trainer/classes/{class_id}/cancel": {
       "post": {
+        "description": "Everyone is notified; every paid seat is refunded in full.",
         "operationId": "cancel_class_api_v1_trainer_classes__class_id__cancel_post",
         "parameters": [
           {

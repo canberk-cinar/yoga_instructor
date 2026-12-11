@@ -147,3 +147,28 @@ async def rating_summary(db: AsyncSession, trainer_id: uuid.UUID) -> tuple[float
         select(func.count()).select_from(Booking).where(Booking.trainer_id == trainer_id, Booking.status == "completed")
     )
     return (round(float(avg), 1) if avg is not None else None), int(n), int(lessons or 0)
+
+
+async def mark_paid(db: AsyncSession, booking_id: uuid.UUID) -> bool:
+    """Marks a still-confirmed lesson paid. False when it was canceled meanwhile (refund it). Commits."""
+    done = await db.execute(
+        update(Booking).where(Booking.booking_id == booking_id, Booking.status == "confirmed").values(paid=True)
+        .returning(Booking.booking_id)
+    )  # fmt: skip
+    ok = done.scalar_one_or_none() is not None
+    await db.commit()
+    return ok
+
+
+async def cancel_unpaid(db: AsyncSession, deadline: datetime) -> list[Booking]:
+    """Confirmed lessons still unpaid when the payment deadline passes are canceled (system). Commits."""
+    rows = (
+        await db.scalars(
+            select(Booking).where(Booking.status == "confirmed", Booking.paid.is_(False), Booking.price > 0,
+                                  Booking.starts_at <= deadline, Booking.starts_at > datetime.now(UTC))
+        )
+    ).all()  # fmt: skip
+    for b in rows:
+        b.status, b.canceled_by = "canceled", "system"
+    await db.commit()
+    return list(rows)

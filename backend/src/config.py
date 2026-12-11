@@ -48,6 +48,15 @@ class Settings(BaseSettings):
     livekit_api_key: str = ""
     livekit_api_secret: SecretStr | None = None
     livekit_token_minutes: int = 15
+
+    # Payments (W8a). "fake" = an in-app simulated checkout (dev/test only, refused in prod);
+    # "iyzico" = the hosted iyzico Checkout Form (card data never reaches us).
+    payment_provider: Literal["fake", "iyzico"] = "fake"
+    iyzico_base_url: str = "https://sandbox-api.iyzipay.com"
+    iyzico_api_key: str = ""
+    iyzico_secret_key: SecretStr | None = None
+    # Where the provider sends the browser back after paying (this API, reachable by the browser).
+    api_public_url: str = "http://localhost:8000"
     figure_dpi: int = 300
 
     # Phase 1: simple admin token; real user auth comes with the agent phase
@@ -82,6 +91,8 @@ class Settings(BaseSettings):
     llm_daily_request_limit: int = (
         10  # free plan, per user, rolling 24 h (/chat + /answer); paid plans: shared/plans.py
     )
+    background_jobs: bool = True  # tests turn the loops off and call the jobs directly
+    lifecycle_interval_minutes: float = 5  # lessons, classes, refunds (2-hour rules)
     housekeeping_interval_hours: float = 6  # expired tokens, old quota and limit rows, monitoring retention
 
     # Embedding. When enabled, the API loads the model once at startup (lifespan).

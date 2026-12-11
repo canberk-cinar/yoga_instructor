@@ -121,7 +121,7 @@ async def test_booking_lifecycle_and_review(client):
         await db.execute(update(Booking).where(Booking.booking_id == b["booking_id"])
                          .values(starts_at=datetime.now(UTC) - timedelta(hours=2)))  # fmt: skip
         await db.commit()
-    assert (await housekeeping_db.run_once())["bookings"] >= 1
+    assert (await housekeeping_db.run_lifecycle())["bookings"] >= 1
     mine = (await client.get("/api/v1/bookings", headers=m_h)).json()[0]
     assert mine["status"] == "completed" and mine["can_review"]
     r = await client.post(

@@ -47,6 +47,7 @@ from src.routes import (
     health,
     me,
     notifications,
+    payments,
     program,
     progress,
     review,
@@ -60,6 +61,7 @@ from src.routes import (
 from src.routes.errors import register_exception_handlers
 from src.services import crypto
 from src.services.mail import build_mailer
+from src.services.payments import PaymentProvider, build_provider
 from src.services.storage import LocalStorage, PrivateStorage
 from src.shared.constants import LEVELS
 
@@ -140,6 +142,13 @@ async def _housekeeping_loop(interval_hours: float, storage: PrivateStorage) -> 
         await anyio.sleep(interval_hours * 3600)
 
 
+async def _lifecycle_loop(interval_minutes: float, provider: PaymentProvider) -> None:
+    """Lessons, classes and refunds every few minutes (their rules are measured in hours)."""
+    while True:
+        await housekeeping_db.run_lifecycle(provider)
+        await anyio.sleep(interval_minutes * 60)
+
+
 async def _stop_task(task: asyncio.Task) -> None:
     task.cancel()
     await asyncio.gather(
@@ -184,6 +193,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.mailer = build_mailer(settings)
     app.state.storage = LocalStorage(settings.private_storage_dir)
     crypto.check_ready()  # prod refuses to start without the document key
+    app.state.payments = build_provider(settings)  # prod refuses the fake provider
     stack = AsyncExitStack()
     try:
         if settings.embedding_enabled:
@@ -200,8 +210,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             app.state.llm = get_llm(settings)  # no network call here; credentials are checked on first use
             log.info("LLM provider: %s (strong=%s)", app.state.llm.name, app.state.llm.model_for(Tier.strong))
             app.state.agent = await _build_agent(app, settings, stack)
-        housekeeping = asyncio.create_task(_housekeeping_loop(settings.housekeeping_interval_hours, app.state.storage))
-        stack.push_async_callback(_stop_task, housekeeping)
+        if settings.background_jobs:
+            housekeeping = asyncio.create_task(
+                _housekeeping_loop(settings.housekeeping_interval_hours, app.state.storage)
+            )
+            stack.push_async_callback(_stop_task, housekeeping)
+            lifecycle = asyncio.create_task(_lifecycle_loop(settings.lifecycle_interval_minutes, app.state.payments))
+            stack.push_async_callback(_stop_task, lifecycle)
         log.info("Application started", extra={"env": settings.env})
         yield
     finally:
@@ -253,6 +268,7 @@ def create_app() -> FastAPI:
         bookings,
         classes,
         rooms,
+        payments,
         conversations,
         admin_trainers,
         exercises,

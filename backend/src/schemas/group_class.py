@@ -53,6 +53,7 @@ class ClassOut(BaseModel):
     enrolled: int
     waitlisted: int
     my_status: Literal["enrolled", "waitlisted"] | None = None
+    my_paid: bool = False
     room_open: bool = False
 
 

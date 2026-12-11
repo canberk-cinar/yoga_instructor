@@ -20,6 +20,7 @@ import { LoadingState } from "./components/StateScreen/StateScreen";
 import { NotFound, Placeholder } from "./routes/Placeholder";
 import { Settings } from "./routes/settings/Settings";
 import { Inbox } from "./routes/inbox/Inbox";
+import { FakeCheckout, PayResult } from "./routes/pay/PayPages";
 import { Groups } from "./routes/live/Groups";
 import { Live } from "./routes/live/Live";
 import { Book } from "./routes/booking/Book";
@@ -94,6 +95,8 @@ export const routes: RouteObject[] = [
       { path: "trainers/:trainerId", element: <Portfolio /> },
       { path: "trainers/:trainerId/book", element: <Book /> },
       { path: "bookings", element: <Bookings /> },
+      { path: "pay/result/:orderId", element: <PayResult /> },
+      { path: "pay/fake/:token", element: <FakeCheckout /> },
       { path: "admin/trainer-applications", element: <TrainerApplications /> },
       { path: "live", element: <Live /> },
       {
