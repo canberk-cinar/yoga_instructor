@@ -17,12 +17,14 @@ from src.config import get_settings
 from src.database.db_services import billing as billing_db
 from src.database.db_services import booking as booking_db
 from src.database.db_services import classes as classes_db
+from src.database.db_services import earnings as earnings_db
 from src.database.db_services import notifications as notification_db
 from src.database.db_services import payments as payments_db
 from src.database.models import PaymentOrder, User
 from src.routes.deps import DbDep, PaymentsDep, rate_limit
+from src.routes.payouts import commission_pct
 from src.schemas.payment import CheckoutOut, FakeCompleteIn, OrderOut, PremiumCheckoutIn, RefundOut
-from src.services.payments import Buyer, CheckoutRequest, PaymentError, PaymentProvider, kurus, refund_amount
+from src.services.payments import Buyer, CheckoutRequest, PaymentError, PaymentProvider, kurus, refund_amount, split
 from src.shared.errors import ConflictError, ForbiddenError, NotFoundError, ServiceUnavailableError
 from src.shared.plans import PLANS
 
@@ -46,11 +48,14 @@ def _return_to(order: PaymentOrder) -> str:
 
 
 async def _start(db, provider: PaymentProvider, user: User, ip: str, *, purpose: str, ref_id: uuid.UUID | None,
-                 amount: int, description: str, meta: dict | None = None) -> CheckoutOut:  # fmt: skip
+                 amount: int, description: str, meta: dict | None = None,
+                 split_to: tuple[str, int] | None = None) -> CheckoutOut:  # fmt: skip
     order_id = uuid.uuid4()
     req = CheckoutRequest(order_id=str(order_id), amount=amount, description=description, item_id=f"{purpose}-{ref_id or 'plan'}",
                           buyer=_buyer(user, ip), callback_url=f"{get_settings().api_public_url}/api/v1/payments/callback",
-                          category="Abonelik" if purpose == "premium" else "Ders")  # fmt: skip
+                          category="Abonelik" if purpose == "premium" else "Ders",
+                          submerchant_key=split_to[0] if split_to else None,
+                          submerchant_price=split_to[1] if split_to else None)  # fmt: skip
     try:
         checkout = await provider.create_checkout(req)
     except PaymentError as exc:
@@ -60,6 +65,15 @@ async def _start(db, provider: PaymentProvider, user: User, ip: str, *, purpose:
         provider=provider.name, provider_token=checkout.token, meta=meta or {},
     )  # fmt: skip
     return CheckoutOut(order_id=order_id, page_url=checkout.page_url, amount=amount)
+
+
+async def _split_for(db, trainer_id: uuid.UUID, amount: int) -> tuple[tuple[str, int], int]:
+    """The trainer's sub-merchant and net share; members cannot pay a trainer without a payout account."""
+    acc = await earnings_db.account(db, trainer_id)
+    if acc is None:
+        raise ConflictError("trainer_payouts_missing")
+    pct = await commission_pct(db, trainer_id)
+    return (acc.provider_key, split(amount, pct)[1]), pct
 
 
 async def refund_now(db, provider: PaymentProvider, order: PaymentOrder, amount: int, reason: str, ip: str) -> int:
@@ -84,6 +98,16 @@ async def _grant(db, provider: PaymentProvider, order: PaymentOrder, ip: str) ->
           else await classes_db.mark_paid(db, order.ref_id, order.user_id))  # fmt: skip
     if not ok:
         await refund_now(db, provider, order, order.amount, "no longer available", ip)
+        return
+    if order.purpose == "booking":
+        b = await booking_db.by_id(db, order.ref_id)
+        at, minutes = b.starts_at, b.minutes
+    else:
+        c = await classes_db.get(db, order.ref_id)
+        at, minutes = c.starts_at, c.minutes
+    await earnings_db.record(
+        db, order, uuid.UUID(order.meta["trainer_id"]), at, minutes, int(order.meta["commission_pct"])
+    )
 
 
 async def apply(db, provider: PaymentProvider, order: PaymentOrder, ip: str) -> PaymentOrder:
@@ -132,8 +156,10 @@ async def pay_booking(
         raise ConflictError("This lesson cannot be paid now")
     if b.starts_at - datetime.now(UTC) < PAY_DEADLINE:
         raise ConflictError("Lessons are paid at least two hours before they start")
+    split_to, pct = await _split_for(db, b.trainer_id, kurus(b.price))
     return await _start(db, provider, user, _ip(request), purpose="booking", ref_id=b.booking_id, amount=kurus(b.price),
-                        description="Bire bir ders")  # fmt: skip
+                        description="Bire bir ders", split_to=split_to,
+                        meta={"trainer_id": str(b.trainer_id), "commission_pct": pct})  # fmt: skip
 
 
 @router.post("/class/{class_id}", response_model=CheckoutOut, dependencies=[rate_limit("checkout", "20/hour")])
@@ -149,8 +175,10 @@ async def pay_class(
         raise ConflictError("This seat cannot be paid now")
     if c.starts_at - datetime.now(UTC) < PAY_DEADLINE:
         raise ConflictError("Seats are paid at least two hours before the class")
+    split_to, pct = await _split_for(db, c.trainer_id, kurus(c.price))
     return await _start(db, provider, user, _ip(request), purpose="class", ref_id=c.class_id, amount=kurus(c.price),
-                        description=f"Grup dersi · {c.title}"[:120])  # fmt: skip
+                        description=f"Grup dersi · {c.title}"[:120], split_to=split_to,
+                        meta={"trainer_id": str(c.trainer_id), "commission_pct": pct})  # fmt: skip
 
 
 # --- the provider's answer ----------------------------------------------------------------------

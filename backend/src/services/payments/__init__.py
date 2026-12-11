@@ -27,6 +27,25 @@ class CheckoutRequest:
     buyer: Buyer
     callback_url: str
     category: str = "Ders"
+    # Marketplace split (lessons and classes): the trainer's sub-merchant and their share (kuruş)
+    submerchant_key: str | None = None
+    submerchant_price: int | None = None
+
+
+@dataclass(frozen=True)
+class SubMerchantRequest:
+    external_id: str
+    kind: Literal["personal", "private_company", "limited_company"]
+    legal_name: str
+    contact_name: str
+    contact_surname: str
+    email: str
+    iban: str
+    address: str
+    city: str
+    identity_number: str | None = None
+    tax_office: str | None = None
+    tax_number: str | None = None
 
 
 @dataclass(frozen=True)
@@ -58,6 +77,8 @@ class PaymentProvider(Protocol):
     async def create_checkout(self, req: CheckoutRequest) -> Checkout: ...
     async def retrieve(self, token: str) -> PaymentResult: ...
     async def refund(self, item_id: str, amount: int, ip: str) -> RefundResult: ...
+    async def create_submerchant(self, req: SubMerchantRequest) -> str: ...
+    async def approve(self, item_id: str) -> bool: ...
 
 
 class PaymentError(RuntimeError):
@@ -79,6 +100,21 @@ def refund_amount(paid: int, starts_at: datetime, now: datetime, by: Literal["me
     if starts_at - now >= FULL_REFUND_BEFORE:
         return paid
     return paid // 2
+
+
+def split(gross: int, commission_pct: int) -> tuple[int, int]:
+    """(commission, trainer net) in kuruş; the commission is rounded to the nearest kuruş."""
+    commission = (gross * commission_pct + 50) // 100
+    return commission, gross - commission
+
+
+def valid_iban(iban: str) -> bool:
+    """A Turkish IBAN: TR + 24 digits with a valid mod-97 checksum."""
+    s = iban.replace(" ", "").upper()
+    if len(s) != 26 or not s.startswith("TR") or not s[2:].isdigit():
+        return False
+    moved = s[4:] + s[:4]
+    return int("".join(str(int(c, 36)) for c in moved)) % 97 == 1
 
 
 def kurus(try_amount: int) -> int:

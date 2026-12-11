@@ -2,7 +2,7 @@ import { unwrap } from "@forma/shared/api";
 import { fill } from "@forma/shared/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 
 import { Button, ButtonLink } from "../../components/Button/Button";
 import { Card } from "../../components/Card/Card";
@@ -167,6 +167,9 @@ export function PaymentHistory() {
                 {new Date(o.created_at).toLocaleDateString("tr-TR")} · {o.description}
               </span>
               <span>{fill(t.pay.amount, { n: lira(o.amount) })}</span>
+              {o.status !== "pending" && o.status !== "failed" && (
+                <Link to={`/pay/receipt/${o.order_id}`}>{t.income.receipt}</Link>
+              )}
               <span style={{ color: "var(--color-text-secondary)" }}>
                 {t.pay[`status_${o.status as "paid"}`]}
                 {o.refunded_amount > 0 ? ` · ${fill(t.pay.refunded, { n: lira(o.refunded_amount) })}` : ""}
@@ -176,5 +179,65 @@ export function PaymentHistory() {
         </ul>
       )}
     </Card>
+  );
+}
+
+/** A printable receipt (informational; the official e-archive invoice is issued separately). */
+export function Receipt() {
+  const t = useT();
+  const { me } = useAuth();
+  const { orderId } = useParams();
+  const q = useQuery({
+    queryKey: ["order", orderId],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/payments/orders/{order_id}", { params: { path: { order_id: orderId! } } })),
+  });
+  if (!q.data)
+    return (
+      <Page title={t.income.receiptTitle}>
+        <LoadingState />
+      </Page>
+    );
+  const o = q.data;
+  const row = (k: string, v: string) => (
+    <div
+      style={{
+        display: "flex",
+        justifyContent: "space-between",
+        gap: 16,
+        padding: "8px 0",
+        borderTop: "1px solid var(--color-line)",
+      }}
+    >
+      <span style={{ color: "var(--color-text-secondary)" }}>{k}</span>
+      <span style={{ textAlign: "right" }}>{v}</span>
+    </div>
+  );
+  return (
+    <Page title={t.income.receiptTitle} heading={null}>
+      <Card as="article" aria-labelledby="rc-h" style={box}>
+        <h1 id="rc-h" style={{ fontSize: 28 }}>
+          {t.income.receiptTitle}
+        </h1>
+        <div>
+          {row(t.income.orderNo, o.order_id.slice(0, 8).toUpperCase())}
+          {row(t.income.date, new Date(o.paid_at ?? o.created_at).toLocaleString("tr-TR"))}
+          {row(t.income.seller, "Forma")}
+          {row(t.income.buyer, me?.user.display_name ?? me?.user.email ?? "")}
+          {row(t.income.item, o.description)}
+          {row(t.income.total, `₺${lira(o.amount)}`)}
+          {o.refunded_amount > 0 &&
+            row(t.pay[`status_${o.status as "refunded"}`], `₺${lira(o.refunded_amount)}`)}
+        </div>
+        <p style={{ margin: 0, fontSize: 12, color: "var(--color-text-secondary)" }}>
+          {t.income.receiptNote}
+        </p>
+        <div className="no-print">
+          <Button variant="secondary" onClick={() => window.print()}>
+            {t.income.print}
+          </Button>
+        </div>
+      </Card>
+    </Page>
   );
 }

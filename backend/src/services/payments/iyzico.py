@@ -25,12 +25,17 @@ from src.services.payments import (
     PaymentError,
     PaymentResult,
     RefundResult,
+    SubMerchantRequest,
     money,
 )
 
 INIT = "/payment/iyzipos/checkoutform/initialize/auth/ecom"
 DETAIL = "/payment/iyzipos/checkoutform/auth/ecom/detail"
 REFUND = "/payment/refund"
+SUBMERCHANT = "/onboarding/submerchant"
+APPROVE = "/payment/iyzipos/item/approve"
+SUBMERCHANT_TYPES = {"personal": "PERSONAL", "private_company": "PRIVATE_COMPANY",
+                     "limited_company": "LIMITED_OR_JOINT_STOCK_COMPANY"}  # fmt: skip
 # iyzico requires an identity number for the buyer; this placeholder is the documented test value.
 # Real identity numbers are not collected for card payments (KVKK: data minimisation).
 PLACEHOLDER_IDENTITY = "11111111111"
@@ -69,16 +74,32 @@ def init_body(req: CheckoutRequest) -> dict[str, Any]:
             "ip": req.buyer.ip,
         },
         "billingAddress": address,
-        "basketItems": [
-            {
-                "id": req.item_id,
-                "name": req.description[:100],
-                "category1": req.category,
-                "itemType": "VIRTUAL",
-                "price": price,
-            }
-        ],
+        "basketItems": [_item(req, price)],
     }
+
+
+def _item(req: CheckoutRequest, price: str) -> dict[str, Any]:
+    item = {"id": req.item_id, "name": req.description[:100], "category1": req.category, "itemType": "VIRTUAL",
+            "price": price}  # fmt: skip
+    if req.submerchant_key and req.submerchant_price is not None:
+        item |= {"subMerchantKey": req.submerchant_key, "subMerchantPrice": money(req.submerchant_price)}
+    return item
+
+
+def submerchant_body(req: SubMerchantRequest) -> dict[str, Any]:
+    body: dict[str, Any] = {
+        "locale": "tr", "conversationId": req.external_id, "subMerchantExternalId": req.external_id,
+        "subMerchantType": SUBMERCHANT_TYPES[req.kind], "address": req.address, "email": req.email,
+        "name": req.legal_name, "iban": req.iban, "currency": "TRY", "contactName": req.contact_name,
+        "contactSurname": req.contact_surname,
+    }  # fmt: skip
+    if req.identity_number:
+        body["identityNumber"] = req.identity_number
+    if req.kind != "personal":
+        body |= {"taxOffice": req.tax_office, "legalCompanyTitle": req.legal_name}
+    if req.kind == "limited_company":
+        body["taxNumber"] = req.tax_number
+    return body
 
 
 def parse_detail(data: dict[str, Any]) -> PaymentResult:
@@ -129,3 +150,13 @@ class IyzicoProvider:
         if data.get("status") != "success":
             return RefundResult(ok=False, failure=str(data.get("errorMessage") or "refund failed")[:200])
         return RefundResult(ok=True, ref=str(data.get("paymentId") or data.get("paymentTransactionId")))
+
+    async def create_submerchant(self, req: SubMerchantRequest) -> str:
+        data = await self._post(SUBMERCHANT, submerchant_body(req))
+        if data.get("status") != "success" or not data.get("subMerchantKey"):
+            raise PaymentError(str(data.get("errorMessage") or "Payout account could not be created"))
+        return str(data["subMerchantKey"])
+
+    async def approve(self, item_id: str) -> bool:
+        data = await self._post(APPROVE, {"locale": "tr", "paymentTransactionId": item_id})
+        return data.get("status") == "success"

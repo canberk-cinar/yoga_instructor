@@ -11,6 +11,7 @@ from src.auth.dependencies import CurrentUser
 from src.config import get_settings
 from src.database.db_services import billing as billing_db
 from src.database.db_services import notifications as notification_db
+from src.database.db_services import trainer as trainer_db
 from src.routes.deps import DbDep
 from src.schemas.billing import CancelIn, PlanStatusOut, TrialIn
 from src.services.entitlements import entitlements
@@ -55,15 +56,16 @@ async def my_subscription(user: CurrentUser, db: DbDep, audience: str = "member"
 @router.post("/subscription/trial", response_model=PlanStatusOut, status_code=status.HTTP_201_CREATED)
 async def start_trial(user: CurrentUser, db: DbDep, req: TrialIn) -> PlanStatusOut:
     """7 days of the paid plan, once per account and audience; no payment details are taken.
-    Trainer plans open with trainer mode (W6)."""
-    if PLANS[req.plan]["audience"] == "trainer":
-        raise ForbiddenError("Trainer plans open with trainer mode")
+    The trainer Pro plan (lower commission) is open to approved trainers."""
+    audience = PLANS[req.plan]["audience"]
+    if audience == "trainer" and await trainer_db.profile(db, user.user_id) is None:
+        raise ForbiddenError("Trainer plans are for approved trainers")
     row = await billing_db.start_trial(db, user.user_id, req.plan, req.period)
     await notification_db.notify(
         db, user.user_id, dedupe_key=f"trial_start:{row.subscription_id}",
         **texts.trial_started(PLANS[req.plan]["name"], row.access_until),
     )  # fmt: skip
-    return await plan_status(db, user.user_id, "member")
+    return await plan_status(db, user.user_id, audience)
 
 
 @router.post("/subscription/cancel", response_model=PlanStatusOut)

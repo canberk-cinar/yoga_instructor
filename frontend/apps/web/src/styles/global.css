@@ -59,3 +59,15 @@ textarea {
     scroll-behavior: auto !important;
   }
 }
+
+/* Receipts and other printable pages: only the document itself. */
+@media print {
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+}

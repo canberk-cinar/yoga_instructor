@@ -93,3 +93,27 @@ def test_fake_provider_is_refused_in_prod():
 
     with pytest.raises(RuntimeError):
         build_provider(S())
+
+
+def test_split_iban_and_marketplace_bodies():
+    from dataclasses import replace
+
+    from src.services.payments import SubMerchantRequest, split, valid_iban
+    from src.services.payments.iyzico import submerchant_body
+
+    assert split(65000, 15) == (9750, 55250) and split(999, 8) == (80, 919)
+    assert valid_iban("TR33 0006 1005 1978 6457 8413 26") and not valid_iban("DE89370400440532013000")
+    item = init_body(replace(REQ, submerchant_key="sm1", submerchant_price=55250))["basketItems"][0]
+    assert (item["subMerchantKey"], item["subMerchantPrice"]) == ("sm1", "552.50")
+    personal = submerchant_body(SubMerchantRequest(external_id="u1", kind="personal", legal_name="Elif Kaya", contact_name="Elif",
+                                                   contact_surname="Kaya", email="e@x.com", iban="TR33…", address="Moda",
+                                                   city="İstanbul", identity_number="10000000146"))  # fmt: skip
+    assert personal["subMerchantType"] == "PERSONAL" and "taxNumber" not in personal and personal["identityNumber"]
+    company = submerchant_body(SubMerchantRequest(external_id="u2", kind="limited_company", legal_name="Forma Spor Ltd.",
+                                                  contact_name="A", contact_surname="B", email="e@x.com", iban="TR33…",
+                                                  address="X", city="Ankara", tax_office="Çankaya", tax_number="1234567890"))  # fmt: skip
+    assert (company["subMerchantType"], company["taxNumber"], company["legalCompanyTitle"]) == (
+        "LIMITED_OR_JOINT_STOCK_COMPANY",
+        "1234567890",
+        "Forma Spor Ltd.",
+    )

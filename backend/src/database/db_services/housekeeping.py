@@ -17,6 +17,7 @@ from src.database.db_services import auth_code as auth_code_db
 from src.database.db_services import billing as billing_db
 from src.database.db_services import booking as booking_db
 from src.database.db_services import classes as classes_db
+from src.database.db_services import earnings as earnings_db
 from src.database.db_services import monitoring as monitoring_db
 from src.database.db_services import notifications as notification_db
 from src.database.db_services import payments as payments_db
@@ -140,7 +141,21 @@ async def run_lifecycle(provider: PaymentProvider | None = None) -> dict[str, in
         async with SessionLocal() as db:
             return await payments_db.process_refunds(db, provider)
 
-    return await _run({"bookings": complete_bookings, "group_classes": group_classes, "refunds": refunds})
+    async def releases() -> int:
+        """Trainers' shares of lessons that took place are released by the provider (item approval)."""
+        if provider is None:
+            return 0
+        done = 0
+        async with SessionLocal() as db:
+            for earning, order in await earnings_db.due_for_release(db, datetime.now(UTC)):
+                if order.provider_item_id and await provider.approve(order.provider_item_id):
+                    await earnings_db.mark_released(db, earning)
+                    done += 1
+        return done
+
+    return await _run(
+        {"bookings": complete_bookings, "group_classes": group_classes, "refunds": refunds, "releases": releases}
+    )
 
 
 async def _run(jobs: dict) -> dict[str, int]:

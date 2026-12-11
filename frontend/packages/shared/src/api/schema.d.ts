@@ -1820,7 +1820,7 @@ export interface paths {
         /**
          * Start Trial
          * @description 7 days of the paid plan, once per account and audience; no payment details are taken.
-         *     Trainer plans open with trainer mode (W6).
+         *     The trainer Pro plan (lower commission) is open to approved trainers.
          */
         post: operations["start_trial_api_v1_subscription_trial_post"];
         delete?: never;
@@ -2003,6 +2003,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/trainer/earnings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Earnings */
+        get: operations["earnings_api_v1_trainer_earnings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/trainer/gyms": {
         parameters: {
             query?: never;
@@ -2016,6 +2033,27 @@ export interface paths {
          * @description Gyms where the trainer teaches in person (from the OpenStreetMap-based list).
          */
         put: operations["set_gyms_api_v1_trainer_gyms_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/payout-account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Set Payout Account
+         * @description Registers the trainer as a sub-merchant at the provider (lesson payments are split to it).
+         *     The IBAN and identity number are stored encrypted; responses show the last four IBAN digits only.
+         */
+        put: operations["set_payout_account_api_v1_trainer_payout_account_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -3361,6 +3399,58 @@ export interface components {
          * @enum {string}
          */
         DocStatus: "active" | "superseded" | "quarantined" | "rejected";
+        /** EarningOut */
+        EarningOut: {
+            /** Commission */
+            commission: number;
+            /** Commission Pct */
+            commission_pct: number;
+            /**
+             * Earning Id
+             * Format: uuid
+             */
+            earning_id: string;
+            /** Gross */
+            gross: number;
+            /**
+             * Lesson At
+             * Format: date-time
+             */
+            lesson_at: string;
+            /** Net */
+            net: number;
+            /** Purpose */
+            purpose: string;
+            /** Released At */
+            released_at: string | null;
+            /** Reversed */
+            reversed: number;
+            /** Status */
+            status: string;
+        };
+        /** EarningsOut */
+        EarningsOut: {
+            account: components["schemas"]["PayoutAccountOut"] | null;
+            /** Commission Pct */
+            commission_pct: number;
+            /** Items */
+            items: components["schemas"]["EarningOut"][];
+            /**
+             * Month Net
+             * @description Released + pending net of lessons in the current month (kuruş)
+             */
+            month_net: number;
+            /**
+             * Pending
+             * @description Net held until lessons take place (kuruş)
+             */
+            pending: number;
+            /**
+             * Released
+             * @description Net released to the payout account (kuruş)
+             */
+            released: number;
+        };
         /** EnrollOut */
         EnrollOut: {
             class: components["schemas"]["ClassOut"];
@@ -3857,6 +3947,64 @@ export interface components {
             name: string;
             /** Status */
             status: string;
+        };
+        /** PayoutAccountIn */
+        PayoutAccountIn: {
+            /**
+             * Accept Terms
+             * @constant
+             */
+            accept_terms: true;
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** Iban */
+            iban: string;
+            /**
+             * Identity Number
+             * @description T.C. kimlik no (personal, sole proprietor)
+             */
+            identity_number?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "personal" | "private_company" | "limited_company";
+            /**
+             * Legal Name
+             * @description Full name, or the company title
+             */
+            legal_name: string;
+            /**
+             * Tax Number
+             * @description Vergi no (limited / joint-stock)
+             */
+            tax_number?: string | null;
+            /** Tax Office */
+            tax_office?: string | null;
+        };
+        /** PayoutAccountOut */
+        PayoutAccountOut: {
+            /** Address */
+            address: string;
+            /** City */
+            city: string;
+            /** Commission Pct */
+            commission_pct: number;
+            /** Iban Masked */
+            iban_masked: string;
+            /** Kind */
+            kind: string;
+            /** Legal Name */
+            legal_name: string;
+            /** Tax Office */
+            tax_office: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** Percentiles */
         Percentiles: {
@@ -8344,6 +8492,26 @@ export interface operations {
             };
         };
     };
+    earnings_api_v1_trainer_earnings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EarningsOut"];
+                };
+            };
+        };
+    };
     set_gyms_api_v1_trainer_gyms_put: {
         parameters: {
             query?: never;
@@ -8364,6 +8532,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TrainerProfileOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_payout_account_api_v1_trainer_payout_account_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutAccountIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutAccountOut"];
                 };
             };
             /** @description Validation Error */

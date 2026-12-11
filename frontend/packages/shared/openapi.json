@@ -2803,6 +2803,124 @@
         "title": "DocStatus",
         "type": "string"
       },
+      "EarningOut": {
+        "properties": {
+          "commission": {
+            "title": "Commission",
+            "type": "integer"
+          },
+          "commission_pct": {
+            "title": "Commission Pct",
+            "type": "integer"
+          },
+          "earning_id": {
+            "format": "uuid",
+            "title": "Earning Id",
+            "type": "string"
+          },
+          "gross": {
+            "title": "Gross",
+            "type": "integer"
+          },
+          "lesson_at": {
+            "format": "date-time",
+            "title": "Lesson At",
+            "type": "string"
+          },
+          "net": {
+            "title": "Net",
+            "type": "integer"
+          },
+          "purpose": {
+            "title": "Purpose",
+            "type": "string"
+          },
+          "released_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released At"
+          },
+          "reversed": {
+            "title": "Reversed",
+            "type": "integer"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "earning_id",
+          "purpose",
+          "lesson_at",
+          "gross",
+          "commission_pct",
+          "commission",
+          "net",
+          "reversed",
+          "status",
+          "released_at"
+        ],
+        "title": "EarningOut",
+        "type": "object"
+      },
+      "EarningsOut": {
+        "properties": {
+          "account": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PayoutAccountOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commission_pct": {
+            "title": "Commission Pct",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EarningOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "month_net": {
+            "description": "Released + pending net of lessons in the current month (kuruş)",
+            "title": "Month Net",
+            "type": "integer"
+          },
+          "pending": {
+            "description": "Net held until lessons take place (kuruş)",
+            "title": "Pending",
+            "type": "integer"
+          },
+          "released": {
+            "description": "Net released to the payout account (kuruş)",
+            "title": "Released",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "account",
+          "commission_pct",
+          "pending",
+          "released",
+          "month_net",
+          "items"
+        ],
+        "title": "EarningsOut",
+        "type": "object"
+      },
       "EnrollOut": {
         "properties": {
           "class": {
@@ -4056,6 +4174,153 @@
           "attended"
         ],
         "title": "ParticipantOut",
+        "type": "object"
+      },
+      "PayoutAccountIn": {
+        "properties": {
+          "accept_terms": {
+            "const": true,
+            "title": "Accept Terms",
+            "type": "boolean"
+          },
+          "address": {
+            "maxLength": 240,
+            "minLength": 5,
+            "title": "Address",
+            "type": "string"
+          },
+          "city": {
+            "maxLength": 60,
+            "minLength": 2,
+            "title": "City",
+            "type": "string"
+          },
+          "iban": {
+            "maxLength": 34,
+            "minLength": 26,
+            "title": "Iban",
+            "type": "string"
+          },
+          "identity_number": {
+            "anyOf": [
+              {
+                "maxLength": 11,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "T.C. kimlik no (personal, sole proprietor)",
+            "title": "Identity Number"
+          },
+          "kind": {
+            "enum": [
+              "personal",
+              "private_company",
+              "limited_company"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "legal_name": {
+            "description": "Full name, or the company title",
+            "maxLength": 160,
+            "minLength": 3,
+            "title": "Legal Name",
+            "type": "string"
+          },
+          "tax_number": {
+            "anyOf": [
+              {
+                "maxLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vergi no (limited / joint-stock)",
+            "title": "Tax Number"
+          },
+          "tax_office": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Office"
+          }
+        },
+        "required": [
+          "kind",
+          "legal_name",
+          "iban",
+          "address",
+          "city",
+          "accept_terms"
+        ],
+        "title": "PayoutAccountIn",
+        "type": "object"
+      },
+      "PayoutAccountOut": {
+        "properties": {
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "commission_pct": {
+            "title": "Commission Pct",
+            "type": "integer"
+          },
+          "iban_masked": {
+            "title": "Iban Masked",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "legal_name": {
+            "title": "Legal Name",
+            "type": "string"
+          },
+          "tax_office": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Office"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "legal_name",
+          "iban_masked",
+          "tax_office",
+          "address",
+          "city",
+          "commission_pct",
+          "updated_at"
+        ],
+        "title": "PayoutAccountOut",
         "type": "object"
       },
       "Percentiles": {
@@ -12013,7 +12278,7 @@
     },
     "/api/v1/subscription/trial": {
       "post": {
-        "description": "7 days of the paid plan, once per account and audience; no payment details are taken.\nTrainer plans open with trainer mode (W6).",
+        "description": "7 days of the paid plan, once per account and audience; no payment details are taken.\nThe trainer Pro plan (lower commission) is open to approved trainers.",
         "operationId": "start_trial_api_v1_subscription_trial_post",
         "requestBody": {
           "content": {
@@ -12560,6 +12825,32 @@
         ]
       }
     },
+    "/api/v1/trainer/earnings": {
+      "get": {
+        "operationId": "earnings_api_v1_trainer_earnings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EarningsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Earnings",
+        "tags": [
+          "payouts"
+        ]
+      }
+    },
     "/api/v1/trainer/gyms": {
       "put": {
         "description": "Gyms where the trainer teaches in person (from the OpenStreetMap-based list).",
@@ -12604,6 +12895,53 @@
         "summary": "Set Gyms",
         "tags": [
           "trainer"
+        ]
+      }
+    },
+    "/api/v1/trainer/payout-account": {
+      "put": {
+        "description": "Registers the trainer as a sub-merchant at the provider (lesson payments are split to it).\nThe IBAN and identity number are stored encrypted; responses show the last four IBAN digits only.",
+        "operationId": "set_payout_account_api_v1_trainer_payout_account_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutAccountIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutAccountOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Set Payout Account",
+        "tags": [
+          "payouts"
         ]
       }
     },

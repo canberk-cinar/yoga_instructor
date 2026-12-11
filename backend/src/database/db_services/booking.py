@@ -172,3 +172,10 @@ async def cancel_unpaid(db: AsyncSession, deadline: datetime) -> list[Booking]:
         b.status, b.canceled_by = "canceled", "system"
     await db.commit()
     return list(rows)
+
+
+async def by_id(db: AsyncSession, booking_id: uuid.UUID) -> Booking:
+    row = await db.get(Booking, booking_id)
+    if row is None:
+        raise NotFoundError("Unknown booking")
+    return row

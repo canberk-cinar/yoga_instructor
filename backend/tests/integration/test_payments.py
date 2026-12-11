@@ -25,6 +25,16 @@ async def _pay(client, headers, start_path: str, success=True, body=None):
     return co.json(), done.json(), token
 
 
+IBAN = "TR330006100519786457841326"  # the standard example IBAN (valid checksum)
+
+
+async def setup_payouts(client, t_h) -> None:
+    body = {"kind": "personal", "legal_name": "Elif Kaya", "iban": IBAN, "identity_number": "10000000146",
+            "address": "Moda Cad. 1", "city": "İstanbul", "accept_terms": True}  # fmt: skip
+    r = await client.put("/api/v1/trainer/payout-account", json=body, headers=t_h)
+    assert r.status_code == 200, r.text
+
+
 async def _set(model, key, id_, **values):
     async with SessionLocal() as db:
         await db.execute(update(model).where(key == uuid.UUID(str(id_))).values(**values))
@@ -34,6 +44,7 @@ async def _set(model, key, id_, **values):
 async def _confirmed_booking(client):
     _, admin = await make_user(role=UserRole.admin)
     trainer, t_h, _ = await approved_trainer(client, admin)
+    await setup_payouts(client, t_h)
     await client.patch("/api/v1/trainer/profile", json={"price_online": 650}, headers=t_h)
     await client.put(
         "/api/v1/trainer/availability", json={"slots": [{"weekday": w, "minute": 600} for w in range(7)]}, headers=t_h
@@ -143,6 +154,7 @@ async def test_class_seats_payment_release_and_minimum_refund(client):
     fake = _fake(client)
     _, admin = await make_user(role=UserRole.admin)
     _, t_h, _ = await approved_trainer(client, admin)
+    await setup_payouts(client, t_h)
     at = (datetime.now(UTC) + timedelta(days=2)).replace(microsecond=0).isoformat()
     body = {"title": "Akış", "branch": "yoga", "mode": "online", "starts_at": at, "minutes": 60, "capacity": 5,
             "min_participants": 2, "price": 250}  # fmt: skip
@@ -173,6 +185,7 @@ async def test_class_leave_and_trainer_cancel_refund(client):
     fake = _fake(client)
     _, admin = await make_user(role=UserRole.admin)
     _, t_h, _ = await approved_trainer(client, admin)
+    await setup_payouts(client, t_h)
     at = (datetime.now(UTC) + timedelta(days=3)).replace(microsecond=0).isoformat()
     body = {"title": "Kuvvet", "branch": "kuvvet", "mode": "online", "starts_at": at, "minutes": 60, "capacity": 5,
             "min_participants": 1, "price": 300}  # fmt: skip

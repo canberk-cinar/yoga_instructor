@@ -6,6 +6,7 @@ from src.database.models.billing import Subscription
 from src.database.models.booking import Availability, Booking, Gym, Review, TrainerGym
 from src.database.models.chunk import Chunk
 from src.database.models.document import Document
+from src.database.models.earning import Earning, PayoutAccount
 from src.database.models.embedding import ChunkEmbedding
 from src.database.models.enums import (
     AssetKind,
@@ -54,6 +55,7 @@ __all__ = [
     "Conversation",
     "DocStatus",
     "Document",
+    "Earning",
     "Enrollment",
     "Expertise",
     "Feedback",
@@ -66,6 +68,7 @@ __all__ = [
     "Notification",
     "PaymentOrder",
     "PaymentRefund",
+    "PayoutAccount",
     "PostureGroup",
     "Program",
     "ProgramSession",

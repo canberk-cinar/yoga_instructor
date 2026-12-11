@@ -29,6 +29,7 @@ export function TrainerHome() {
       title={t.booking.calendarTitle}
       heading={<Hero title={t.booking.calendarTitle} lead={t.booking.calendarLead} />}
     >
+      <PayoutWarning />
       <Requests />
       <AvailabilityGrid />
     </Page>
@@ -278,5 +279,29 @@ function Requests() {
         )}
       </Card>
     </div>
+  );
+}
+
+function PayoutWarning() {
+  const t = useT();
+  const q = useQuery({ queryKey: ["earnings"], queryFn: () => unwrap(api.GET("/api/v1/trainer/earnings")) });
+  if (!q.data || q.data.account) return null;
+  return (
+    <Card
+      as="section"
+      role="note"
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 12,
+        flexWrap: "wrap",
+        borderColor: "var(--cat-strength-accent)",
+      }}
+    >
+      <span style={{ flex: 1, color: "var(--color-warning-text)" }}>{t.income.warnCalendar}</span>
+      <ButtonLink size="small" to="/trainer/income">
+        {t.income.setup}
+      </ButtonLink>
+    </Card>
   );
 }

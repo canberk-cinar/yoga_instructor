@@ -20,7 +20,7 @@ import { LoadingState } from "./components/StateScreen/StateScreen";
 import { NotFound, Placeholder } from "./routes/Placeholder";
 import { Settings } from "./routes/settings/Settings";
 import { Inbox } from "./routes/inbox/Inbox";
-import { FakeCheckout, PayResult } from "./routes/pay/PayPages";
+import { FakeCheckout, PayResult, Receipt } from "./routes/pay/PayPages";
 import { Groups } from "./routes/live/Groups";
 import { Live } from "./routes/live/Live";
 import { Book } from "./routes/booking/Book";
@@ -29,6 +29,7 @@ import { TrainerHome } from "./routes/booking/TrainerHome";
 import { TrainerApplications } from "./routes/admin/TrainerApplications";
 import { Apply } from "./routes/trainer/Apply";
 import { Explore } from "./routes/trainer/Explore";
+import { Income } from "./routes/trainer/Income";
 import { Portfolio } from "./routes/trainer/Portfolio";
 import { ProfileEdit } from "./routes/trainer/ProfileEdit";
 import { TrainerGate } from "./routes/trainer/TrainerGate";
@@ -97,6 +98,7 @@ export const routes: RouteObject[] = [
       { path: "bookings", element: <Bookings /> },
       { path: "pay/result/:orderId", element: <PayResult /> },
       { path: "pay/fake/:token", element: <FakeCheckout /> },
+      { path: "pay/receipt/:orderId", element: <Receipt /> },
       { path: "admin/trainer-applications", element: <TrainerApplications /> },
       { path: "live", element: <Live /> },
       {
@@ -121,7 +123,7 @@ export const routes: RouteObject[] = [
           soon("studio", "Stüdyo"),
           soon("library", "Hazır dersler"),
           soon("students", "Öğrencilerim"),
-          soon("income", "Kazanç"),
+          { path: "income", element: <Income /> },
           { path: "inbox", element: <Inbox /> },
         ],
       },

@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.database.db_services import earnings as earnings_db
 from src.database.models import PaymentOrder, PaymentRefund
 from src.services.payments import PaymentProvider, PaymentResult
 from src.shared.errors import NotFoundError
@@ -117,6 +118,7 @@ async def process_refunds(db: AsyncSession, provider: PaymentProvider, ip: str =
             r.status, r.provider_ref = "done", result.ref
             order.refunded_amount = min(order.amount, order.refunded_amount + r.amount)
             order.status = "refunded" if order.refunded_amount >= order.amount else "partially_refunded"
+            await earnings_db.reverse_for_refund(db, order)
             done += 1
         else:
             r.last_error = (result.failure or "")[:200]
