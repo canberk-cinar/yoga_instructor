@@ -1,7 +1,6 @@
-import { Placeholder } from "../../src/components/Placeholder";
-import { useT } from "../../src/lib/auth";
+import { Chat } from "../../src/chat/Chat";
 
-export default function Screen() {
-  const t = useT();
-  return <Placeholder title={t.nav.coach} />;
+/** AI koçum tab: the chat with the chosen coach (MobileChat / MobileChatLimit). */
+export default function CoachTab() {
+  return <Chat />;
 }

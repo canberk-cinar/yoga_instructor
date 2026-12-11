@@ -42,6 +42,10 @@ export const en: Messages = {
     soon: "This screen is coming soon.",
   },
   mobile: {
+    findTrainer: "Find a live trainer",
+    firstTalk: "First talk with {name}",
+    programChat: "Edit your program by chat",
+    historyEmpty: "No chats with this coach yet.",
     profileTitle: "Profile",
     profilesTitle: "Profiles on your account",
     pickProfile: "Choose a profile",

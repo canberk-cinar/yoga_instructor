@@ -64,7 +64,14 @@ export function makeMe(
       onboarding_completed_at: over.onboarded === false ? null : "2026-01-02T00:00:00Z",
     },
     trainer: { status: over.trainer ?? "none", published: false },
-    plan: { name: "Ücretsiz", plan: "free", paid: false, features: [], ai_daily: 5, status: "none" },
+    plan: {
+      name: "Ücretsiz",
+      plan: "free",
+      paid: false,
+      features: [] as string[],
+      ai_daily: 5,
+      status: "none",
+    },
     health_processing_allowed: false,
   };
 }

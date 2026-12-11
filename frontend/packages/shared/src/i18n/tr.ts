@@ -40,6 +40,10 @@ export const tr = {
     soon: "Bu ekran yakında burada olacak.",
   },
   mobile: {
+    findTrainer: "Canlı hoca bul",
+    firstTalk: "{name} ile ilk görüşme",
+    programChat: "Programı sohbetle düzenle",
+    historyEmpty: "Bu koçla henüz sohbetin yok.",
     profileTitle: "Profil",
     profilesTitle: "Hesabındaki profiller",
     pickProfile: "Profil seç",
