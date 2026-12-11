@@ -110,7 +110,12 @@ describe("chat", () => {
     backend({ "GET /api/v1/me/quota": () => [200, quota(10)] });
     await renderRouter("./app", { initialUrl: "/coach" });
     await screen.findByText("Günlük AI mesaj hakkın doldu");
-    expect(screen.getByText("Bugün 10 / 10 mesaj · 03:00 itibarıyla yenilenir")).toBeTruthy();
+    // The reset time is shown in the phone's time zone (CI runs in UTC, phones in Istanbul).
+    const reset = new Date("2026-12-12T00:00:00Z").toLocaleTimeString("tr-TR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    expect(screen.getByText(`Bugün 10 / 10 mesaj · ${reset} itibarıyla yenilenir`)).toBeTruthy();
     expect(screen.getByLabelText("Atlas'a mesaj yaz").props.editable).toBe(false);
     expect(screen.getByRole("button", { name: "Gönder" }).props.accessibilityState).toMatchObject({
       disabled: true,

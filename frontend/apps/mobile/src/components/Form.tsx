@@ -7,7 +7,7 @@ import { passwordStrength } from "@forma/shared/domain";
 import { type ReactNode, useState } from "react";
 import { Pressable, Switch as RNSwitch, StyleSheet, View } from "react-native";
 
-import { useT } from "../lib/auth";
+import { useLocale, useT } from "../lib/auth";
 import { category } from "@forma/shared/tokens";
 
 import { minTouch, radius, useTheme } from "../theme";
@@ -172,6 +172,7 @@ export function Stepper({
 }) {
   const { c } = useTheme();
   const t = useT();
+  const locale = useLocale();
   const btn = (dir: -1 | 1) => {
     const next = value + dir * step;
     const off = next < min || next > max;
@@ -200,7 +201,7 @@ export function Stepper({
     >
       {btn(-1)}
       <Text variant="h2" style={styles.stepValue}>
-        {value}
+        {value.toLocaleString(locale)}
       </Text>
       {btn(1)}
     </View>

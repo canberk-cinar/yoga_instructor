@@ -142,6 +142,11 @@ export function useT(): Messages {
   return messages[(locale === "en" || locale === "tr" ? locale : defaultLocale) as Locale];
 }
 
+/** The account's locale tag for dates and numbers ("82,5 kg" in Turkish, "82.5 kg" in English). */
+export function useLocale(): "tr-TR" | "en-GB" {
+  return useContext(AuthContext)?.me?.profile.locale === "en" ? "en-GB" : "tr-TR";
+}
+
 /** "Günaydın" before 12, "İyi günler" before 18, then "İyi akşamlar". */
 export function greetingKey(hour: number): "morning" | "day" | "evening" {
   if (hour >= 5 && hour < 12) return "morning";

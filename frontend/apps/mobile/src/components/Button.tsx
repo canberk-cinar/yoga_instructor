@@ -65,7 +65,7 @@ export function Button({
       ]}
     >
       {loading ? <ActivityIndicator color={fg} /> : null}
-      <Text variant={size === "lg" ? "h3" : "bodyStrong"} color={fg}>
+      <Text variant={size === "lg" ? "h3" : "bodyStrong"} color={fg} style={styles.label}>
         {label}
       </Text>
       {icon && !loading ? <Icon name={icon} size={18} color={fg} strokeWidth={2.4} /> : null}
@@ -82,4 +82,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
   },
   pressed: { opacity: 0.85 },
+  label: { textAlign: "center", flexShrink: 1 },
 });
