@@ -12,44 +12,65 @@ import { Login } from "./routes/auth/Login";
 import { ForgotPassword, ResetPassword } from "./routes/auth/Password";
 import { Signup } from "./routes/auth/Signup";
 import { VerifyEmail } from "./routes/auth/VerifyEmail";
-import { Chat } from "./routes/chat/Chat";
-import { Coaches } from "./routes/Coaches";
-import { DesignSystem } from "./routes/DesignSystem";
-import { Onboarding } from "./routes/onboarding/Onboarding";
 import { LoadingState } from "./components/StateScreen/StateScreen";
 import { NotFound, Placeholder } from "./routes/Placeholder";
-import { Settings } from "./routes/settings/Settings";
-import { Inbox } from "./routes/inbox/Inbox";
-import { FakeCheckout, PayResult, Receipt } from "./routes/pay/PayPages";
-import { Groups } from "./routes/live/Groups";
-import { Live } from "./routes/live/Live";
-import { Book } from "./routes/booking/Book";
-import { Bookings } from "./routes/booking/Bookings";
-import { TrainerHome } from "./routes/booking/TrainerHome";
-import {
-  AdminAccounts,
-  AdminFeatures,
-  AdminOverview,
-  AdminRoles,
-  AdminShell,
-} from "./routes/admin/AdminPanel";
-import { TrainerApplications } from "./routes/admin/TrainerApplications";
-import { Apply } from "./routes/trainer/Apply";
-import { Explore } from "./routes/trainer/Explore";
-import { Income } from "./routes/trainer/Income";
-import { Portfolio } from "./routes/trainer/Portfolio";
-import { ProfileEdit } from "./routes/trainer/ProfileEdit";
+import { RouteError } from "./routes/RouteError";
 import { TrainerGate } from "./routes/trainer/TrainerGate";
-import { Premium } from "./routes/premium/Premium";
-import { Progress } from "./routes/progress/Progress";
 import { Today } from "./routes/Today";
-import { Equipment } from "./routes/training/Equipment";
-import { Program } from "./routes/training/Program";
-import { ProgramEdit } from "./routes/training/ProgramEdit";
-import { Workout } from "./routes/training/Workout";
-import { WorkoutDone } from "./routes/training/WorkoutDone";
 
 /** Screens not built yet show a placeholder; each phase in frontend_plan.md replaces its own. */
+// Route-level code splitting: each screen group loads on first visit (sign-in and Today stay in the main bundle).
+const Chat = lazy(() => import("./routes/chat/Chat").then((m) => ({ default: m.Chat })));
+const Coaches = lazy(() => import("./routes/Coaches").then((m) => ({ default: m.Coaches })));
+const DesignSystem = lazy(() => import("./routes/DesignSystem").then((m) => ({ default: m.DesignSystem })));
+const Onboarding = lazy(() =>
+  import("./routes/onboarding/Onboarding").then((m) => ({ default: m.Onboarding })),
+);
+const Settings = lazy(() => import("./routes/settings/Settings").then((m) => ({ default: m.Settings })));
+const Inbox = lazy(() => import("./routes/inbox/Inbox").then((m) => ({ default: m.Inbox })));
+const FakeCheckout = lazy(() => import("./routes/pay/PayPages").then((m) => ({ default: m.FakeCheckout })));
+const PayResult = lazy(() => import("./routes/pay/PayPages").then((m) => ({ default: m.PayResult })));
+const Receipt = lazy(() => import("./routes/pay/PayPages").then((m) => ({ default: m.Receipt })));
+const Groups = lazy(() => import("./routes/live/Groups").then((m) => ({ default: m.Groups })));
+const Live = lazy(() => import("./routes/live/Live").then((m) => ({ default: m.Live })));
+const Book = lazy(() => import("./routes/booking/Book").then((m) => ({ default: m.Book })));
+const Bookings = lazy(() => import("./routes/booking/Bookings").then((m) => ({ default: m.Bookings })));
+const TrainerHome = lazy(() =>
+  import("./routes/booking/TrainerHome").then((m) => ({ default: m.TrainerHome })),
+);
+const AdminAccounts = lazy(() =>
+  import("./routes/admin/AdminPanel").then((m) => ({ default: m.AdminAccounts })),
+);
+const AdminFeatures = lazy(() =>
+  import("./routes/admin/AdminPanel").then((m) => ({ default: m.AdminFeatures })),
+);
+const AdminOverview = lazy(() =>
+  import("./routes/admin/AdminPanel").then((m) => ({ default: m.AdminOverview })),
+);
+const AdminRoles = lazy(() => import("./routes/admin/AdminPanel").then((m) => ({ default: m.AdminRoles })));
+const AdminShell = lazy(() => import("./routes/admin/AdminPanel").then((m) => ({ default: m.AdminShell })));
+const TrainerApplications = lazy(() =>
+  import("./routes/admin/TrainerApplications").then((m) => ({ default: m.TrainerApplications })),
+);
+const Apply = lazy(() => import("./routes/trainer/Apply").then((m) => ({ default: m.Apply })));
+const Explore = lazy(() => import("./routes/trainer/Explore").then((m) => ({ default: m.Explore })));
+const Income = lazy(() => import("./routes/trainer/Income").then((m) => ({ default: m.Income })));
+const Portfolio = lazy(() => import("./routes/trainer/Portfolio").then((m) => ({ default: m.Portfolio })));
+const ProfileEdit = lazy(() =>
+  import("./routes/trainer/ProfileEdit").then((m) => ({ default: m.ProfileEdit })),
+);
+const Premium = lazy(() => import("./routes/premium/Premium").then((m) => ({ default: m.Premium })));
+const Progress = lazy(() => import("./routes/progress/Progress").then((m) => ({ default: m.Progress })));
+const Equipment = lazy(() => import("./routes/training/Equipment").then((m) => ({ default: m.Equipment })));
+const Program = lazy(() => import("./routes/training/Program").then((m) => ({ default: m.Program })));
+const ProgramEdit = lazy(() =>
+  import("./routes/training/ProgramEdit").then((m) => ({ default: m.ProgramEdit })),
+);
+const Workout = lazy(() => import("./routes/training/Workout").then((m) => ({ default: m.Workout })));
+const WorkoutDone = lazy(() =>
+  import("./routes/training/WorkoutDone").then((m) => ({ default: m.WorkoutDone })),
+);
+
 const Room = lazy(() => import("./routes/live/Room"));
 
 const soon = (path: string, title: string): RouteObject => ({ path, element: <Placeholder title={title} /> });
@@ -59,7 +80,7 @@ const pub = (path: string, element: JSX.Element): RouteObject => ({
   element: <PublicOnly>{element}</PublicOnly>,
 });
 
-export const routes: RouteObject[] = [
+const routeTable: RouteObject[] = [
   pub("login", <Login />),
   pub("signup", <Signup />),
   pub("forgot-password", <ForgotPassword />),
@@ -152,6 +173,22 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
+
+/** Every screen gets the friendly error state: inside the app shell (the menu stays) and at the top. */
+const suspended = (el: RouteObject["element"]) =>
+  el ? <Suspense fallback={<LoadingState />}>{el}</Suspense> : el;
+
+const withError = (r: RouteObject, depth = 0): RouteObject =>
+  r.index || !r.children || depth > 0
+    ? ({ ...r, element: suspended(r.element), errorElement: <RouteError /> } as RouteObject)
+    : {
+        ...r,
+        element: suspended(r.element),
+        errorElement: <RouteError />,
+        children: r.children.map((c) => withError(c, depth + 1)),
+      };
+
+export const routes: RouteObject[] = routeTable.map((r) => withError(r));
 
 export function App() {
   const [queryClient] = useState(makeQueryClient);

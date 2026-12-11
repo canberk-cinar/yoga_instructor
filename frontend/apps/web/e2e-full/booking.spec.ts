@@ -33,7 +33,10 @@ test("a trainer opens times at a gym; a member finds the gym, books, the trainer
   const member = await (await browser.newContext()).newPage();
   await signUpReady(member, "Deniz Yılmaz");
   await member.goto("/explore");
-  await member.getByRole("button", { name: /^Demir Salon Moda/ }).click();
+  await member
+    .getByRole("region", { name: "Salonlar" })
+    .getByRole("button", { name: /^Demir Salon Moda/ })
+    .click();
   await member.getByRole("region", { name: "Demir Salon Moda" }).getByRole("link", { name }).click();
   await member.getByRole("link", { name: "Randevu al" }).click();
   await member.getByRole("button", { name: "20:00" }).first().click();

@@ -178,7 +178,7 @@ export function Book() {
               <Chip
                 key={k}
                 selected={d === k}
-                aria-label={l.long}
+                aria-label={`${l.w} ${l.n}, ${l.long}`}
                 onClick={() => {
                   setDay(k);
                   setSlot(null);

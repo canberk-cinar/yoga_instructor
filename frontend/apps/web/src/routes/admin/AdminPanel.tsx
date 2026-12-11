@@ -14,6 +14,7 @@ import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useT } from "../../lib/i18n";
 import { errorText } from "../auth/AuthLayout";
+import s from "./AdminPanel.module.css";
 
 type Catalog = {
   roles: { id: string; name: string; desc: string }[];
@@ -66,24 +67,15 @@ export function AdminShell() {
   ];
   return (
     <Perms.Provider value={{ can, catalog: catalog.data }}>
-      <div style={{ display: "grid", gridTemplateColumns: "260px minmax(0, 1fr)", minHeight: "100vh" }}>
-        <aside
-          style={{
-            background: "var(--color-brand-dark)",
-            color: "#fff",
-            padding: "24px 16px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 20,
-          }}
-        >
+      <div className={s.shell}>
+        <aside className={s.side}>
           <Link to="/admin" style={{ color: "#fff", textDecoration: "none", fontWeight: 600, fontSize: 20 }}>
             forma{" "}
             <span style={{ fontSize: 12, color: "var(--color-lime)", letterSpacing: "0.08em" }}>
               {t.admin.brand}
             </span>
           </Link>
-          <nav aria-label={t.admin.navLink} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <nav aria-label={t.admin.navLink} className={s.nav}>
             {tabs.map(([path, label, perm]) => (
               <NavLink
                 key={path}
@@ -130,16 +122,7 @@ export function AdminShell() {
             {t.admin.backToApp}
           </Link>
         </aside>
-        <main
-          id="main"
-          style={{
-            padding: "32px 40px 72px",
-            display: "flex",
-            flexDirection: "column",
-            gap: 24,
-            minWidth: 0,
-          }}
-        >
+        <main id="main" className={s.main}>
           {previewed && (
             <div
               role="status"

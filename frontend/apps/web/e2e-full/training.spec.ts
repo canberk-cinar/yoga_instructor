@@ -39,6 +39,6 @@ test("write a program, do today's workout, review it and see the coach's feedbac
   await expect(page.getByText("Seri 1 gün", { exact: false }).first()).toBeVisible(); // streak
 
   await page.goto("/program");
-  await expect(page.getByRole("grid")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Takvim" })).toBeVisible();
   await expect(page.getByText(/· Tamamlandı/)).toBeVisible(); // today, selected by default
 });

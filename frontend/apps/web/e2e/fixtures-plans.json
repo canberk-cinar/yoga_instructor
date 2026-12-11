@@ -1,0 +1,78 @@
+{
+  "plans": {
+    "free": {
+      "audience": "member",
+      "name": "Ücretsiz",
+      "paid": false,
+      "price_month": 0,
+      "price_year": 0,
+      "ai_daily": 10,
+      "features": []
+    },
+    "premium": {
+      "audience": "member",
+      "name": "Premium",
+      "paid": true,
+      "price_month": 149,
+      "price_year": 1199,
+      "ai_daily": 100,
+      "features": ["program_chat", "equipment_program"]
+    },
+    "standard": {
+      "audience": "trainer",
+      "name": "Standart",
+      "paid": false,
+      "price_month": 0,
+      "price_year": 0,
+      "ai_daily": 30,
+      "commission_pct": 15,
+      "features": []
+    },
+    "pro": {
+      "audience": "trainer",
+      "name": "Pro",
+      "paid": true,
+      "price_month": 399,
+      "price_year": 3790,
+      "ai_daily": 300,
+      "commission_pct": 8,
+      "features": ["shorts", "animation", "priority_listing"]
+    }
+  },
+  "comparison": {
+    "member": [
+      {
+        "label": "AI koç sohbeti",
+        "feature": null,
+        "free_note": "günde 10 mesaj",
+        "paid_note": "günde 100 mesaj"
+      },
+      { "label": "Aylık program", "feature": null },
+      { "label": "Keşfet (salon haritası)", "feature": null },
+      { "label": "Hareket yardımı", "feature": null },
+      { "label": "Hoca portfolyolarını görme", "feature": null },
+      { "label": "Programı sohbetle düzenleme", "feature": "program_chat" },
+      { "label": "Evdeki ekipmana göre program", "feature": "equipment_program" },
+      { "label": "Canlı ders rezervasyonu", "feature": null },
+      { "label": "Grup derslerine katılma", "feature": null }
+    ],
+    "trainer": [
+      { "label": "Takvim ve randevu", "feature": null },
+      { "label": "Portfolyo editörü", "feature": null },
+      { "label": "Grup dersi açma", "feature": null },
+      { "label": "Hazır AI dersleri", "feature": null },
+      {
+        "label": "Ders asistanı (AI)",
+        "feature": null,
+        "free_note": "günde 30 mesaj",
+        "paid_note": "günde 300 mesaj"
+      },
+      { "label": "Tavsiye editörü", "feature": null },
+      { "label": "Shorts stüdyosu (AI kırpma)", "feature": "shorts" },
+      { "label": "Animasyon stüdyosu", "feature": "animation" },
+      { "label": "Öncelikli listeleme", "feature": "priority_listing" }
+    ]
+  },
+  "trial_days": 7,
+  "free_plan": { "member": "free", "trainer": "standard" }
+}

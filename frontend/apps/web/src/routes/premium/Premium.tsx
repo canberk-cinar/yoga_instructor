@@ -127,7 +127,15 @@ export function Premium() {
         const on = isPaid || r.feature === null;
         const note = isPaid ? r.paid_note : r.free_note;
         return (
-          <li key={r.label} style={{ display: "flex", gap: 10, fontSize: 14, opacity: on ? 1 : 0.55 }}>
+          <li
+            key={r.label}
+            style={{
+              display: "flex",
+              gap: 10,
+              fontSize: 14,
+              color: on ? undefined : "var(--color-text-secondary)",
+            }}
+          >
             <span
               aria-hidden="true"
               style={{

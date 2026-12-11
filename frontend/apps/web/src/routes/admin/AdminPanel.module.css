@@ -1,0 +1,45 @@
+.shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.side {
+  background: var(--color-brand-dark);
+  color: #fff;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.main {
+  padding: 32px 40px 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+@media (max-width: 900px) {
+  /* the sidebar becomes a top bar; its tabs scroll sideways */
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side {
+    padding: 16px;
+    gap: 12px;
+  }
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .nav a {
+    white-space: nowrap;
+  }
+  .main {
+    padding: 20px 16px 56px;
+  }
+}

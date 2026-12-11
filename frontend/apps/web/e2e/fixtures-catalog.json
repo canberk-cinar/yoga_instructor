@@ -1,0 +1,374 @@
+{
+  "goals": {
+    "muscle": { "tr": "Kas kazanmak", "hint": "Hipertrofi ve güç" },
+    "fat": { "tr": "Yağ yakmak", "hint": "Kalori açığı, kondisyon" },
+    "strength": { "tr": "Güçlenmek", "hint": "Daha ağır kaldırmak" },
+    "mobility": { "tr": "Esnemek, rahat hareket", "hint": "Mobilite ve duruş" },
+    "cardio": { "tr": "Kondisyon", "hint": "Nefes, dayanıklılık" },
+    "health": { "tr": "Sağlıklı kalmak", "hint": "Genel form, enerji" }
+  },
+  "max_goals": 2,
+  "levels": {
+    "new": { "tr": "Yeni başlıyorum", "hint": "Düzenli antrenmanım yok ya da uzun süredir ara verdim" },
+    "mid": { "tr": "Orta seviye", "hint": "Haftada 2–3 kez antrenman yapıyorum" },
+    "adv": { "tr": "İleri seviye", "hint": "Uzun süredir düzenli antrenman yapıyorum" }
+  },
+  "places": {
+    "home": { "tr": "Evde", "hint": "Ekipmanını bir sonraki adımda soracağım" },
+    "gym": { "tr": "Salonda", "hint": "Yakınındaki salonları Keşfet'te göster" },
+    "both": { "tr": "İkisinde de", "hint": "Ev ve salon için ayrı seçenekler" }
+  },
+  "pain_areas": {
+    "knee": { "tr": "Diz" },
+    "back": { "tr": "Bel" },
+    "shoulder": { "tr": "Omuz" },
+    "neck": { "tr": "Boyun" }
+  },
+  "days_per_week": [1, 7],
+  "session_minutes": [15, 120],
+  "sports": {
+    "kuvvet": {
+      "tr": "Kuvvet ve hipertrofi",
+      "groups": [
+        { "tr": "Ağırlıklar", "items": ["dumbbell", "kettlebell", "barbell", "bench", "rack"] },
+        { "tr": "Direnç ve askı", "items": ["band", "miniband", "trx"] },
+        { "tr": "Barfiks ve itiş", "items": ["pullup", "dip", "pushgrip"] },
+        { "tr": "Yardımcı", "items": ["abwheel", "roller", "mat"] }
+      ],
+      "basic": ["dumbbell", "bench", "band", "mat"]
+    },
+    "yoga": {
+      "tr": "Yoga ve mobilite",
+      "groups": [
+        { "tr": "Zemin", "items": ["mat", "blocks", "bolster"] },
+        { "tr": "Destek", "items": ["ywheel", "yswing", "roller", "band"] },
+        { "tr": "Denge", "items": ["ball"] }
+      ],
+      "basic": ["mat", "blocks"]
+    },
+    "pilates": {
+      "tr": "Pilates",
+      "groups": [
+        { "tr": "Zemin", "items": ["mat", "pring", "ball"] },
+        { "tr": "Direnç", "items": ["band", "miniband"] },
+        { "tr": "Ekipman", "items": ["reformer", "roller"] }
+      ],
+      "basic": ["mat", "pring", "ball"]
+    },
+    "kondisyon": {
+      "tr": "Koşu ve kondisyon",
+      "groups": [
+        { "tr": "Makineler", "items": ["treadmill", "bike", "rower", "elliptical"] },
+        { "tr": "Hafif ekipman", "items": ["rope", "step", "box", "ladder"] },
+        { "tr": "Takip", "items": ["hrm"] },
+        { "tr": "Destek", "items": ["band", "kettlebell"] }
+      ],
+      "basic": ["rope", "hrm"]
+    },
+    "fatloss": {
+      "tr": "Yağ yakımı",
+      "groups": [
+        { "tr": "Kardiyo", "items": ["rope", "treadmill", "bike", "rower", "step"] },
+        { "tr": "Yük", "items": ["dumbbell", "kettlebell", "band", "medball"] },
+        { "tr": "Takip", "items": ["hrm", "scale"] },
+        { "tr": "Zemin", "items": ["mat"] }
+      ],
+      "basic": ["rope", "dumbbell", "mat"]
+    },
+    "calisthenics": {
+      "tr": "Kalistenik",
+      "groups": [
+        { "tr": "Barlar ve halkalar", "items": ["pullup", "dip", "parallettes", "rings"] },
+        { "tr": "Destek", "items": ["pushgrip", "band", "abwheel", "mat"] }
+      ],
+      "basic": ["pullup", "band", "mat"]
+    },
+    "boks": {
+      "tr": "Boks ve dövüş",
+      "groups": [
+        { "tr": "Vuruş", "items": ["boxbag", "gloves", "pads"] },
+        { "tr": "Kondisyon", "items": ["rope", "kettlebell", "band"] },
+        { "tr": "Zemin", "items": ["mat"] }
+      ],
+      "basic": ["gloves", "rope", "mat"]
+    }
+  },
+  "equipment": {
+    "dumbbell": {
+      "tr": "Dambıl",
+      "hint": "Çift ya da ayarlanabilir",
+      "details": ["Hafif 1–5 kg", "Orta 6–15 kg", "Ağır 16+ kg"]
+    },
+    "kettlebell": {
+      "tr": "Kettlebell",
+      "hint": "Swing ve goblet hareketleri",
+      "details": ["Hafif", "Orta", "Ağır"]
+    },
+    "barbell": { "tr": "Halter bar + plaka", "hint": "Squat, deadlift, bench", "details": null },
+    "bench": { "tr": "Bank", "hint": "Düz ya da ayarlanabilir", "details": ["Düz", "Ayarlanabilir"] },
+    "rack": { "tr": "Squat rack / stand", "hint": "Güvenli ağır squat ve bench", "details": null },
+    "band": { "tr": "Direnç bandı", "hint": "Uzun, kapalı halka", "details": ["Hafif", "Orta", "Ağır"] },
+    "miniband": { "tr": "Mini bant", "hint": "Kalça ve bacak aktivasyonu", "details": null },
+    "trx": { "tr": "Askı (TRX)", "hint": "Kapıya ya da bara takılır", "details": null },
+    "pullup": { "tr": "Barfiks barı", "hint": "Kapı ya da duvar tipi", "details": null },
+    "dip": { "tr": "Paralel bar", "hint": "Dips ve L-sit", "details": null },
+    "pushgrip": { "tr": "Şınav tutacağı", "hint": "Bilek dostu şınav", "details": null },
+    "abwheel": { "tr": "Karın tekerleği", "hint": "", "details": null },
+    "rings": { "tr": "Jimnastik halkaları", "hint": "Tavana ya da bara asılır", "details": null },
+    "parallettes": { "tr": "Paralet", "hint": "Düşük paralel barlar", "details": null },
+    "mat": { "tr": "Yoga matı", "hint": "", "details": null },
+    "blocks": { "tr": "Blok ve kayış", "hint": "Duruşlara destek", "details": null },
+    "roller": { "tr": "Foam roller", "hint": "Kas gevşetme", "details": null },
+    "bolster": { "tr": "Bolster / yoga yastığı", "hint": "Restoratif duruşlar", "details": null },
+    "ywheel": { "tr": "Yoga tekerleği", "hint": "Omurga açma", "details": null },
+    "yswing": { "tr": "Yoga askısı", "hint": "Havada yoga", "details": null },
+    "pring": { "tr": "Pilates halkası", "hint": "", "details": null },
+    "ball": { "tr": "Stabilite / pilates topu", "hint": "Denge ve core", "details": null },
+    "reformer": { "tr": "Reformer", "hint": "Evde ya da stüdyoda", "details": null },
+    "treadmill": { "tr": "Koşu bandı", "hint": "", "details": null },
+    "bike": { "tr": "Kondisyon bisikleti", "hint": "", "details": null },
+    "rower": { "tr": "Kürek makinesi", "hint": "", "details": null },
+    "elliptical": { "tr": "Eliptik", "hint": "", "details": null },
+    "rope": { "tr": "Atlama ipi", "hint": "Kısa ve yoğun kardiyo", "details": null },
+    "step": { "tr": "Step platformu", "hint": "", "details": null },
+    "box": { "tr": "Sandık (plyo box)", "hint": "", "details": null },
+    "medball": { "tr": "Sağlık topu", "hint": "", "details": ["2–4 kg", "5–8 kg"] },
+    "ladder": { "tr": "Çeviklik merdiveni", "hint": "Ayak hızı", "details": null },
+    "hrm": { "tr": "Nabız saati ya da bandı", "hint": "Bölgeye göre antrenman", "details": null },
+    "boxbag": { "tr": "Kum torbası", "hint": "Asılı ya da ayaklı", "details": null },
+    "gloves": { "tr": "Boks eldiveni ve bandaj", "hint": "", "details": null },
+    "pads": { "tr": "Fokus eldiveni", "hint": "Partnerle ya da koçla", "details": null },
+    "scale": { "tr": "Akıllı tartı", "hint": "Yağ ve kas oranı takibi", "details": null }
+  },
+  "branch_categories": {
+    "mind": "Beden & zihin",
+    "str": "Kuvvet & kondisyon",
+    "fight": "Dövüş sporları",
+    "dance": "Dans & ritim",
+    "out": "Açık hava & su",
+    "health": "Sağlık & rehabilitasyon",
+    "life": "Beslenme"
+  },
+  "branches": [
+    {
+      "slug": "yoga",
+      "category": "mind",
+      "tr": "Yoga",
+      "variants": [
+        { "slug": "hatha", "tr": "Hatha" },
+        { "slug": "vinyasa", "tr": "Vinyasa" },
+        { "slug": "yin", "tr": "Yin" },
+        { "slug": "guc", "tr": "Güç yogası" },
+        { "slug": "ashtanga", "tr": "Ashtanga" },
+        { "slug": "hyoga", "tr": "Hamile yogası" }
+      ]
+    },
+    {
+      "slug": "pilates",
+      "category": "mind",
+      "tr": "Pilates",
+      "variants": [
+        { "slug": "mat", "tr": "Mat pilates" },
+        { "slug": "reformer", "tr": "Reformer" },
+        { "slug": "hpilates", "tr": "Hamile pilatesi" }
+      ]
+    },
+    {
+      "slug": "meditasyon",
+      "category": "mind",
+      "tr": "Meditasyon & nefes",
+      "variants": [
+        { "slug": "nefes", "tr": "Nefes çalışması" },
+        { "slug": "medit", "tr": "Rehberli meditasyon" },
+        { "slug": "stres", "tr": "Stres yönetimi" }
+      ]
+    },
+    {
+      "slug": "mobilite",
+      "category": "mind",
+      "tr": "Mobilite & esneme",
+      "variants": [
+        { "slug": "omurga", "tr": "Omurga & omuz" },
+        { "slug": "kalca", "tr": "Kalça & bacak" },
+        { "slug": "esneme", "tr": "Tüm vücut esneme" }
+      ]
+    },
+    {
+      "slug": "kuvvet",
+      "category": "str",
+      "tr": "Kuvvet",
+      "variants": [
+        { "slug": "pl", "tr": "Powerlifting temelleri" },
+        { "slug": "kb", "tr": "Kettlebell" },
+        { "slug": "olimpik", "tr": "Olimpik kaldırış" },
+        { "slug": "vucut", "tr": "Vücut geliştirme" }
+      ]
+    },
+    {
+      "slug": "calisthenics",
+      "category": "str",
+      "tr": "Calisthenics",
+      "variants": [
+        { "slug": "cbas", "tr": "Başlangıç" },
+        { "slug": "barfiks", "tr": "Barfiks & dips" },
+        { "slug": "statik", "tr": "Handstand & statik tutuşlar" }
+      ]
+    },
+    {
+      "slug": "fonksiyonel",
+      "category": "str",
+      "tr": "Fonksiyonel & CrossFit",
+      "variants": [
+        { "slug": "fonk", "tr": "Fonksiyonel antrenman" },
+        { "slug": "wod", "tr": "CrossFit tarzı WOD" },
+        { "slug": "sirkuit", "tr": "Sirkuit antrenmanı" }
+      ]
+    },
+    {
+      "slug": "kondisyon",
+      "category": "str",
+      "tr": "Kondisyon",
+      "variants": [
+        { "slug": "hiit", "tr": "HIIT" },
+        { "slug": "tabata", "tr": "Tabata" },
+        { "slug": "devre", "tr": "Devre antrenmanı" }
+      ]
+    },
+    {
+      "slug": "boks",
+      "category": "fight",
+      "tr": "Boks",
+      "variants": [
+        { "slug": "bteknik", "tr": "Boks tekniği" },
+        { "slug": "boks", "tr": "Boks kondisyon" },
+        { "slug": "spar", "tr": "Sparring" }
+      ]
+    },
+    {
+      "slug": "kickboks",
+      "category": "fight",
+      "tr": "Kickboks & Muay Thai",
+      "variants": [
+        { "slug": "kick", "tr": "Kickboks" },
+        { "slug": "muay", "tr": "Muay Thai" }
+      ]
+    },
+    {
+      "slug": "yerdov",
+      "category": "fight",
+      "tr": "Yer dövüşü & savunma",
+      "variants": [
+        { "slug": "bjj", "tr": "Brazilian Jiu-Jitsu" },
+        { "slug": "judo", "tr": "Judo" },
+        { "slug": "savunma", "tr": "Kendini savunma" }
+      ]
+    },
+    {
+      "slug": "dans",
+      "category": "dance",
+      "tr": "Dans fitness",
+      "variants": [
+        { "slug": "zumba", "tr": "Zumba" },
+        { "slug": "latin", "tr": "Latin dans" },
+        { "slug": "hiphop", "tr": "Hip hop" },
+        { "slug": "bale", "tr": "Bale fit" }
+      ]
+    },
+    {
+      "slug": "kosu",
+      "category": "out",
+      "tr": "Koşu",
+      "variants": [
+        { "slug": "k5", "tr": "İlk 5K" },
+        { "slug": "k10", "tr": "10K hazırlık" },
+        { "slug": "maraton", "tr": "Maraton" },
+        { "slug": "patika", "tr": "Patika koşusu" }
+      ]
+    },
+    {
+      "slug": "bisiklet",
+      "category": "out",
+      "tr": "Bisiklet",
+      "variants": [
+        { "slug": "spin", "tr": "Spinning" },
+        { "slug": "yolbis", "tr": "Yol bisikleti" }
+      ]
+    },
+    {
+      "slug": "yuzme",
+      "category": "out",
+      "tr": "Yüzme",
+      "variants": [
+        { "slug": "ybas", "tr": "Yetişkin başlangıç" },
+        { "slug": "yteknik", "tr": "Teknik geliştirme" },
+        { "slug": "ykond", "tr": "Yüzme kondisyon" }
+      ]
+    },
+    {
+      "slug": "tirmanis",
+      "category": "out",
+      "tr": "Tırmanış",
+      "variants": [
+        { "slug": "tduvar", "tr": "Duvar tırmanışı" },
+        { "slug": "bould", "tr": "Bouldering" }
+      ]
+    },
+    {
+      "slug": "postur",
+      "category": "health",
+      "tr": "Postür & rehabilitasyon",
+      "variants": [
+        { "slug": "bel", "tr": "Bel & boyun" },
+        { "slug": "dizkalca", "tr": "Diz & kalça" },
+        { "slug": "sakat", "tr": "Sakatlık sonrası dönüş" }
+      ]
+    },
+    {
+      "slug": "hamile",
+      "category": "health",
+      "tr": "Hamile & doğum sonrası",
+      "variants": [
+        { "slug": "hamex", "tr": "Hamile egzersizi" },
+        { "slug": "dogum", "tr": "Doğum sonrası toparlanma" }
+      ]
+    },
+    {
+      "slug": "ileriyas",
+      "category": "health",
+      "tr": "İleri yaş",
+      "variants": [
+        { "slug": "denge", "tr": "Denge & düşme önleme" },
+        { "slug": "hafifk", "tr": "Hafif kuvvet" }
+      ]
+    },
+    {
+      "slug": "cocuk",
+      "category": "health",
+      "tr": "Çocuk & genç",
+      "variants": [
+        { "slug": "cjim", "tr": "Çocuk jimnastiği" },
+        { "slug": "gatlet", "tr": "Genç atletik gelişim" }
+      ]
+    },
+    {
+      "slug": "beslenme",
+      "category": "life",
+      "tr": "Beslenme koçluğu",
+      "variants": [
+        { "slug": "kilo", "tr": "Kilo verme" },
+        { "slug": "kas", "tr": "Kas kazanımı" },
+        { "slug": "sporcu", "tr": "Sporcu beslenmesi" }
+      ]
+    }
+  ],
+  "notification_topics": {
+    "coach": { "tr": "AI koç ve program", "hint": "Haftalık güncelleme, öneriler" },
+    "book": { "tr": "Randevu ve ders", "hint": "Onay, hatırlatma, iptal" },
+    "advice": { "tr": "Hoca tavsiyeleri", "hint": "Hocanın gönderdiği öneriler" },
+    "remind": { "tr": "Hatırlatmalar", "hint": "Antrenman ve ders saati" },
+    "pay": { "tr": "Ödeme ve abonelik", "hint": "Güvenlik ve fatura bildirimleri kapatılamaz" },
+    "promo": { "tr": "Kampanya ve duyurular", "hint": "Yeni özellikler, indirimler" }
+  },
+  "notification_channels": ["push", "mail", "sms"],
+  "locked_notifications": ["pay|mail", "pay|push"]
+}

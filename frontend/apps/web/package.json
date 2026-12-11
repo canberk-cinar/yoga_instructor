@@ -11,7 +11,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "gen:tokens": "node scripts/gen-tokens.ts",
-    "e2e:full": "playwright test -c playwright.full.config.ts"
+    "e2e:full": "playwright test -c playwright.full.config.ts",
+    "check:bundle": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "@forma/shared": "*",
@@ -23,7 +24,7 @@
     "react-router": "8.5.4"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.1",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "1.65.2",
     "@testing-library/jest-dom": "8.0.0",
     "@testing-library/react": "16.3.3",

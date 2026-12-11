@@ -123,9 +123,9 @@ export function Program() {
           <h2 id="cal-h" style={{ fontSize: 20 }}>
             {t.nav.calendar}
           </h2>
-          <div className={s.calendar} role="grid" aria-labelledby="cal-h">
+          <div className={s.calendar} role="group" aria-labelledby="cal-h">
             {days.map((d) => (
-              <span key={d} className={s.calHead} role="columnheader">
+              <span key={d} className={s.calHead} aria-hidden="true">
                 {d}
               </span>
             ))}
@@ -152,10 +152,9 @@ export function Program() {
                   key={c}
                   type="button"
                   className={s.day}
-                  style={{ ...dayStyle(x.day_type), minHeight: 64, opacity: x.done ? 0.7 : 1 }}
+                  style={{ ...dayStyle(x.day_type), minHeight: 64 }}
                   aria-pressed={c === current}
                   onClick={() => setSelected(c)}
-                  aria-label={label}
                 >
                   <span style={{ fontSize: 12, fontWeight: 600 }}>
                     {new Date(c).getDate()}
@@ -167,7 +166,11 @@ export function Program() {
                 <span
                   key={c}
                   className={s.day}
-                  style={{ ...dayStyle("rest"), minHeight: 64, opacity: inRange ? 1 : 0.4 }}
+                  style={{
+                    ...dayStyle("rest"),
+                    minHeight: 64,
+                    ...(inRange ? {} : { background: "transparent", color: "var(--color-text-secondary)" }),
+                  }}
                   aria-label={label}
                 >
                   <span style={{ fontSize: 12 }}>{new Date(c).getDate()}</span>

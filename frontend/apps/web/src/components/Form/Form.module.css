@@ -134,6 +134,8 @@
 }
 .segmented {
   display: inline-flex;
+  flex-wrap: wrap; /* many options wrap on narrow screens instead of widening the page */
+  max-width: 100%;
   padding: 4px;
   gap: 4px;
   border-radius: var(--radius-input);

@@ -48,6 +48,8 @@ jobs:
 
       - name: Build
         run: npm run build
+      - name: Bundle budget
+        run: npm run check:bundle -w @forma/web
 
       - name: Browser tests (desktop + phone, light + dark, axe)
         run: |
