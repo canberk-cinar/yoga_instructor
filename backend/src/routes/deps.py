@@ -12,10 +12,13 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.agents.shared.llm_client import LLMProvider
+from src.auth.dependencies import CurrentUser
 from src.config import Settings, get_settings
 from src.database.db import get_db
+from src.database.db_services import admin as admin_db
 from src.database.db_services import billing as billing_db
 from src.database.db_services import rate_limit as rate_limit_db
+from src.database.models import User, UserRole
 from src.services.embedding.base import EmbeddingProvider
 from src.services.entitlements import Entitlements, entitlements
 from src.services.glossary.bridge import QueryBridge
@@ -23,6 +26,7 @@ from src.services.mail import Mailer
 from src.services.payments import PaymentProvider
 from src.services.rate_limit import Limit, bucket_for
 from src.services.storage import PrivateStorage
+from src.shared.errors import ForbiddenError
 
 if TYPE_CHECKING:  # importing the agent pulls in LangGraph (~0.7 s): only when the LLM is on
     from src.agents.graph import ChatAgent
@@ -74,10 +78,27 @@ LLMDep = Annotated[LLMProvider | None, Depends(get_llm)]
 AgentDep = Annotated["ChatAgent | None", Depends(get_agent)]
 
 
+def require_perm(perm: str):
+    """Route dependency: an admin whose panel role grants `perm` (super has all)."""
+
+    async def check(user: CurrentUser, db: DbDep) -> User:
+        if user.role != UserRole.admin or perm not in await admin_db.perms_of(db, user.admin_role):
+            raise ForbiddenError(f"permission_required:{perm}")
+        return user
+
+    return Depends(check)
+
+
 async def member_entitlements(db: AsyncSession, user_id) -> Entitlements:
     """The member plan's entitlements (free when there is no current subscription)."""
     sub = await billing_db.current(db, user_id, "member")
-    return entitlements(sub.plan if sub else None, free_ai_daily=get_settings().llm_daily_request_limit)
+    plan = sub.plan if sub else None
+    return entitlements(
+        plan,
+        free_ai_daily=get_settings().llm_daily_request_limit,
+        plan_features=await admin_db.plan_features(db, plan or "free"),
+        overrides=await admin_db.overrides(db, user_id),
+    )
 
 
 def rate_limit(name: str, spec: str):

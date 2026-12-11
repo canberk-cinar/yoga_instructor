@@ -26,6 +26,13 @@ import { Live } from "./routes/live/Live";
 import { Book } from "./routes/booking/Book";
 import { Bookings } from "./routes/booking/Bookings";
 import { TrainerHome } from "./routes/booking/TrainerHome";
+import {
+  AdminAccounts,
+  AdminFeatures,
+  AdminOverview,
+  AdminRoles,
+  AdminShell,
+} from "./routes/admin/AdminPanel";
 import { TrainerApplications } from "./routes/admin/TrainerApplications";
 import { Apply } from "./routes/trainer/Apply";
 import { Explore } from "./routes/trainer/Explore";
@@ -75,6 +82,21 @@ export const routes: RouteObject[] = [
   },
   { path: "design-system", element: <AppShell />, children: [{ index: true, element: <DesignSystem /> }] },
   {
+    path: "admin",
+    element: (
+      <RequireAccount>
+        <AdminShell />
+      </RequireAccount>
+    ),
+    children: [
+      { index: true, element: <AdminOverview /> },
+      { path: "features", element: <AdminFeatures /> },
+      { path: "accounts", element: <AdminAccounts /> },
+      { path: "roles", element: <AdminRoles /> },
+      { path: "trainer-applications", element: <TrainerApplications /> },
+    ],
+  },
+  {
     element: (
       <RequireAccount>
         <AppShell />
@@ -99,7 +121,6 @@ export const routes: RouteObject[] = [
       { path: "pay/result/:orderId", element: <PayResult /> },
       { path: "pay/fake/:token", element: <FakeCheckout /> },
       { path: "pay/receipt/:orderId", element: <Receipt /> },
-      { path: "admin/trainer-applications", element: <TrainerApplications /> },
       { path: "live", element: <Live /> },
       {
         path: "room/:kind/:id",

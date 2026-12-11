@@ -19,6 +19,7 @@ from src.database.db_services import refresh_token as token_db
 from src.database.db_services import trainer as trainer_db
 from src.database.db_services import user as user_db
 from src.database.db_services.trainer import document_prefix
+from src.routes.admin_panel import admin_status
 from src.routes.billing import plan_status
 from src.routes.consent import consent_status_out, erase_threads_for, grant_for, photo_prefix, withdraw_for
 from src.routes.deps import AgentDep, DbDep, StorageDep, member_entitlements, rate_limit
@@ -45,6 +46,7 @@ async def _me_out(db, user) -> MeOut:
         health_processing_allowed=await consent_db.has_health_consent(db, user.user_id),
         plan=await plan_status(db, user.user_id),
         trainer=await trainer_status(db, user.user_id),
+        admin=await admin_status(db, user),
     )
 
 

@@ -47,6 +47,7 @@ async def create(
             hashed_password=hashed_password,
             role=role,
             display_name=display_name,
+            admin_role="super" if role == UserRole.admin else None,  # seed_admin.py makes super admins
             terms_accepted_at=datetime.now(UTC),
         )
         .on_conflict_do_nothing(index_elements=[User.email])

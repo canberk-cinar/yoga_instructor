@@ -6,19 +6,22 @@ import uuid
 from typing import Literal
 
 import anyio
-from fastapi import APIRouter, Depends, Query, Response
+from fastapi import APIRouter, Query, Response
 
-from src.auth.dependencies import AdminUser, require_admin
+from src.auth.dependencies import CurrentUser
+from src.database.db_services import admin as admin_db
 from src.database.db_services import notifications as notification_db
 from src.database.db_services import trainer as trainer_db
 from src.database.db_services import user as user_db
-from src.routes.deps import DbDep, StorageDep
+from src.routes.deps import DbDep, StorageDep, require_perm
 from src.schemas.common import Page
 from src.schemas.trainer import ApplicationAdminOut, ApplicationDetailOut, DecisionIn, DocumentOut
 from src.services import crypto
 from src.shared import notification_texts as texts
 
-router = APIRouter(prefix="/api/v1/admin/trainer-applications", tags=["admin"], dependencies=[Depends(require_admin)])
+router = APIRouter(
+    prefix="/api/v1/admin/trainer-applications", tags=["admin"], dependencies=[require_perm("trainer_approve")]
+)
 
 
 def _base(app, email: str) -> dict:
@@ -69,9 +72,11 @@ async def open_document(db: DbDep, storage: StorageDep, application_id: uuid.UUI
 
 
 @router.post("/{application_id}/decision", response_model=ApplicationDetailOut)
-async def decide(admin: AdminUser, db: DbDep, application_id: uuid.UUID, req: DecisionIn) -> ApplicationDetailOut:
+async def decide(admin: CurrentUser, db: DbDep, application_id: uuid.UUID, req: DecisionIn) -> ApplicationDetailOut:
     """Approval creates an unpublished profile; the applicant is notified either way."""
     app = await trainer_db.decide(db, application_id, admin.user_id, approve=req.approve, reason=req.reason)
+    await admin_db.audit(db, admin.user_id, "trainer.approve" if req.approve else "trainer.reject", str(app.user_id),
+                         {"reason": req.reason})  # fmt: skip
     note = texts.trainer_approved() if req.approve else texts.trainer_rejected(req.reason)
     await notification_db.notify(db, app.user_id, dedupe_key=f"trainer_app:{app.application_id}", **note)
     return await _detail(db, application_id)

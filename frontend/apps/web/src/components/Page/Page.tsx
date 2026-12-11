@@ -38,7 +38,7 @@ export function AppShell() {
       <a href="#main" className="visually-hidden">
         İçeriğe geç
       </a>
-      <WebNav mode={mode} initial={initial} unread={unread.data ?? 0} />
+      <WebNav mode={mode} initial={initial} unread={unread.data ?? 0} admin={!!me?.admin} />
       <Outlet />
     </>
   );

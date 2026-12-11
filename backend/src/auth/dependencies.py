@@ -44,6 +44,14 @@ def require_role(*roles: UserRole):
     return _check
 
 
-require_admin = require_role(UserRole.admin)
+async def _require_super(user: Annotated[User, Depends(get_current_user)]) -> User:
+    """Platform operations (content, RAG, monitoring, consent admin): super admins only. The panel's
+    finer permissions are checked by `routes.deps.require_perm`."""
+    if user.role != UserRole.admin or user.admin_role != "super":
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Not allowed")
+    return user
+
+
+require_admin = _require_super
 CurrentUser = Annotated[User, Depends(get_current_user)]
 AdminUser = Annotated[User, Depends(require_admin)]

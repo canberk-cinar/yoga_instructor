@@ -45,6 +45,7 @@ export const ME = {
     ai_daily: 10,
     trial_available: true,
   },
+  admin: null as { role: string; perms: string[] } | null,
   trainer: {
     status: "none" as "none" | "pending" | "approved" | "rejected",
     reason: null as string | null,

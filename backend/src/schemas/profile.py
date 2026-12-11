@@ -7,6 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from src.schemas.admin_panel import AdminStatusOut
 from src.schemas.auth import UserOut
 from src.schemas.billing import PlanStatusOut
 from src.schemas.common import FromOrm
@@ -144,3 +145,4 @@ class MeOut(BaseModel):
     health_processing_allowed: bool
     plan: PlanStatusOut
     trainer: TrainerStatusOut
+    admin: AdminStatusOut | None = None

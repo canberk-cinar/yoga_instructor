@@ -26,6 +26,7 @@ from src.database.db_services import housekeeping as housekeeping_db
 from src.observability import RequestContextMiddleware, configure_logging
 from src.routes import (
     admin_metrics,
+    admin_panel,
     admin_trainers,
     admin_users,
     answers,
@@ -273,6 +274,7 @@ def create_app() -> FastAPI:
         payouts,
         conversations,
         admin_trainers,
+        admin_panel,
         exercises,
         program,
         progress,

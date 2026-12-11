@@ -23,9 +23,23 @@ class Entitlements:
             raise FeatureLocked(f"feature_locked:{feature}")
 
 
-def entitlements(plan: str | None, *, free_ai_daily: int) -> Entitlements:
-    """`plan` None = the member's free plan. The free AI limit comes from settings (operator knob)."""
+def entitlements(
+    plan: str | None,
+    *,
+    free_ai_daily: int,
+    plan_features: frozenset[str] | None = None,
+    overrides: dict[str, bool] | None = None,
+) -> Entitlements:
+    """`plan` None = the member's free plan. The free AI limit comes from settings (operator knob).
+    `plan_features` = the plan's features as edited in the admin panel (defaults: shared/plans.py);
+    `overrides` = per-user exceptions (True grants, False revokes)."""
     slug = plan or FREE_PLAN["member"]
     spec = PLANS[slug]
     ai = free_ai_daily if not spec["paid"] and spec["audience"] == "member" else int(spec["ai_daily"])
-    return Entitlements(slug, frozenset(spec["features"]), ai)
+    features = set(spec["features"] if plan_features is None else plan_features)
+    for feature, on in (overrides or {}).items():
+        if on:
+            features.add(feature)
+        else:
+            features.discard(feature)
+    return Entitlements(slug, frozenset(features), ai)

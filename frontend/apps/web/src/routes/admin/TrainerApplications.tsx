@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Button } from "../../components/Button/Button";
 import { Card } from "../../components/Card/Card";
 import { Field } from "../../components/Field/Field";
-import { Page } from "../../components/Page/Page";
 import { DeniedState, EmptyState, ErrorState, LoadingState } from "../../components/StateScreen/StateScreen";
 import { api } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
@@ -19,7 +18,7 @@ export function TrainerApplications() {
   const t = useT();
   const { me } = useAuth();
   const [open, setOpen] = useState<string | null>(null);
-  const isAdmin = me?.user.role === "admin";
+  const isAdmin = !!me?.admin?.perms.includes("trainer_approve");
   const list = useQuery({
     queryKey: ["admin-applications"],
     enabled: isAdmin,
@@ -28,12 +27,17 @@ export function TrainerApplications() {
   });
   if (!isAdmin)
     return (
-      <Page title={t.trainer.adminTitle}>
+      <section
+        aria-label={t.trainer.adminTitle}
+        style={{ display: "flex", flexDirection: "column", gap: 16 }}
+      >
+        <h1 style={{ fontSize: 40, letterSpacing: "-0.03em" }}>{t.trainer.adminTitle}</h1>
         <DeniedState />
-      </Page>
+      </section>
     );
   return (
-    <Page title={t.trainer.adminTitle}>
+    <section aria-label={t.trainer.adminTitle} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <h1 style={{ fontSize: 40, letterSpacing: "-0.03em" }}>{t.trainer.adminTitle}</h1>
       {list.isPending ? (
         <LoadingState />
       ) : list.isError ? (
@@ -72,7 +76,7 @@ export function TrainerApplications() {
           ))}
         </ul>
       )}
-    </Page>
+    </section>
   );
 }
 

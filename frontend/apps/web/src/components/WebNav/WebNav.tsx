@@ -31,10 +31,12 @@ export function WebNav({
   mode,
   initial = "?",
   unread = 0,
+  admin = false,
 }: {
   mode: NavMode;
   initial?: string;
   unread?: number;
+  admin?: boolean;
 }) {
   const t = useT();
   const links = mode === "trainer" ? TRAINER : MEMBER;
@@ -64,6 +66,11 @@ export function WebNav({
         ) : (
           <Link to="/" className={s.outline}>
             {t.nav.userView}
+          </Link>
+        )}
+        {admin && (
+          <Link to="/admin" className={s.outline}>
+            {t.admin.navLink}
           </Link>
         )}
         <Link

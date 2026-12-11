@@ -18,6 +18,16 @@ SHORTS: Final = "shorts"
 ANIMATION: Final = "animation"
 PRIORITY_LISTING: Final = "priority_listing"
 
+# Features a plan can switch on (the admin panel's matrix). `enforced` = checked by the backend today;
+# the trainer studio features are gated once the studio exists (W9).
+FEATURES: Final[dict[str, dict[str, Any]]] = {
+    PROGRAM_CHAT: {"audience": "member", "label": "Programı sohbetle düzenleme", "enforced": True},
+    EQUIPMENT_PROGRAM: {"audience": "member", "label": "Evdeki ekipmana göre program", "enforced": True},
+    SHORTS: {"audience": "trainer", "label": "Shorts stüdyosu (AI kırpma)", "enforced": False},
+    ANIMATION: {"audience": "trainer", "label": "Animasyon stüdyosu", "enforced": False},
+    PRIORITY_LISTING: {"audience": "trainer", "label": "Öncelikli listeleme", "enforced": False},
+}
+
 PLANS: Final[dict[str, dict[str, Any]]] = {
     "free": {
         "audience": "member", "name": "Ücretsiz", "paid": False, "price_month": 0, "price_year": 0,

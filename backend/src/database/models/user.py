@@ -26,6 +26,8 @@ class User(Base):
     role: Mapped[UserRole] = mapped_column(Enum(UserRole, name="user_role_t"), server_default=UserRole.member.value)
     expertise: Mapped[Expertise | None] = mapped_column(Enum(Expertise, name="expertise_t"))  # reviewers only
     is_active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
+    # W10: the admin panel role (super / support / content / finance / hr) for role=admin users
+    admin_role: Mapped[str | None] = mapped_column(String(12))
     terms_accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
