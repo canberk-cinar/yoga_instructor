@@ -59,6 +59,7 @@ export default defineConfig({
         YOGA_LLM_PROVIDER: "fake",
         YOGA_EMBEDDING_ENABLED: "false",
         YOGA_LOG_JSON: "false",
+        YOGA_SHORTS_INTERVAL_SECONDS: "2",
       },
     },
     {

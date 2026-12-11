@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, field_validator
 
 from src.schemas.booking import GymBrief
+from src.schemas.shorts import PortfolioClipOut
 
 Place = Literal["online", "in_person", "both"]
 DocKind = Literal["id_front", "id_back", "certificate"]
@@ -71,6 +72,7 @@ class TrainerProfileOut(BaseModel):
     rating_count: int = 0
     lessons: int = 0
     gyms: list[GymBrief] = []
+    shorts: list[PortfolioClipOut] = []  # portfolio clips (W9b), only on the single-profile endpoint
 
 
 class TrainerProfileIn(BaseModel):

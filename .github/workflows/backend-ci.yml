@@ -50,7 +50,7 @@ jobs:
           cache-dependency-path: backend/requirements*.txt
 
       - name: System libraries
-        run: sudo apt-get update && sudo apt-get install -y libpq-dev postgresql-client
+        run: sudo apt-get update && sudo apt-get install -y libpq-dev postgresql-client ffmpeg fonts-dejavu-core
 
       - name: Install dependencies
         run: |

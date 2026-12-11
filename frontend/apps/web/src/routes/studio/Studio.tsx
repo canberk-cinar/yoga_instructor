@@ -11,6 +11,7 @@ import { Chip } from "../../components/Chip/Chip";
 import { Checkbox, Segmented } from "../../components/Form/Form";
 import { Hero } from "../../components/Hero/Hero";
 import { Page } from "../../components/Page/Page";
+import { Shorts } from "./Shorts";
 import { StickFigure } from "../../components/StickFigure/StickFigure";
 import { useToast } from "../../components/Toast/Toast";
 import { api } from "../../lib/api";
@@ -42,13 +43,7 @@ export function Studio() {
           ]}
         />
       </div>
-      {tab === "shorts" ? (
-        <Card as="section">
-          <span>{t.studio.shortsSoon}</span>
-        </Card>
-      ) : (
-        <AnimationStudio />
-      )}
+      {tab === "shorts" ? <Shorts /> : <AnimationStudio />}
     </Page>
   );
 }

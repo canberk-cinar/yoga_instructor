@@ -32,6 +32,7 @@ from src.database.models.progress import BodyMetric, ProgressPhoto
 from src.database.models.rate_limit import RateLimitHit
 from src.database.models.review import ReviewDecision
 from src.database.models.safety import ApprovedWarning, ContraindicationRule, RuleAction
+from src.database.models.shorts import ShortsClip, ShortsConsent, ShortsSource
 from src.database.models.source import Source
 from src.database.models.trainer import TrainerApplication, TrainerDocument, TrainerProfile
 from src.database.models.training import Program, ProgramSession, WorkoutLog
@@ -88,6 +89,9 @@ __all__ = [
     "ReviewStatus",
     "RuleAction",
     "SavedAnimation",
+    "ShortsClip",
+    "ShortsConsent",
+    "ShortsSource",
     "Source",
     "Subscription",
     "TrainerApplication",

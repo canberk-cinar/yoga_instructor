@@ -15,6 +15,7 @@ import asyncio
 import logging
 from collections.abc import AsyncIterator
 from contextlib import AsyncExitStack, asynccontextmanager
+from pathlib import Path
 
 import anyio.to_thread
 from fastapi import FastAPI
@@ -56,6 +57,7 @@ from src.routes import (
     review,
     rooms,
     search,
+    shorts,
     today,
     trainer,
     trainers,
@@ -152,6 +154,19 @@ async def _lifecycle_loop(interval_minutes: float, provider: PaymentProvider) ->
         await anyio.sleep(interval_minutes * 60)
 
 
+async def _shorts_loop(interval_seconds: float, storage: PrivateStorage, workdir: Path) -> None:
+    """Shorts video jobs: analyse uploads, render clips (ffmpeg in a thread, one at a time)."""
+    from src.database.db_services import shorts as shorts_db
+
+    await shorts_db.reset_in_flight()
+    while True:
+        try:
+            await shorts_db.run_once(storage, workdir)
+        except Exception:
+            log.exception("Shorts job failed")
+        await anyio.sleep(interval_seconds)
+
+
 async def _stop_task(task: asyncio.Task) -> None:
     task.cancel()
     await asyncio.gather(
@@ -235,6 +250,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             stack.push_async_callback(_stop_task, housekeeping)
             lifecycle = asyncio.create_task(_lifecycle_loop(settings.lifecycle_interval_minutes, app.state.payments))
             stack.push_async_callback(_stop_task, lifecycle)
+            shorts_jobs = asyncio.create_task(
+                _shorts_loop(
+                    settings.shorts_interval_seconds, app.state.storage, settings.storage_dir / "tmp" / "render"
+                )
+            )
+            stack.push_async_callback(_stop_task, shorts_jobs)
         log.info("Application started", extra={"env": settings.env})
         yield
     finally:
@@ -289,6 +310,7 @@ def create_app() -> FastAPI:
         payments,
         payouts,
         lessons,
+        shorts,
         conversations,
         admin_trainers,
         admin_panel,

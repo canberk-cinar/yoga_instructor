@@ -214,6 +214,40 @@ const LESSON = {
   ],
 };
 
+const SHORTS_SOURCE = {
+  source_id: "s1",
+  title: "Vinyasa",
+  status: "ready",
+  size_bytes: 5_000_000,
+  duration_s: 120,
+  error: null,
+  created_at: iso(-1),
+  raw_expires_at: iso(29),
+  preview_url: null,
+  highlights: [{ start: 30, end: 60, score: 92, reason: "energetic" }],
+};
+const SHORTS_CLIP = {
+  clip_id: "c1",
+  source_id: "s1",
+  title: "Vinyasa · 1",
+  start_s: 30,
+  end_s: 60,
+  hook: "",
+  caption: "",
+  style: "bold",
+  audio: "original",
+  solo: false,
+  consents_requested: 1,
+  portfolio: false,
+  status: "ready",
+  error: null,
+  created_at: iso(-1),
+  consents: { pending: 1, approved: 0, declined: 0 },
+  publishable: false,
+  video_url: null,
+  download_url: null,
+};
+
 // Most specific first; the first matching pattern answers.
 const FIXTURES: [RegExp, unknown][] = [
   [/\/auth\/refresh$/, { access_token: "t", refresh_token: null, expires_in: 900 }],
@@ -365,6 +399,23 @@ const FIXTURES: [RegExp, unknown][] = [
   [/\/lessons\/l1$/, LESSON],
   [/\/trainer\/lessons$/, [{ ...LESSON, lesson_id: "l2", library: false, owned: true, status: "private" }]],
   [/\/trainer\/animations$/, []],
+  [/\/trainer\/shorts\/sources$/, [SHORTS_SOURCE]],
+  [/\/trainer\/shorts\/clips$/, [SHORTS_CLIP]],
+  [/\/trainer\/shorts\/students$/, [{ user_id: "m1", name: "Ayşe" }]],
+  [
+    /\/shorts\/consents$/,
+    [
+      {
+        consent_id: "k1",
+        clip_id: "c1",
+        clip_title: "Geçiş",
+        trainer_name: "Deniz Hoca",
+        status: "pending",
+        created_at: iso(-1),
+        video_url: null,
+      },
+    ],
+  ],
   [/\/consent-texts$/, []],
   [/\/me\/consents/, []],
   [/\/me\/sessions$/, []],
@@ -411,6 +462,8 @@ const ROUTES = [
   "/trainer/library/l1",
   "/trainer/assistant",
   "/trainer/studio",
+  "/trainer/studio?tab=shorts",
+  "/consents/shorts",
   "/admin",
   "/admin/features",
   "/admin/roles",

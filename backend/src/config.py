@@ -36,6 +36,14 @@ class Settings(BaseSettings):
     # User uploads (progress photos): never under a public URL; served to the owner by the API only.
     private_storage_dir: Path = BACKEND_DIR / "storage" / "private"
     photo_max_bytes: int = 8 * 1024 * 1024
+    # Shorts studio (W9b): raw lesson videos, processed by a background job with ffmpeg
+    shorts_max_bytes: int = 500 * 1024 * 1024
+    shorts_max_seconds: int = 3 * 3600
+    shorts_raw_retention_days: int = 30
+    shorts_interval_seconds: float = 15
+    ffmpeg_path: str = "ffmpeg"
+    ffprobe_path: str = "ffprobe"
+    shorts_font_path: str | None = None  # drawtext font; a DejaVu Bold is searched when empty
     # Trainer applications (W6a): ID images and certificates are encrypted at rest with this key
     # (Fernet: 32 url-safe base64 bytes). Required in prod; dev/test derive one from the JWT secret.
     document_encryption_key: SecretStr | None = None

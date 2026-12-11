@@ -1458,6 +1458,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/media/shorts/{kind}/{ident}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Media
+         * @description No session: the signed link is the permission (issued only to whoever may see it, 2 h).
+         */
+        get: operations["media_api_v1_media_shorts__kind___ident__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -2086,6 +2106,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shorts/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My Requests */
+        get: operations["my_requests_api_v1_shorts_consents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shorts/consents/{consent_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_v1_shorts_consents__consent_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/subscription": {
         parameters: {
             query?: never;
@@ -2499,6 +2553,137 @@ export interface paths {
          * @description The portfolio photo: re-encoded, metadata stripped; shown to signed-in members.
          */
         put: operations["set_photo_api_v1_trainer_profile_photo_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/shorts/clips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Clips */
+        get: operations["list_clips_api_v1_trainer_shorts_clips_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/shorts/clips/{clip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Clip */
+        delete: operations["delete_clip_api_v1_trainer_shorts_clips__clip_id__delete"];
+        options?: never;
+        head?: never;
+        /** Set Portfolio */
+        patch: operations["set_portfolio_api_v1_trainer_shorts_clips__clip_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/trainer/shorts/clips/{clip_id}/consents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask Consent */
+        post: operations["ask_consent_api_v1_trainer_shorts_clips__clip_id__consents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/shorts/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Sources */
+        get: operations["list_sources_api_v1_trainer_shorts_sources_get"];
+        put?: never;
+        /**
+         * Upload
+         * @description Stored privately; analysed in the background (status uploaded → analyzing → ready/failed).
+         */
+        post: operations["upload_api_v1_trainer_shorts_sources_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/shorts/sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Source */
+        get: operations["get_source_api_v1_trainer_shorts_sources__source_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Source */
+        delete: operations["delete_source_api_v1_trainer_shorts_sources__source_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/shorts/sources/{source_id}/clips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Clip
+         * @description Rendered in the background (queued → rendering → ready). Members who appear are asked at once.
+         */
+        post: operations["create_clip_api_v1_trainer_shorts_sources__source_id__clips_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/trainer/shorts/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Students
+         * @description Members who had a lesson or class with you: who you can ask for consent.
+         */
+        get: operations["students_api_v1_trainer_shorts_students_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -3235,6 +3420,16 @@ export interface components {
              */
             file: string;
         };
+        /** Body_upload_api_v1_trainer_shorts_sources_post */
+        Body_upload_api_v1_trainer_shorts_sources_post: {
+            /**
+             * File
+             * @description MP4, MOV or WebM lesson video, at most 500 MB
+             */
+            file: string;
+            /** Title */
+            title: string;
+        };
         /** Body_upload_document_api_v1_trainer_application_documents_post */
         Body_upload_document_api_v1_trainer_application_documents_post: {
             /**
@@ -3792,6 +3987,100 @@ export interface components {
             /** Waitlisted */
             waitlisted: number;
         };
+        /** ClipIn */
+        ClipIn: {
+            /**
+             * Audio
+             * @default original
+             * @enum {string}
+             */
+            audio: "original" | "muted";
+            /**
+             * Caption
+             * @default
+             */
+            caption: string;
+            /** End S */
+            end_s: number;
+            /**
+             * Hook
+             * @default
+             */
+            hook: string;
+            /** Member Ids */
+            member_ids?: string[];
+            /**
+             * Solo
+             * @default false
+             */
+            solo: boolean;
+            /** Start S */
+            start_s: number;
+            /**
+             * Style
+             * @default bold
+             * @enum {string}
+             */
+            style: "bold" | "minimal" | "none";
+            /** Title */
+            title: string;
+        };
+        /** ClipOut */
+        ClipOut: {
+            /** Audio */
+            audio: string;
+            /** Caption */
+            caption: string;
+            /**
+             * Clip Id
+             * Format: uuid
+             */
+            clip_id: string;
+            /**
+             * @default {
+             *       "approved": 0,
+             *       "declined": 0,
+             *       "pending": 0
+             *     }
+             */
+            consents: components["schemas"]["ConsentCounts"];
+            /** Consents Requested */
+            consents_requested: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Download Url */
+            download_url?: string | null;
+            /** End S */
+            end_s: number;
+            /** Error */
+            error: string | null;
+            /** Hook */
+            hook: string;
+            /** Portfolio */
+            portfolio: boolean;
+            /**
+             * Publishable
+             * @default false
+             */
+            publishable: boolean;
+            /** Solo */
+            solo: boolean;
+            /** Source Id */
+            source_id: string | null;
+            /** Start S */
+            start_s: number;
+            /** Status */
+            status: string;
+            /** Style */
+            style: string;
+            /** Title */
+            title: string;
+            /** Video Url */
+            video_url?: string | null;
+        };
         /** CoachOut */
         CoachOut: {
             /**
@@ -3830,6 +4119,29 @@ export interface components {
          * @enum {string}
          */
         Collection: "practice" | "health_evidence" | "anatomy" | "classical";
+        /** ConsentAskIn */
+        ConsentAskIn: {
+            /** Member Ids */
+            member_ids: string[];
+        };
+        /** ConsentCounts */
+        ConsentCounts: {
+            /**
+             * Approved
+             * @default 0
+             */
+            approved: number;
+            /**
+             * Declined
+             * @default 0
+             */
+            declined: number;
+            /**
+             * Pending
+             * @default 0
+             */
+            pending: number;
+        };
         /** ConsentGrantIn */
         ConsentGrantIn: {
             /** Scope */
@@ -3852,6 +4164,32 @@ export interface components {
             text_version: string;
             /** Withdrawn At */
             withdrawn_at: string | null;
+        };
+        /** ConsentRequestOut */
+        ConsentRequestOut: {
+            /**
+             * Clip Id
+             * Format: uuid
+             */
+            clip_id: string;
+            /** Clip Title */
+            clip_title: string;
+            /**
+             * Consent Id
+             * Format: uuid
+             */
+            consent_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Status */
+            status: string;
+            /** Trainer Name */
+            trainer_name: string;
+            /** Video Url */
+            video_url?: string | null;
         };
         /** ConsentStatusOut */
         ConsentStatusOut: {
@@ -3932,6 +4270,11 @@ export interface components {
             status: "done" | "today" | "missed" | "planned" | "rest";
             /** Title */
             title: string;
+        };
+        /** DecideIn */
+        DecideIn: {
+            /** Approve */
+            approve: boolean;
         };
         /** DecisionOut */
         DecisionOut: {
@@ -4219,6 +4562,20 @@ export interface components {
         HealthResponse: {
             /** Status */
             status: string;
+        };
+        /** HighlightOut */
+        HighlightOut: {
+            /** End */
+            end: number;
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "energetic" | "explained" | "calm";
+            /** Score */
+            score: number;
+            /** Start */
+            start: number;
         };
         /** HistoryMessageOut */
         HistoryMessageOut: {
@@ -4805,6 +5162,23 @@ export interface components {
             /** Trial Available */
             trial_available: boolean;
         };
+        /** PortfolioClipOut */
+        PortfolioClipOut: {
+            /**
+             * Clip Id
+             * Format: uuid
+             */
+            clip_id: string;
+            /** Title */
+            title: string;
+            /** Video Url */
+            video_url: string;
+        };
+        /** PortfolioIn */
+        PortfolioIn: {
+            /** Portfolio */
+            portfolio: boolean;
+        };
         /**
          * PostureGroup
          * @description Derived from the source folder layout (1_Ayakta → standing, ...).
@@ -5249,6 +5623,38 @@ export interface components {
             /** Slots */
             slots: components["schemas"]["SlotOut"][];
         };
+        /** SourceOut */
+        SourceOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Duration S */
+            duration_s: number | null;
+            /** Error */
+            error: string | null;
+            /** Highlights */
+            highlights: components["schemas"]["HighlightOut"][];
+            /** Preview Url */
+            preview_url?: string | null;
+            /**
+             * Raw Expires At
+             * Format: date-time
+             */
+            raw_expires_at: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /**
+             * Source Id
+             * Format: uuid
+             */
+            source_id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
+        };
         /** StartConversationIn */
         StartConversationIn: {
             /**
@@ -5256,6 +5662,16 @@ export interface components {
              * Format: uuid
              */
             trainer_id: string;
+        };
+        /** StudentOut */
+        StudentOut: {
+            /** Name */
+            name: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
         };
         /** SuspendIn */
         SuspendIn: {
@@ -5417,6 +5833,11 @@ export interface components {
              * @default 0
              */
             rating_count: number;
+            /**
+             * Shorts
+             * @default []
+             */
+            shorts: components["schemas"]["PortfolioClipOut"][];
             /**
              * User Id
              * Format: uuid
@@ -8410,6 +8831,39 @@ export interface operations {
             };
         };
     };
+    media_api_v1_media_shorts__kind___ident__get: {
+        parameters: {
+            query: {
+                exp: number;
+                sig: string;
+            };
+            header?: never;
+            path: {
+                kind: "src" | "clip" | "dl";
+                ident: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_notifications_api_v1_notifications_get: {
         parameters: {
             query?: {
@@ -9484,6 +9938,61 @@ export interface operations {
             };
         };
     };
+    my_requests_api_v1_shorts_consents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRequestOut"][];
+                };
+            };
+        };
+    };
+    decide_api_v1_shorts_consents__consent_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                consent_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecideIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConsentRequestOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_subscription_api_v1_subscription_get: {
         parameters: {
             query?: {
@@ -10314,6 +10823,293 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_clips_api_v1_trainer_shorts_clips_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipOut"][];
+                };
+            };
+        };
+    };
+    delete_clip_api_v1_trainer_shorts_clips__clip_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_portfolio_api_v1_trainer_shorts_clips__clip_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PortfolioIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_consent_api_v1_trainer_shorts_clips__clip_id__consents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clip_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConsentAskIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sources_api_v1_trainer_shorts_sources_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceOut"][];
+                };
+            };
+        };
+    };
+    upload_api_v1_trainer_shorts_sources_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_api_v1_trainer_shorts_sources_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_source_api_v1_trainer_shorts_sources__source_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_source_api_v1_trainer_shorts_sources__source_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_clip_api_v1_trainer_shorts_sources__source_id__clips_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClipIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClipOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    students_api_v1_trainer_shorts_students_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentOut"][];
                 };
             };
         };

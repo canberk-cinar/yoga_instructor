@@ -11,12 +11,15 @@ from fastapi import APIRouter, Query, Response
 from src.auth.dependencies import CurrentUser
 from src.database.db_services import booking as booking_db
 from src.database.db_services import gyms as gyms_db
+from src.database.db_services import shorts as shorts_db
 from src.database.db_services import trainer as trainer_db
 from src.database.db_services import user as user_db
 from src.routes.bookings import short_name
 from src.routes.deps import DbDep, StorageDep
+from src.routes.shorts import media_url
 from src.routes.trainer import profile_out
 from src.schemas.booking import GymBrief, ReviewOut, ReviewsOut, SlotOut, SlotsOut
+from src.schemas.shorts import PortfolioClipOut
 from src.schemas.trainer import TrainerProfileOut
 from src.services.booking import LESSON_MINUTES, TZ, modes_for, open_slots, slot_start
 from src.services.trainers import unknown_branches
@@ -51,7 +54,10 @@ async def _visible(db, viewer: uuid.UUID, trainer_id: uuid.UUID):
 async def get_trainer(user: CurrentUser, db: DbDep, trainer_id: uuid.UUID) -> TrainerProfileOut:
     """A published portfolio (an unpublished one only to its owner, for the preview)."""
     await _visible(db, user.user_id, trainer_id)
-    return await profile_out(db, trainer_id)
+    out = await profile_out(db, trainer_id)
+    out.shorts = [PortfolioClipOut(clip_id=c.clip_id, title=c.title, video_url=media_url("clip", c.clip_id))
+                  for c in await shorts_db.portfolio(db, trainer_id)]  # fmt: skip
+    return out
 
 
 @router.get("/{trainer_id}/photo", response_class=Response)

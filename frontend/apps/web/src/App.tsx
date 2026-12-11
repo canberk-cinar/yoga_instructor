@@ -25,6 +25,9 @@ const Studio = lazy(() => import("./routes/studio/Studio").then((m) => ({ defaul
 const Assistant = lazy(() => import("./routes/studio/Assistant").then((m) => ({ default: m.Assistant })));
 const Library = lazy(() => import("./routes/studio/Library").then((m) => ({ default: m.Library })));
 const LessonDetail = lazy(() => import("./routes/studio/Library").then((m) => ({ default: m.LessonDetail })));
+const ShortsConsents = lazy(() =>
+  import("./routes/consents/ShortsConsents").then((m) => ({ default: m.ShortsConsents })),
+);
 const Coaches = lazy(() => import("./routes/Coaches").then((m) => ({ default: m.Coaches })));
 const DesignSystem = lazy(() => import("./routes/DesignSystem").then((m) => ({ default: m.DesignSystem })));
 const Onboarding = lazy(() =>
@@ -157,6 +160,7 @@ const routeTable: RouteObject[] = [
       },
       { path: "premium", element: <Premium /> },
       { path: "notifications", element: <Inbox /> },
+      { path: "consents/shorts", element: <ShortsConsents /> },
       { path: "trainer/apply", element: <Apply /> },
       {
         path: "trainer",

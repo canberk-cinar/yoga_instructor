@@ -13,6 +13,8 @@ class PrivateStorage(Protocol):
     def get(self, key: str) -> bytes: ...
     def delete(self, key: str) -> None: ...
     def delete_prefix(self, prefix: str) -> None: ...
+    def put_file(self, key: str, src: Path) -> None: ...
+    def local_path(self, key: str) -> Path: ...
 
 
 class LocalStorage:
@@ -42,3 +44,16 @@ class LocalStorage:
         path = self._path(prefix)
         if path.is_dir():
             shutil.rmtree(path)
+
+    def put_file(self, key: str, src: Path) -> None:
+        """Moves a (large) local file in without reading it into memory."""
+        path = self._path(key)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(src), path)
+
+    def local_path(self, key: str) -> Path:
+        """A readable local path (an S3 adapter would download to a temp file)."""
+        path = self._path(key)
+        if not path.is_file():
+            raise FileNotFoundError(key)
+        return path

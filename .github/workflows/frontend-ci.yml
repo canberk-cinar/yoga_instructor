@@ -94,7 +94,7 @@ jobs:
       - name: Backend dependencies
         working-directory: backend
         run: |
-          sudo apt-get update && sudo apt-get install -y libpq-dev
+          sudo apt-get update && sudo apt-get install -y libpq-dev ffmpeg fonts-dejavu-core
           pip install "$(grep '^torch==' requirements.txt)" --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
 

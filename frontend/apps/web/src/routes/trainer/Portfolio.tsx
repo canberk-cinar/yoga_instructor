@@ -9,7 +9,7 @@ import { Card } from "../../components/Card/Card";
 import { Tag } from "../../components/Chip/Chip";
 import { Page } from "../../components/Page/Page";
 import { ErrorState, LoadingState } from "../../components/StateScreen/StateScreen";
-import { api } from "../../lib/api";
+import { api, apiUrl } from "../../lib/api";
 import { useAuth } from "../../lib/auth";
 import { useCatalog } from "../../lib/catalog";
 import { useT } from "../../lib/i18n";
@@ -170,6 +170,43 @@ export function Portfolio() {
               <li key={c} style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <span>{c}</span>
                 <Tag tone="brand">{t.trainer.verified}</Tag>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+      {p.shorts && p.shorts.length > 0 && (
+        <Card as="section" aria-labelledby="shorts-h">
+          <h2 id="shorts-h" style={{ fontSize: 20 }}>
+            {t.trainer.shortsTitle}
+          </h2>
+          <ul
+            style={{
+              margin: 0,
+              padding: 0,
+              listStyle: "none",
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))",
+              gap: 12,
+            }}
+          >
+            {p.shorts.map((v) => (
+              <li key={v.clip_id} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <video
+                  src={apiUrl(v.video_url)}
+                  controls
+                  playsInline
+                  preload="none"
+                  aria-label={v.title}
+                  style={{
+                    width: "100%",
+                    aspectRatio: "9 / 16",
+                    borderRadius: 12,
+                    background: "#000",
+                    objectFit: "cover",
+                  }}
+                />
+                <span style={{ fontSize: 14, fontWeight: 600 }}>{v.title}</span>
               </li>
             ))}
           </ul>

@@ -178,6 +178,11 @@ async def run_once(storage: PrivateStorage | None = None) -> dict[str, int]:
     async def trainer_documents() -> int:
         return await purge_trainer_documents(storage)
 
+    async def shorts_raw() -> int:
+        from src.database.db_services import shorts as shorts_db
+
+        return await shorts_db.expire_raw(storage)
+
     return await _run(
         {
             "refresh_tokens": token_db.purge_expired,
@@ -189,5 +194,6 @@ async def run_once(storage: PrivateStorage | None = None) -> dict[str, int]:
             "trial_notices": notify_trials_ending,
             "paid_notices": notify_paid_ending,
             "trainer_documents": trainer_documents,
+            "shorts_raw_videos": shorts_raw,
         }
     )
