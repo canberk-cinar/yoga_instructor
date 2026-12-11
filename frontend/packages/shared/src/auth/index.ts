@@ -107,8 +107,9 @@ export class Session {
         return request;
       },
       async onResponse({ request, response }) {
-        const url = new URL(request.url);
-        if (response.status !== 401 || url.pathname.startsWith(AUTH_PATH) || !access()) return response;
+        // A plain string check: React Native's URL polyfill has no `pathname`.
+        const isAuthCall = request.url.replace(/^[a-z]+:\/\/[^/]+/i, "").startsWith(AUTH_PATH);
+        if (response.status !== 401 || isAuthCall || !access()) return response;
         if (!(await refresh())) return response;
         const retry = request.clone();
         retry.headers.set("Authorization", `Bearer ${access()}`);

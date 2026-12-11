@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Forma",
+    "slug": "forma",
+    "scheme": "forma",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F6F6F3",
+    "ios": { "bundleIdentifier": "app.forma.mobile", "supportsTablet": true },
+    "android": { "package": "app.forma.mobile", "edgeToEdgeEnabled": true },
+    "web": { "bundler": "metro", "output": "single" },
+    "plugins": ["expo-router", "expo-secure-store", "expo-font"],
+    "experiments": { "typedRoutes": false }
+  }
+}

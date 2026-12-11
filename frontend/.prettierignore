@@ -8,3 +8,7 @@ test-results
 **/src/styles/tokens.css
 dist-e2e
 playwright-report-full
+.expo
+dist-android
+dist-web
+expo-env.d.ts

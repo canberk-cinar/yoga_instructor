@@ -51,6 +51,9 @@ jobs:
       - name: Bundle budget
         run: npm run check:bundle -w @forma/web
 
+      - name: Mobile bundle (Android, Metro)
+        run: npm run export:android -w @forma/mobile
+
       - name: Browser tests (desktop + phone, light + dark, axe)
         run: |
           npx playwright install --with-deps chromium

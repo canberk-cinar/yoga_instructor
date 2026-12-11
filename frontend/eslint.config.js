@@ -7,6 +7,9 @@ export default tseslint.config(
   {
     ignores: [
       "**/dist",
+      "**/dist-android",
+      "**/dist-web",
+      "**/.expo",
       "**/dist-e2e",
       "**/coverage",
       "**/node_modules",
