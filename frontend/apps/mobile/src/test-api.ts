@@ -1,6 +1,7 @@
 /**
  * A tiny fake backend for screen tests: routes are "METHOD /path" → handler(body) → [status, json].
  * openapi-fetch hands fetch a Request; the session's refresh call passes a URL string.
+ * A multipart upload arrives as `{ field: value }`.
  */
 export type Handler = (body: unknown) => [number, unknown?];
 
@@ -8,6 +9,14 @@ export interface Call {
   method: string;
   path: string;
   body: unknown;
+}
+
+/** The text of a multipart body as `{ field: value }`; a file shows up as "[object Object]". */
+function multipart(raw: string): Record<string, string> {
+  const fields: Record<string, string> = {};
+  for (const [, name, value] of raw.matchAll(/name="([^"]+)"[^\n]*\r?\n\r?\n(.*?)\r?\n--/gs))
+    fields[name!] = value!;
+  return fields;
 }
 
 export function fakeApi(routes: Record<string, Handler>) {
@@ -18,7 +27,7 @@ export function fakeApi(routes: Record<string, Handler>) {
     const method = req ? req.method : (init?.method ?? "GET");
     const raw = req ? await req.text() : ((init?.body as string | undefined) ?? "");
     const path = url.replace(/^[a-z]+:\/\/[^/]+/i, "").split("?")[0]!;
-    const body = raw ? JSON.parse(raw) : null;
+    const body = !raw ? null : raw.startsWith("--") ? multipart(raw) : JSON.parse(raw);
     calls.push({ method, path, body });
     const handler = routes[`${method} ${path}`];
     const [status, json] = handler ? handler(body) : [404, { detail: "Not Found" }];

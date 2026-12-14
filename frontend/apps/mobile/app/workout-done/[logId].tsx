@@ -210,11 +210,7 @@ function WorkoutDone() {
           {t.training.painWarning}
         </Text>
       </Card>
-      <Button
-        label={t.training.toProgress}
-        variant="secondary"
-        onPress={() => router.push({ pathname: "/soon", params: { title: t.mobile.progressCard } })}
-      />
+      <Button label={t.training.toProgress} variant="secondary" onPress={() => router.push("/progress")} />
       <Button label={t.training.toToday} onPress={() => router.navigate("/")} />
     </>,
   );

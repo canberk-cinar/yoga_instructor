@@ -154,7 +154,7 @@ export default function Today() {
       )}
 
       <Pressable
-        onPress={() => router.push({ pathname: "/soon", params: { title: t.mobile.progressCard } })}
+        onPress={() => router.push("/progress")}
         accessibilityRole="button"
         style={[styles.link, { backgroundColor: c.card, borderColor: c.line, borderWidth: 1 }]}
       >

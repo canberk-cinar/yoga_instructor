@@ -42,6 +42,16 @@ export const en: Messages = {
     soon: "This screen is coming soon.",
   },
   mobile: {
+    weeklyVolume: "Weekly volume",
+    tonnes: "tonnes",
+    deleteLast: "Delete the last entry",
+    tabWeekShort: "Weekly",
+    addToday: "Today's measurement",
+    deleteEntry: "Delete {what}?",
+    takePhoto: "Take a photo",
+    pickPhoto: "Choose from gallery",
+    cameraDenied:
+      "Camera access was not allowed. Allow it in the phone's settings, or choose from the gallery.",
     legendNames: "Upper body|Lower body|Full body|Mobility|Cardio",
     progressCard: "Progress and records",
     progressCardSub: "Weekly report, measurements and personal records",

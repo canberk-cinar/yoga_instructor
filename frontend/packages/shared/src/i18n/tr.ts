@@ -40,6 +40,16 @@ export const tr = {
     soon: "Bu ekran yakında burada olacak.",
   },
   mobile: {
+    weeklyVolume: "Haftalık hacim",
+    tonnes: "ton",
+    deleteLast: "Son ölçümü sil",
+    tabWeekShort: "Haftalık",
+    addToday: "Bugünkü ölçüm",
+    deleteEntry: "{what} silinsin mi?",
+    takePhoto: "Kamerayla çek",
+    pickPhoto: "Galeriden seç",
+    cameraDenied:
+      "Kamera izni verilmedi. Telefonun ayarlarından izin verebilir ya da galeriden seçebilirsin.",
     legendNames: "Üst vücut|Alt vücut|Tam vücut|Mobilite|Kardiyo",
     progressCard: "İlerleme ve rekorlar",
     progressCardSub: "Haftalık rapor, ölçüler ve kişisel rekorlar",

@@ -99,11 +99,14 @@ export class Session {
     const headers = () => this.headers;
     const refresh = () => this.refresh();
     const doFetch = this.opts.fetch ?? ((r: Request) => globalThis.fetch(r));
+    // Sending a request consumes its body, so the copy for the retry has to be taken before.
+    const spares = new WeakMap<Request, Request>();
     return {
       onRequest({ request }) {
         const token = access();
         if (token) request.headers.set("Authorization", `Bearer ${token}`);
         for (const [k, v] of Object.entries(headers())) request.headers.set(k, v);
+        if (token) spares.set(request, request.clone());
         return request;
       },
       async onResponse({ request, response }) {
@@ -111,7 +114,7 @@ export class Session {
         const isAuthCall = request.url.replace(/^[a-z]+:\/\/[^/]+/i, "").startsWith(AUTH_PATH);
         if (response.status !== 401 || isAuthCall || !access()) return response;
         if (!(await refresh())) return response;
-        const retry = request.clone();
+        const retry = spares.get(request) ?? request.clone();
         retry.headers.set("Authorization", `Bearer ${access()}`);
         return doFetch(retry);
       },

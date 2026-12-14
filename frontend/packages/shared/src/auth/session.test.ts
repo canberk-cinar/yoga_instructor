@@ -42,6 +42,31 @@ describe("Session", () => {
     expect(session.accessToken).toBe("new");
   });
 
+  it("retries a request with a body after the first send consumed it", async () => {
+    const bodies: string[] = [];
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      if (!(input instanceof Request)) return json({ access_token: "new", expires_in: 900 });
+      bodies.push(await input.text());
+      return input.headers.get("Authorization") === "Bearer new"
+        ? json({ user_id: "u1" })
+        : json({ detail: "Not authenticated" }, 401);
+    });
+    const session = new Session({
+      baseUrl: "http://api",
+      store: cookieStore,
+      transport: "cookie",
+      fetch: fetchMock as typeof fetch,
+    });
+    await session.accept({ access_token: "old", expires_in: 900 });
+    const api = createApi({
+      baseUrl: "http://api",
+      middleware: session.middleware(),
+      fetch: fetchMock as typeof fetch,
+    });
+    await unwrap(api.PATCH("/api/v1/me/profile", { body: { city: "Ankara" } }));
+    expect(bodies).toEqual(['{"city":"Ankara"}', '{"city":"Ankara"}']);
+  });
+
   it("a failed refresh signs out locally", async () => {
     const onSignedOut = vi.fn();
     const fetchMock = vi.fn(async () => json({ detail: "Invalid or expired token" }, 401));

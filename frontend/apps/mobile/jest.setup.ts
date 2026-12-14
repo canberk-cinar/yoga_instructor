@@ -18,6 +18,14 @@ jest.mock("@expo-google-fonts/inter", () => ({
   Inter_600SemiBold: 3,
 }));
 
+// The camera and gallery are native: each test says what the picker returns.
+jest.mock("expo-image-picker", () => ({
+  UIImagePickerPreferredAssetRepresentationMode: { Compatible: "compatible" },
+  requestCameraPermissionsAsync: jest.fn(async () => ({ granted: true })),
+  launchCameraAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));
+
 // Sharing / file system are native; the data export test checks the call only.
 jest.mock("expo-sharing", () => ({ shareAsync: jest.fn(async () => undefined) }));
 jest.mock("expo-file-system", () => {
