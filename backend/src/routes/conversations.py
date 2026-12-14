@@ -6,11 +6,12 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, BackgroundTasks, Query, status
 
+from src import push_dispatch
 from src.auth.dependencies import CurrentUser
 from src.database.db_services import messaging as messaging_db
-from src.routes.deps import DbDep, rate_limit
+from src.routes.deps import DbDep, PushDep, rate_limit
 from src.schemas.notification import UnreadOut
 from src.schemas.trainer import ConversationOut, MessageIn, MessageOut, StartConversationIn
 
@@ -68,9 +69,21 @@ async def read_messages(
     status_code=status.HTTP_201_CREATED,
     dependencies=[rate_limit("message", "30/minute")],
 )
-async def send(user: CurrentUser, db: DbDep, conversation_id: uuid.UUID, req: MessageIn) -> MessageOut:
+async def send(
+    user: CurrentUser,
+    db: DbDep,
+    push: PushDep,
+    tasks: BackgroundTasks,
+    conversation_id: uuid.UUID,
+    req: MessageIn,
+) -> MessageOut:
     conv, role = await messaging_db.get_for(db, user.user_id, conversation_id)
+    # One push per unread run: ten quick messages ring the phone once.
+    first_unread = messaging_db.caught_up(conv, "trainer" if role == "member" else "member")
+    recipient = conv.trainer_id if role == "member" else conv.member_id
     m = await messaging_db.send(db, conv, user.user_id, role, req.body)
+    if push is not None and first_unread:
+        tasks.add_task(push_dispatch.new_message, push, recipient, conv.conversation_id)
     return MessageOut(message_id=m.message_id, mine=True, body=m.body, created_at=m.created_at)
 
 

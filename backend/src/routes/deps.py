@@ -24,6 +24,7 @@ from src.services.entitlements import Entitlements, entitlements
 from src.services.glossary.bridge import QueryBridge
 from src.services.mail import Mailer
 from src.services.payments import PaymentProvider
+from src.services.push import PushSender
 from src.services.rate_limit import Limit, bucket_for
 from src.services.storage import PrivateStorage
 from src.shared.errors import ForbiddenError
@@ -99,6 +100,13 @@ async def member_entitlements(db: AsyncSession, user_id) -> Entitlements:
         plan_features=await admin_db.plan_features(db, plan or "free"),
         overrides=await admin_db.overrides(db, user_id),
     )
+
+
+def get_push(request: Request) -> PushSender | None:
+    return getattr(request.app.state, "push", None)
+
+
+PushDep = Annotated[PushSender | None, Depends(get_push)]
 
 
 def rate_limit(name: str, spec: str):

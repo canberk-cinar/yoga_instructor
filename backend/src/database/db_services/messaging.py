@@ -58,6 +58,11 @@ def _read_at(conv: Conversation, role: str) -> datetime | None:
     return conv.member_read_at if role == "member" else conv.trainer_read_at
 
 
+def caught_up(conv: Conversation, role: str) -> bool:
+    """Has this side read everything written so far?"""
+    return conv.last_message_at is None or conv.last_message_at <= (_read_at(conv, role) or EPOCH)
+
+
 async def summaries(db: AsyncSession, user_id: uuid.UUID) -> list[Summary]:
     convs = (
         await db.scalars(

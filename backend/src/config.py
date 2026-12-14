@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     ffmpeg_path: str = "ffmpeg"
     ffprobe_path: str = "ffprobe"
     shorts_font_path: str | None = None  # drawtext font; a DejaVu Bold is searched when empty
+    # Push notifications to the phones (M5). "expo" sends through Expo's push service (which hands over
+    # to Apple / Google); "log" prints instead (dev); "off" sends nothing.
+    push_backend: Literal["off", "log", "expo"] = "off"
+    expo_access_token: SecretStr | None = None  # only if "enhanced push security" is on in Expo
+    push_interval_seconds: float = 10
     # Trainer applications (W6a): ID images and certificates are encrypted at rest with this key
     # (Fernet: 32 url-safe base64 bytes). Required in prod; dev/test derive one from the JWT secret.
     document_encryption_key: SecretStr | None = None

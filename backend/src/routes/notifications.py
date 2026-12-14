@@ -5,12 +5,15 @@ from __future__ import annotations
 import uuid
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Query, Request, status
 
 from src.auth.dependencies import CurrentUser
+from src.auth.jwt import access_session_id
 from src.database.db_services import notifications as notification_db
-from src.routes.deps import DbDep
-from src.schemas.notification import NotificationOut, UnreadOut
+from src.database.db_services import push as push_db
+from src.routes.deps import DbDep, rate_limit
+from src.schemas.notification import DeviceIn, DeviceRemoveIn, NotificationOut, UnreadOut
+from src.shared.errors import InvalidRequestError
 
 router = APIRouter(prefix="/api/v1/notifications", tags=["notifications"])
 
@@ -43,3 +46,17 @@ async def mark_read(user: CurrentUser, db: DbDep, notification_id: uuid.UUID) ->
 async def mark_all_read(user: CurrentUser, db: DbDep) -> UnreadOut:
     await notification_db.mark_all_read(db, user.user_id)
     return UnreadOut(unread=0)
+
+
+@router.post("/devices", status_code=status.HTTP_204_NO_CONTENT, dependencies=[rate_limit("device", "20/hour")])
+async def register_device(request: Request, user: CurrentUser, db: DbDep, req: DeviceIn) -> None:
+    """The phone's push token. It lasts as long as this login does."""
+    session_id = access_session_id(request.headers.get("authorization", "")[7:])
+    if session_id is None:
+        raise InvalidRequestError("Sign in again to turn on push notifications")
+    await push_db.register(db, user.user_id, session_id, req.token, req.platform)
+
+
+@router.post("/devices/remove", status_code=status.HTTP_204_NO_CONTENT)
+async def remove_device(user: CurrentUser, db: DbDep, req: DeviceRemoveIn) -> None:
+    await push_db.unregister(db, user.user_id, req.token)

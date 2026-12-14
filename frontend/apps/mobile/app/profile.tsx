@@ -153,7 +153,8 @@ function ProfileScreen() {
 
         <MenuList
           items={[
-            { label: t.mobile.menuNotifications, onPress: soon(t.mobile.menuNotifications) },
+            { label: t.mobile.menuNotifications, onPress: () => router.push("/notifications") },
+            { label: t.inbox.tabMsgs, onPress: () => router.push("/messages") },
             { label: t.mobile.menuSettings, onPress: () => router.push("/settings") },
             { label: t.mobile.menuSubscription, onPress: soon(t.mobile.menuSubscription) },
             { label: t.mobile.menuHelp, onPress: soon(t.mobile.menuHelp) },

@@ -40,6 +40,12 @@ export const tr = {
     soon: "Bu ekran yakında burada olacak.",
   },
   mobile: {
+    pushTitle: "Anlık bildirimler",
+    pushBody:
+      "Mesaj, randevu ve program haberleri telefonuna gelsin. Kilit ekranında sağlık bilgisi ya da mesaj içeriği görünmez.",
+    pushDenied: "Bildirim izni kapalı. Telefonun ayarlarından Forma'ya izin verebilirsin.",
+    pushEnable: "Bildirimleri aç",
+    pushFailed: "Bildirimler açılamadı. Biraz sonra tekrar dene.",
     weeklyVolume: "Haftalık hacim",
     tonnes: "ton",
     deleteLast: "Son ölçümü sil",

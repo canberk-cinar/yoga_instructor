@@ -42,6 +42,12 @@ export const en: Messages = {
     soon: "This screen is coming soon.",
   },
   mobile: {
+    pushTitle: "Push notifications",
+    pushBody:
+      "Get messages, bookings and program news on your phone. The lock screen never shows health details or message text.",
+    pushDenied: "Notifications are off. Allow them for Forma in your phone's settings.",
+    pushEnable: "Turn on notifications",
+    pushFailed: "Notifications could not be turned on. Try again shortly.",
     weeklyVolume: "Weekly volume",
     tonnes: "tonnes",
     deleteLast: "Delete the last entry",

@@ -129,3 +129,8 @@ def seat_released(title: str, at: datetime) -> dict[str, str]:
     return {"type": "group", "title": f"Yerin bırakıldı · {title}",
             "body": f"{_when(at)} dersi için ödeme 2 saat öncesine kadar yapılmadığından yer başkasına açıldı.",
             "link": "/live"}  # fmt: skip
+
+
+def message_push(conversation_id: object) -> dict[str, str]:
+    """Push only (messages have their own unread list): no text and no name on the lock screen."""
+    return {"title": "Yeni mesajın var", "body": "Okumak için Forma'yı aç.", "link": f"/messages/{conversation_id}"}

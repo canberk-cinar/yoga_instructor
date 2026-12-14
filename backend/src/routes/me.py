@@ -15,6 +15,7 @@ from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
 from src.database.db_services import messaging as messaging_db
 from src.database.db_services import profile as profile_db
+from src.database.db_services import push as push_db
 from src.database.db_services import refresh_token as token_db
 from src.database.db_services import trainer as trainer_db
 from src.database.db_services import user as user_db
@@ -159,6 +160,10 @@ async def export_my_data(user: CurrentUser, db: DbDep) -> dict[str, Any]:
             for r in await token_db.active_sessions(db, user.user_id)
         ],
         "messages": await messaging_db.export_for(db, user.user_id),
+        "push_devices": [
+            {"platform": d.platform, "added_at": d.created_at.isoformat()}
+            for d in await push_db.devices_of(db, user.user_id)
+        ],
         "bookings": [
             {
                 "as": role,

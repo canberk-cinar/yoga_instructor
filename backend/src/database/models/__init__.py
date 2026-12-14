@@ -25,7 +25,7 @@ from src.database.models.group_class import Enrollment, GroupClass
 from src.database.models.lesson_plan import LessonPlan, SavedAnimation
 from src.database.models.messaging import Conversation, Message
 from src.database.models.monitoring import Feedback, TurnEvent
-from src.database.models.notification import Notification
+from src.database.models.notification import DeviceToken, Notification
 from src.database.models.payment import PaymentOrder, PaymentRefund
 from src.database.models.privacy import ChatThread, Condition, Consent
 from src.database.models.progress import BodyMetric, ProgressPhoto
@@ -58,6 +58,7 @@ __all__ = [
     "Consent",
     "ContraindicationRule",
     "Conversation",
+    "DeviceToken",
     "DocStatus",
     "Document",
     "Earning",

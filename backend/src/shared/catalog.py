@@ -384,6 +384,28 @@ DEFAULT_NOTIFICATIONS: Final = {
     for channel in NOTIFICATION_CHANNELS
 }
 
+# Which switch of the settings screen governs each notification type; None = always sent (security).
+PUSH_TOPIC: Final[dict[str, str | None]] = {
+    "advice": "advice",
+    "message": "advice",  # a trainer or student wrote
+    "booking": "book",
+    "wait": "book",
+    "group": "book",
+    "remind": "remind",
+    "coach": "coach",
+    "pay": "pay",
+    "consent": None,
+    "system": None,
+}
+
+
+def wants_push(switches: dict[str, bool], kind: str) -> bool:
+    topic = PUSH_TOPIC.get(kind)
+    if topic is None or (topic, "push") in LOCKED_NOTIFICATIONS:
+        return True
+    key = f"{topic}|push"
+    return switches.get(key, DEFAULT_NOTIFICATIONS[key])
+
 
 def catalog() -> dict[str, Any]:
     """Everything the clients render as choices, in one response."""

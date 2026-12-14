@@ -13,6 +13,7 @@ import { Screen } from "../../src/components/Surface";
 import { Text } from "../../src/components/Text";
 import { greetingKey, useAuth, useT } from "../../src/lib/auth";
 import { coachName, dayColors, useToday, useWriteProgram } from "../../src/lib/training";
+import { useUnread } from "../../src/lib/inbox";
 import { color, fontFor, radius, useTheme } from "../../src/theme";
 
 const WHITE = "#FFFFFF";
@@ -27,6 +28,7 @@ export default function Today() {
   const { me } = useAuth();
   const today = useToday();
   const write = useWriteProgram();
+  const unread = useUnread().data ?? 0;
   const now = new Date();
   const locale = me?.profile.locale === "en" ? "en-GB" : "tr-TR";
   const name = me?.user.display_name?.split(" ")[0] ?? "";
@@ -46,12 +48,13 @@ export default function Today() {
         </Text>
       </View>
       <Pressable
-        onPress={() => router.push({ pathname: "/soon", params: { title: t.nav.notifications } })}
+        onPress={() => router.push("/notifications")}
         accessibilityRole="button"
-        accessibilityLabel={t.nav.notifications}
+        accessibilityLabel={unread ? fill(t.inbox.navUnread, { n: unread }) : t.nav.notifications}
         style={[styles.bell, { backgroundColor: c.card, borderColor: c.line }]}
       >
         <Icon name="bell" size={20} color={c.text} strokeWidth={1.9} />
+        {unread ? <View style={[styles.badge, { backgroundColor: c.brand }]} /> : null}
       </Pressable>
       <Avatar />
     </View>
@@ -285,6 +288,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   strong: { fontFamily: fontFor[600] },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  badge: { position: "absolute", top: 9, right: 9, width: 10, height: 10, borderRadius: 999 },
   bell: {
     width: 44,
     height: 44,

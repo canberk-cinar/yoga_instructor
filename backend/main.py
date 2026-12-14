@@ -21,6 +21,7 @@ import anyio.to_thread
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from src import push_dispatch
 from src.config import Settings, get_settings
 from src.database.db import SessionLocal, dispose_engine
 from src.database.db_services import housekeeping as housekeeping_db
@@ -67,6 +68,7 @@ from src.routes.errors import register_exception_handlers
 from src.services import crypto
 from src.services.mail import build_mailer
 from src.services.payments import PaymentProvider, build_provider
+from src.services.push import PushSender, build_push_sender
 from src.services.storage import LocalStorage, PrivateStorage
 from src.shared.constants import LEVELS
 
@@ -167,6 +169,16 @@ async def _shorts_loop(interval_seconds: float, storage: PrivateStorage, workdir
         await anyio.sleep(interval_seconds)
 
 
+async def _push_loop(interval_seconds: float, sender: PushSender) -> None:
+    """New notifications go to the phones within a few seconds."""
+    while True:
+        try:
+            await push_dispatch.run_once(sender)
+        except Exception:
+            log.exception("Push job failed")
+        await anyio.sleep(interval_seconds)
+
+
 async def _stop_task(task: asyncio.Task) -> None:
     task.cancel()
     await asyncio.gather(
@@ -223,6 +235,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     app.state.embedder = app.state.bridge = app.state.llm = app.state.agent = None
     app.state.mailer = build_mailer(settings)
+    app.state.push = build_push_sender(settings)  # None = push off
     app.state.storage = LocalStorage(settings.private_storage_dir)
     crypto.check_ready()  # prod refuses to start without the document key
     app.state.payments = build_provider(settings)  # prod refuses the fake provider
@@ -256,6 +269,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 )
             )
             stack.push_async_callback(_stop_task, shorts_jobs)
+            if app.state.push is not None:
+                push_jobs = asyncio.create_task(_push_loop(settings.push_interval_seconds, app.state.push))
+                stack.push_async_callback(_stop_task, push_jobs)
         log.info("Application started", extra={"env": settings.env})
         yield
     finally:

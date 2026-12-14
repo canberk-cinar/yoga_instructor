@@ -1,6 +1,6 @@
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, useFonts } from "@expo-google-fonts/inter";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { Stack } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -8,6 +8,9 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StateScreen } from "../src/components/StateScreen";
 import { makeQueryClient } from "../src/lib/api";
 import { AuthProvider, useAuth } from "../src/lib/auth";
+import { useRefreshInbox } from "../src/lib/inbox";
+import { screenFor } from "../src/lib/links";
+import { listenPush, syncPush } from "../src/lib/push";
 import { type ThemePreference, ThemeProvider, useTheme } from "../src/theme";
 
 export default function RootLayout() {
@@ -35,6 +38,18 @@ function Shell() {
     // The account's theme setting (web and phone share it) overrides the phone's.
     setPreference(theme === "light" || theme === "dark" ? (theme as ThemePreference) : "system");
   }, [theme, setPreference]);
+  const router = useRouter();
+  const refreshInbox = useRefreshInbox();
+  const userId = me?.user.user_id;
+  useEffect(() => {
+    // Push waits for a signed-in account: the token belongs to that session.
+    if (!userId) return;
+    void syncPush();
+    return listenPush(
+      (data, title) => router.push(screenFor((data as { link?: unknown } | null)?.link, title)),
+      () => void refreshInbox(),
+    );
+  }, [userId, router, refreshInbox]);
   return (
     <>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />

@@ -31,7 +31,8 @@
           "cameraPermission": "İlerleme fotoğrafı çekmek için kameraya erişmemiz gerekiyor.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-notifications"
     ],
     "experiments": {
       "typedRoutes": false
