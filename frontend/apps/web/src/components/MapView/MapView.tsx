@@ -1,5 +1,6 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
+import { type Bbox, OSM_STYLE } from "@forma/shared/domain";
 import maplibregl, { type Map as MlMap, type Marker } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 
@@ -9,23 +10,9 @@ export interface MapPoint {
   lat: number;
   lon: number;
 }
-export type Bbox = [south: number, west: number, north: number, east: number];
+export type { Bbox };
 
-/** OpenStreetMap raster tiles. Fine for development; production needs a tile provider (the public
- * tile server's usage policy does not cover app traffic). */
-const STYLE: maplibregl.StyleSpecification = {
-  version: 8,
-  sources: {
-    osm: {
-      type: "raster",
-      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-      tileSize: 256,
-      maxzoom: 19,
-      attribution: "© OpenStreetMap katkıcıları",
-    },
-  },
-  layers: [{ id: "osm", type: "raster", source: "osm" }],
-};
+const STYLE: maplibregl.StyleSpecification = OSM_STYLE;
 
 /** Design: WebMap. Markers are real buttons (keyboard + screen reader); the list beside the map
  * offers the same choices. Default export: loaded lazily, only on Explore. */

@@ -55,3 +55,13 @@ jest.mock("expo-notifications", () => ({
   addNotificationResponseReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
   addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
+
+// The map is native: a stand-in that renders its markers and lets a test move it.
+jest.mock("@maplibre/maplibre-react-native", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    Map: (props: object) => <View testID="map" {...props} />,
+    Camera: () => null,
+    Marker: ({ children }: { children: unknown }) => children,
+  };
+});

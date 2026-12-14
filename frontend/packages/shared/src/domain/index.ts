@@ -112,3 +112,40 @@ export function doseText(
   const base = fillT(t.sets, { sets: item.sets, dose });
   return item.zone ? `${base} · ${fillT(t.zone, { n: item.zone })}` : base;
 }
+
+/** "yoga:vinyasa" → "Yoga · Vinyasa", "kuvvet" → "Kuvvet" (falls back to the slug). */
+export function branchLabel(catalog: Catalog | undefined, slug: string): string {
+  const [b, v] = slug.split(":");
+  const branch = catalog?.branches.find((x) => x.slug === b);
+  if (!branch) return slug;
+  const variant = v ? branch.variants.find((x) => x.slug === v) : undefined;
+  return variant ? `${branch.tr} · ${variant.tr}` : branch.tr;
+}
+
+/** Map area as the API takes it. */
+export type Bbox = [south: number, west: number, north: number, east: number];
+export const MAP_START: Bbox = [40.975, 29.0, 41.005, 29.06]; // Kadıköy
+export const MAP_CENTER: [lon: number, lat: number] = [29.03, 40.99];
+
+/** OpenStreetMap raster tiles. Fine for development; production needs a tile provider (the public
+ * tile server's usage policy does not cover app traffic). */
+export const OSM_STYLE = {
+  version: 8 as const,
+  sources: {
+    osm: {
+      type: "raster" as const,
+      tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+      tileSize: 256,
+      maxzoom: 19,
+      attribution: "© OpenStreetMap katkıcıları",
+    },
+  },
+  layers: [{ id: "osm", type: "raster" as const, source: "osm" }],
+};
+
+/** Keeps a map request within the API's limit (one degree per side), around the same centre. */
+export function clampBbox([s, w, n, e]: Bbox): Bbox {
+  const cy = (s + n) / 2;
+  const cx = (w + e) / 2;
+  return [Math.max(s, cy - 0.49), Math.max(w, cx - 0.49), Math.min(n, cy + 0.49), Math.min(e, cx + 0.49)];
+}

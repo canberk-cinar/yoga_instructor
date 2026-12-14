@@ -32,7 +32,9 @@
           "microphonePermission": false
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      "@maplibre/maplibre-react-native",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": false

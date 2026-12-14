@@ -42,6 +42,7 @@ export const en: Messages = {
     soon: "This screen is coming soon.",
   },
   mobile: {
+    mapUnavailable: "The map cannot be shown in this build; gyms are listed below.",
     pushTitle: "Push notifications",
     pushBody:
       "Get messages, bookings and program news on your phone. The lock screen never shows health details or message text.",

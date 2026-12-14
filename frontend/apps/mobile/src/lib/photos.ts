@@ -66,7 +66,7 @@ export async function uploadPhoto(photo: Picked, pose: "front" | "side" | "back"
   );
 }
 
-function base64(buffer: ArrayBuffer): string {
+export function base64(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
   let text = "";
   for (let i = 0; i < bytes.length; i += 0x8000)

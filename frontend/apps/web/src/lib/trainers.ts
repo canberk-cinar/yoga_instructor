@@ -1,13 +1,4 @@
-import type { Catalog } from "@forma/shared/domain";
-
-/** "yoga:vinyasa" → "Yoga · Vinyasa", "kuvvet" → "Kuvvet" (falls back to the slug). */
-export function branchLabel(catalog: Catalog | undefined, slug: string): string {
-  const [b, v] = slug.split(":");
-  const branch = catalog?.branches.find((x) => x.slug === b);
-  if (!branch) return slug;
-  const variant = v ? branch.variants.find((x) => x.slug === v) : undefined;
-  return variant ? `${branch.tr} · ${variant.tr}` : branch.tr;
-}
+export { branchLabel } from "@forma/shared/domain";
 
 /** Valid Turkish national ID (the same checksum the server applies). */
 export function validNationalId(v: string): boolean {

@@ -40,6 +40,7 @@ export const tr = {
     soon: "Bu ekran yakında burada olacak.",
   },
   mobile: {
+    mapUnavailable: "Harita bu sürümde gösterilemiyor; salonlar aşağıda listeleniyor.",
     pushTitle: "Anlık bildirimler",
     pushBody:
       "Mesaj, randevu ve program haberleri telefonuna gelsin. Kilit ekranında sağlık bilgisi ya da mesaj içeriği görünmez.",

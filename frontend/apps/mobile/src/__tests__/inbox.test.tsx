@@ -172,7 +172,8 @@ describe("Inbox", () => {
   it("follows only known links", () => {
     expect(screenFor("/program", "x")).toBe("/program");
     expect(screenFor("/settings/privacy", "x")).toBe("/settings/privacy");
-    expect(screenFor("/bookings", "Randevu")).toEqual({ pathname: "/soon", params: { title: "Randevu" } });
+    expect(screenFor("/bookings", "Randevu")).toBe("/bookings");
+    expect(screenFor("/trainer", "Talep")).toEqual({ pathname: "/soon", params: { title: "Talep" } });
     expect(screenFor("https://evil.example", "x")).toBe("/notifications");
     expect(screenFor("/messages/../login", "x")).toBe("/notifications");
     expect(screenFor(undefined, "x")).toBe("/notifications");

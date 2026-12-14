@@ -1,4 +1,5 @@
 import { unwrap } from "@forma/shared/api";
+import { clampBbox, MAP_CENTER, MAP_START } from "@forma/shared/domain";
 import { fill } from "@forma/shared/i18n";
 import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useCallback, useMemo, useState } from "react";
@@ -93,8 +94,6 @@ function TrainerList() {
 }
 
 const MapView = lazy(() => import("../../components/MapView/MapView"));
-const START: Bbox = [40.975, 29.0, 41.005, 29.06]; // Kadıköy
-const CENTER: [number, number] = [29.03, 40.99];
 
 /** Design: WebMap (gyms) + trainer list. */
 export function Explore() {
@@ -127,7 +126,7 @@ export function Explore() {
 
 function Gyms() {
   const t = useT();
-  const [bbox, setBbox] = useState<Bbox>(START);
+  const [bbox, setBbox] = useState<Bbox>(MAP_START);
   const [selected, setSelected] = useState<string | null>(null);
   const gyms = useQuery({
     queryKey: ["gyms", bbox.map((x) => x.toFixed(3)).join(",")],
@@ -142,13 +141,7 @@ function Gyms() {
     () => list.map((g) => ({ id: g.gym_id, name: g.name, lat: g.lat, lon: g.lon })),
     [list],
   );
-  const onMove = useCallback((b: Bbox) => {
-    // keep the request within the API's limit (one degree per side)
-    const [s, w, n, e] = b;
-    const cy = (s + n) / 2,
-      cx = (w + e) / 2;
-    setBbox([Math.max(s, cy - 0.49), Math.max(w, cx - 0.49), Math.min(n, cy + 0.49), Math.min(e, cx + 0.49)]);
-  }, []);
+  const onMove = useCallback((b: Bbox) => setBbox(clampBbox(b)), []);
   return (
     <div
       style={{
@@ -165,7 +158,7 @@ function Gyms() {
             selected={selected}
             onSelect={setSelected}
             onMove={onMove}
-            center={CENTER}
+            center={MAP_CENTER}
             label={t.booking.mapLabel}
           />
         </Suspense>
