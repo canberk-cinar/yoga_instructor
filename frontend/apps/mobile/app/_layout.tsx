@@ -32,7 +32,7 @@ export default function RootLayout() {
 
 function Shell() {
   const { scheme, c, setPreference } = useTheme();
-  const { status, me } = useAuth();
+  const { status, me, offline, reconnect } = useAuth();
   const theme = me?.profile.theme;
   useEffect(() => {
     // The account's theme setting (web and phone share it) overrides the phone's.
@@ -43,18 +43,20 @@ function Shell() {
   const userId = me?.user.user_id;
   useEffect(() => {
     // Push waits for a signed-in account: the token belongs to that session.
-    if (!userId) return;
+    if (!userId || offline) return;
     void syncPush();
     return listenPush(
       (data) => router.push(screenFor((data as { link?: unknown } | null)?.link)),
       () => void refreshInbox(),
     );
-  }, [userId, router, refreshInbox]);
+  }, [userId, offline, router, refreshInbox]);
   return (
     <>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       {status === "loading" ? (
         <StateScreen kind="loading" />
+      ) : status === "offline" ? (
+        <StateScreen kind="offline" onAction={() => void reconnect()} />
       ) : (
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.page } }} />
       )}

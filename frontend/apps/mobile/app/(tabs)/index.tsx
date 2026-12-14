@@ -7,6 +7,7 @@ import Svg, { Circle, G, Text as SvgText } from "react-native-svg";
 import { Button } from "../../src/components/Button";
 import { CoachMark } from "../../src/components/CoachMark";
 import { Icon } from "../../src/components/Icon";
+import { OfflineNotice } from "../../src/components/OfflineNotice";
 import { HomeHeader } from "../../src/components/HomeHeader";
 import { StateScreen } from "../../src/components/StateScreen";
 import { Screen } from "../../src/components/Surface";
@@ -39,10 +40,11 @@ export default function Today() {
         <StateScreen kind="loading" compact />
       </Screen>
     );
-  if (today.isError)
+  if (!today.data)
     return (
       <Screen>
         {header}
+        <OfflineNotice />
         <StateScreen kind="error" compact onAction={() => void today.refetch()} />
       </Screen>
     );
@@ -53,6 +55,7 @@ export default function Today() {
   return (
     <Screen>
       {header}
+      <OfflineNotice />
       {!d.has_program ? (
         <StateScreen
           kind="empty"

@@ -29,15 +29,30 @@ jest.mock("expo-image-picker", () => ({
 // Sharing / file system are native; the data export test checks the call only.
 jest.mock("expo-sharing", () => ({ shareAsync: jest.fn(async () => undefined) }));
 jest.mock("expo-file-system", () => {
+  const disk = new Map<string, string>();
   class File {
     uri: string;
-    exists = false;
     constructor(...parts: unknown[]) {
       this.uri = `file:///cache/${String(parts.at(-1))}`;
     }
-    create() {}
-    delete() {}
-    write() {}
+    get exists() {
+      return disk.has(this.uri);
+    }
+    create() {
+      disk.set(this.uri, "");
+    }
+    delete() {
+      disk.delete(this.uri);
+    }
+    write(text: string) {
+      disk.set(this.uri, text);
+    }
+    textSync() {
+      return disk.get(this.uri) ?? "";
+    }
+    static __reset() {
+      disk.clear();
+    }
     // Native network tasks: tests set the answers on the two mocks.
     createUploadTask(url: string, options: unknown) {
       return { uploadAsync: () => File.upload(url, options) };

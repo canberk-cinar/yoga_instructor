@@ -10,6 +10,8 @@ import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 
+import { clearOffline } from "./offline";
+
 export const REFRESH_KEY = "forma.refresh";
 
 /**
@@ -43,7 +45,10 @@ export const secureRefreshStore: RefreshStore = {
       });
     else await SecureStore.deleteItemAsync(REFRESH_KEY);
   },
-  clear: () => SecureStore.deleteItemAsync(REFRESH_KEY),
+  clear: () => {
+    clearOffline(); // every way of ending a session comes through here
+    return SecureStore.deleteItemAsync(REFRESH_KEY);
+  },
 };
 
 /** The browser preview (expo start --web) has no keystore: the session lasts until a reload. */
@@ -66,5 +71,9 @@ export const session = new Session({ baseUrl, store: refreshStore, transport: "b
 export const api = createApi({ baseUrl, middleware: session.middleware(), fetch: lazyFetch });
 
 export function makeQueryClient() {
-  return new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
+  const client = new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, retry: 1 } } });
+  // Kept for the whole run: offline they come from the saved copy and cannot be fetched again.
+  client.setQueryDefaults(["program"], { gcTime: Infinity });
+  client.setQueryDefaults(["today"], { gcTime: Infinity });
+  return client;
 }

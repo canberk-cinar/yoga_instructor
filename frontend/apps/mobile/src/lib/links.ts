@@ -20,3 +20,28 @@ export function screenFor(link: unknown): Href {
     return { pathname: "/open-trainer", params: { to: "shorts" } };
   return "/notifications";
 }
+
+/** Web routes whose screen has another path in the app. */
+const RENAMED: Record<string, string> = {
+  "/chat": "/coach",
+  "/consents/shorts": "/video-consents",
+  "/program/edit": "/program-chat",
+  "/program/equipment": "/equipment",
+  "/trainer": "/open-trainer",
+  "/trainer/apply": "/apply",
+  "/trainer/assistant": "/assistant",
+  "/trainer/groups": "/trainer-classes",
+  "/trainer/income": "/earnings",
+  "/trainer/library": "/lessons",
+  "/trainer/profile": "/open-trainer?to=portfolio",
+  "/trainer/studio": "/open-trainer?to=shorts",
+};
+
+/** `forma://x`, `https://host/x` or `/x`; anything not renamed is left for the router as it came. */
+export function fromWebLink(url: string): string {
+  const path = url.replace(/^forma:\/\/\/?/i, "/").replace(/^https?:\/\/[^/]+/i, "");
+  const [route = "", query] = path.split("?");
+  const target = RENAMED[route.replace(/(.)\/$/, "$1")];
+  if (!target) return url;
+  return query && !target.includes("?") ? `${target}?${query}` : target;
+}

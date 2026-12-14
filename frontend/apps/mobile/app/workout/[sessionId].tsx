@@ -11,6 +11,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Button } from "../../src/components/Button";
 import { CoachMark } from "../../src/components/CoachMark";
 import { Notice, Stepper } from "../../src/components/Form";
+import { OfflineNotice } from "../../src/components/OfflineNotice";
 import { Icon } from "../../src/components/Icon";
 import { RequireAccount } from "../../src/components/RequireAccount";
 import { StateScreen } from "../../src/components/StateScreen";
@@ -60,7 +61,7 @@ function Workout() {
         <StateScreen kind="loading" compact />
       </Screen>
     );
-  if (program.isError || !session)
+  if (!session)
     return (
       <Screen>
         <StateScreen kind="error" compact onAction={() => void program.refetch()} />
@@ -124,6 +125,7 @@ function Workout() {
 
   return (
     <Screen edges={["top", "bottom"]}>
+      <OfflineNotice />
       <View style={styles.row}>
         <Pressable
           onPress={() => router.back()}

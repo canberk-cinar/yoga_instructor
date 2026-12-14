@@ -3,17 +3,22 @@
  *
  * Boot: one refresh call with the token from the keystore. Success → load /me; failure → the
  * welcome screen. A refresh the server rejects clears the stored token (Session.signOutLocally).
+ * With the token still there but no server, the app opens offline on the saved copy and retries.
  * The mode is remembered on the device (not a secret, but the keystore is the one store we have).
  */
 import { ApiError, type Schemas, unwrap } from "@forma/shared/api";
 import type { Me } from "@forma/shared/domain";
 import { defaultLocale, type Locale, type Messages, messages } from "@forma/shared/i18n";
 import * as SecureStore from "expo-secure-store";
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { AppState } from "react-native";
 
 import { api, refreshStore, session } from "./api";
+import { loadOffline, offlineQueries, saveAccount } from "./offline";
 
-export type Status = "loading" | "anonymous" | "ready";
+/** "offline": signed in, but no server and no saved copy to show. */
+export type Status = "loading" | "anonymous" | "offline" | "ready";
 export type Mode = "member" | "trainer";
 export type RegisterBody = Schemas["RegisterIn"];
 
@@ -25,6 +30,10 @@ interface AuthValue {
   mode: Mode;
   /** Trainer mode exists only for approved trainers. */
   canTrain: boolean;
+  /** No server: screens show the saved copy. */
+  offline: boolean;
+  /** Tries the server again; also runs by itself while offline. */
+  reconnect: () => Promise<void>;
   setMode: (m: Mode) => void;
   /** Replace the cached account (after PATCH /me/profile and similar). */
   setMe: (me: Me) => void;
@@ -40,6 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("loading");
   const [me, setMeState] = useState<Me | null>(null);
   const [mode, setModeState] = useState<Mode>("member");
+  const [offline, setOffline] = useState(false);
+  const qc = useQueryClient();
 
   const setMe = useCallback((next: Me) => {
     setMeState(next);
@@ -54,10 +65,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const reload = useCallback(async () => {
     try {
       const next = await unwrap(api.GET("/api/v1/me"));
+      saveAccount(next);
       setMe(next);
       return next;
     } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
+      // A 401 without a token only means "not signed in again yet" (back from offline).
+      const rejected = e instanceof ApiError && e.status === 401;
+      if (rejected && (session.accessToken || !(await refreshStore.load()))) {
         await session.signOutLocally();
         setMeState(null);
         setStatus("anonymous");
@@ -67,20 +81,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [setMe]);
 
+  const goOffline = useCallback(() => {
+    setOffline(true);
+    const saved = loadOffline();
+    if (!saved) return setStatus("offline");
+    for (const [key, data] of offlineQueries(saved)) qc.setQueryData(key, data);
+    setMe(saved.me);
+  }, [qc, setMe]);
+
   useEffect(() => {
     let cancelled = false;
     void (async () => {
       const saved = await SecureStore.getItemAsync(MODE_KEY).catch(() => null);
       if (!cancelled && saved === "trainer") setModeState("trainer");
       const ok = await session.refresh();
+      // A token that survived a failed refresh means the server was not reached.
+      const kept = ok || Boolean(await refreshStore.load());
       if (cancelled) return;
-      if (!ok) return setStatus("anonymous");
-      await reload().catch(() => !cancelled && setStatus("anonymous"));
+      if (!kept) return setStatus("anonymous");
+      if (!ok) return goOffline();
+      await reload().catch(() => !cancelled && goOffline());
     })();
     return () => {
       cancelled = true;
     };
-  }, [reload]);
+  }, [reload, goOffline]);
+
+  const reconnect = useCallback(async () => {
+    if (await session.refresh()) {
+      try {
+        await reload();
+      } catch {
+        return; // still unreachable
+      }
+      setOffline(false);
+      await qc.invalidateQueries();
+    } else if (!(await refreshStore.load())) {
+      setOffline(false);
+      setMeState(null);
+      setStatus("anonymous");
+    }
+  }, [reload, qc]);
+
+  useEffect(() => {
+    if (!offline) return;
+    const timer = setInterval(() => void reconnect(), 15_000);
+    const sub = AppState.addEventListener("change", (s) => {
+      if (s === "active") void reconnect();
+    });
+    return () => {
+      clearInterval(timer);
+      sub.remove();
+    };
+  }, [offline, reconnect]);
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -106,6 +159,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .catch(() => undefined);
     await session.signOutLocally();
     await SecureStore.deleteItemAsync(MODE_KEY).catch(() => undefined);
+    setOffline(false);
     setMeState(null);
     setModeState("member");
     setStatus("anonymous");
@@ -118,6 +172,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       me,
       mode: canTrain ? mode : "member",
       canTrain,
+      offline,
+      reconnect,
       setMode,
       setMe,
       login,
@@ -125,7 +181,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       reload,
     }),
-    [status, me, mode, canTrain, setMode, setMe, login, register, logout, reload],
+    [status, me, mode, canTrain, offline, reconnect, setMode, setMe, login, register, logout, reload],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

@@ -1,9 +1,10 @@
+import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react-native";
 import * as SecureStore from "expo-secure-store";
-import { useEffect } from "react";
+import { type ReactNode, useEffect } from "react";
 import { Text } from "react-native";
 
-import { REFRESH_KEY, resolveBaseUrl, secureRefreshStore } from "../lib/api";
+import { makeQueryClient, REFRESH_KEY, resolveBaseUrl, secureRefreshStore } from "../lib/api";
 import { AuthProvider, greetingKey, useAuth } from "../lib/auth";
 
 const store = SecureStore as unknown as { __reset: () => void };
@@ -61,13 +62,21 @@ describe("api", () => {
   });
 });
 
+function App({ children }: { children: ReactNode }) {
+  return (
+    <QueryClientProvider client={makeQueryClient()}>
+      <AuthProvider>{children}</AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
 describe("AuthProvider", () => {
   it("starts signed out without a stored token, and never calls the server", async () => {
     const calls = mockFetch(() => [500, {}]);
     await render(
-      <AuthProvider>
+      <App>
         <Probe />
-      </AuthProvider>,
+      </App>,
     );
     await screen.findByText("anonymous:member");
     expect(calls).toHaveLength(0);
@@ -82,9 +91,9 @@ describe("AuthProvider", () => {
       return [404, {}];
     });
     await render(
-      <AuthProvider>
+      <App>
         <Probe />
-      </AuthProvider>,
+      </App>,
     );
     await screen.findByText("ready:member");
     expect(JSON.parse(calls[0]!.body!)).toEqual({ refresh_token: "old" });
@@ -98,9 +107,9 @@ describe("AuthProvider", () => {
     await SecureStore.setItemAsync(REFRESH_KEY, "revoked");
     mockFetch(() => [401, { detail: "Invalid refresh token" }]);
     await render(
-      <AuthProvider>
+      <App>
         <Probe />
-      </AuthProvider>,
+      </App>,
     );
     await screen.findByText("anonymous:member");
     expect(await SecureStore.getItemAsync(REFRESH_KEY)).toBeNull();
@@ -115,9 +124,9 @@ describe("AuthProvider", () => {
       return [404, {}];
     });
     await render(
-      <AuthProvider>
+      <App>
         <Probe />
-      </AuthProvider>,
+      </App>,
     );
     await screen.findByText("anonymous:member");
     await act(() => auth.login("deniz@example.com", "secret-123"));

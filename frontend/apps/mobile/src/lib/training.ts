@@ -4,9 +4,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { categoryColors, type Palette, type Scheme } from "../theme";
 import { api } from "./api";
+import { savePlan } from "./offline";
 
 export const useToday = () =>
-  useQuery({ queryKey: ["today"], queryFn: () => unwrap(api.GET("/api/v1/today")) });
+  useQuery({
+    queryKey: ["today"],
+    queryFn: async () => {
+      const today = await unwrap(api.GET("/api/v1/today"));
+      savePlan({ today });
+      return today;
+    },
+  });
 
 /** The active program; `null` when none was written yet (404). */
 export const useProgram = () =>
@@ -14,9 +22,11 @@ export const useProgram = () =>
     queryKey: ["program"],
     queryFn: async () => {
       const { data, response } = await api.GET("/api/v1/program");
-      if (response.status === 404) return null;
-      if (!response.ok || !data) throw new Error(`program: HTTP ${response.status}`);
-      return data;
+      if (response.status !== 404 && (!response.ok || !data))
+        throw new Error(`program: HTTP ${response.status}`);
+      const program = response.status === 404 ? null : data!;
+      savePlan({ program });
+      return program;
     },
   });
 

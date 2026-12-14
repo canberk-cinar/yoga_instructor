@@ -77,13 +77,14 @@ export class Session {
         body: body ? JSON.stringify({ refresh_token: body }) : undefined,
       });
       if (!res.ok) {
-        await this.signOutLocally();
+        // Only a rejection ends the session: a server fault or a rate limit must not sign out.
+        if (res.status < 500 && res.status !== 429) await this.signOutLocally();
         return false;
       }
       await this.accept((await res.json()) as TokenPair);
       return true;
     } catch {
-      return false; // offline: keep whatever we have
+      return false; // offline: keep the stored token
     }
   }
 

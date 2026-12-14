@@ -83,6 +83,23 @@ describe("Session", () => {
     expect(onSignedOut).toHaveBeenCalledOnce();
   });
 
+  it("a server fault or no network keeps the refresh token", async () => {
+    for (const answer of [
+      () => new Response(null, { status: 502 }),
+      () => Promise.reject(new Error("net")),
+    ]) {
+      let kept: string | null = "r1";
+      const session = new Session({
+        baseUrl: "http://api",
+        transport: "body",
+        store: { load: async () => kept, save: async () => {}, clear: async () => void (kept = null) },
+        fetch: (async () => answer()) as typeof fetch,
+      });
+      expect(await session.refresh()).toBe(false);
+      expect(kept).toBe("r1");
+    }
+  });
+
   it("body transport keeps the refresh token in the store (mobile)", async () => {
     const saved: Array<string | null | undefined> = [];
     const store = {

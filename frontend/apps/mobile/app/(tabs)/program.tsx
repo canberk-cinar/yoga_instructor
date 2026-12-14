@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Button } from "../../src/components/Button";
 import { CoachMark } from "../../src/components/CoachMark";
 import { Notice } from "../../src/components/Form";
+import { OfflineNotice } from "../../src/components/OfflineNotice";
 import { StateScreen } from "../../src/components/StateScreen";
 import { Card, Screen } from "../../src/components/Surface";
 import { Text } from "../../src/components/Text";
@@ -44,7 +45,7 @@ export default function ProgramTab() {
         <StateScreen kind="loading" compact />
       </Screen>
     );
-  if (program.isError)
+  if (program.data === undefined)
     return (
       <Screen>
         <StateScreen kind="error" compact onAction={() => void program.refetch()} />
@@ -128,6 +129,7 @@ export default function ProgramTab() {
 
   return (
     <Screen>
+      <OfflineNotice />
       <View style={[styles.hero, { backgroundColor: c.brandDark }]}>
         <View style={styles.chip}>
           <Text variant="small" color={c.lime} style={styles.strong}>
