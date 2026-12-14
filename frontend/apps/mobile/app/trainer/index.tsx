@@ -1,10 +1,12 @@
 /** MobileTrainerHome: the next lesson, waiting requests, today and the trainer's tools. */
 import { unwrap } from "@forma/shared/api";
+import { roomOpen } from "@forma/shared/domain";
 import { fill } from "@forma/shared/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { Button } from "../../src/components/Button";
 import { HomeHeader } from "../../src/components/HomeHeader";
 import { MenuList } from "../../src/components/MenuList";
 import { StateScreen } from "../../src/components/StateScreen";
@@ -58,6 +60,13 @@ export default function TrainerHome() {
           <Text variant="label" color="#FFFFFF">
             {[place(next), next.shared_summary].filter(Boolean).join(" · ")}
           </Text>
+          {next.mode === "online" && roomOpen(next.starts_at, next.minutes) ? (
+            <Button
+              label={t.live.enter}
+              variant="lime"
+              onPress={() => router.push(`/room/booking/${next.booking_id}`)}
+            />
+          ) : null}
         </Card>
       ) : null}
 
@@ -98,6 +107,7 @@ export default function TrainerHome() {
               : t.booking.availability,
             onPress: () => router.push("/availability"),
           },
+          { label: t.live.groupsTitle, onPress: () => router.push("/trainer-classes") },
           { label: t.mobile.myReviews, onPress: () => router.push("/reviews") },
           { label: t.inbox.tabMsgs, onPress: () => router.push("/messages") },
           { label: t.mobile.lessonTools, onPress: soon(t.mobile.lessonTools) },

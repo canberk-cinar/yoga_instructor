@@ -1,7 +1,7 @@
 /** One booking of the member: pay, cancel before the lesson, review after it. */
 import { unwrap } from "@forma/shared/api";
 import type { Schemas } from "@forma/shared/api";
-import { errorText } from "@forma/shared/domain";
+import { errorText, roomOpen } from "@forma/shared/domain";
 import { fill } from "@forma/shared/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import * as WebBrowser from "expo-web-browser";
@@ -17,6 +17,7 @@ import { api } from "../lib/api";
 import { useT } from "../lib/auth";
 import { confirm } from "../lib/confirm";
 import { useLessonTime } from "../lib/lesson";
+import { EnterRoom } from "../live/EnterRoom";
 import { useTheme } from "../theme";
 
 export function BookingCard({ b }: { b: Schemas["BookingOut"] }) {
@@ -105,6 +106,9 @@ export function BookingCard({ b }: { b: Schemas["BookingOut"] }) {
           .join(" · ")}
       </Text>
       {error ? <Notice>{error}</Notice> : null}
+      {b.status === "confirmed" && b.mode === "online" && !b.ended ? (
+        <EnterRoom kind="booking" id={b.booking_id} open={roomOpen(b.starts_at, b.minutes)} />
+      ) : null}
       {b.status === "confirmed" && !b.paid && b.price > 0 && !b.ended ? (
         <>
           <Button

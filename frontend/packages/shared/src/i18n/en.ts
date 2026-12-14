@@ -42,6 +42,9 @@ export const en: Messages = {
     soon: "This screen is coming soon.",
   },
   mobile: {
+    roomUnavailable: "This version cannot open the live room. Use the full app or the web.",
+    previousDay: "Previous day",
+    nextDay: "Next day",
     apply: "Trainer application",
     applyDone: "Application received",
     camera: "Take a photo",

@@ -40,6 +40,9 @@ export const tr = {
     soon: "Bu ekran yakında burada olacak.",
   },
   mobile: {
+    roomUnavailable: "Canlı ders odası bu sürümde açılamıyor. Uygulamanın tam sürümünü ya da web'i kullan.",
+    previousDay: "Önceki gün",
+    nextDay: "Sonraki gün",
     apply: "Hoca başvurusu",
     applyDone: "Başvurun alındı",
     camera: "Fotoğraf çek",

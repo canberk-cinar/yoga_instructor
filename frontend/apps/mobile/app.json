@@ -28,13 +28,21 @@
         "expo-image-picker",
         {
           "photosPermission": "İlerleme fotoğrafını galeriden seçmek için fotoğraflarına erişmemiz gerekiyor.",
-          "cameraPermission": "İlerleme fotoğrafı çekmek için kameraya erişmemiz gerekiyor.",
-          "microphonePermission": false
+          "cameraPermission": "Canlı derste görüntün ve ilerleme fotoğrafı için kameraya erişmemiz gerekiyor.",
+          "microphonePermission": "Canlı derste sesinin duyulması için mikrofona erişmemiz gerekiyor."
         }
       ],
       "expo-notifications",
       "@maplibre/maplibre-react-native",
-      "expo-web-browser"
+      "expo-web-browser",
+      "@livekit/react-native-expo-plugin",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "cameraPermission": "Canlı derste görüntün ve ilerleme fotoğrafı için kameraya erişmemiz gerekiyor.",
+          "microphonePermission": "Canlı derste sesinin duyulması için mikrofona erişmemiz gerekiyor."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

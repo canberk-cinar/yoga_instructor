@@ -1,7 +1,7 @@
 /** MobileTrainerRequests: accept or decline, then the upcoming lessons. */
 import { unwrap } from "@forma/shared/api";
 import type { Schemas } from "@forma/shared/api";
-import { errorText } from "@forma/shared/domain";
+import { errorText, roomOpen } from "@forma/shared/domain";
 import { fill } from "@forma/shared/i18n";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -14,6 +14,7 @@ import { Text } from "../../src/components/Text";
 import { api } from "../../src/lib/api";
 import { useT } from "../../src/lib/auth";
 import { useLessonTime } from "../../src/lib/lesson";
+import { EnterRoom } from "../../src/live/EnterRoom";
 import { useTrainerBookings } from "../../src/trainer/bookings";
 
 type Booking = Schemas["BookingOut"];
@@ -103,6 +104,9 @@ export default function Requests() {
           <Text variant="label" tone="body">
             {line(b)}
           </Text>
+          {b.mode === "online" ? (
+            <EnterRoom kind="booking" id={b.booking_id} open={roomOpen(b.starts_at, b.minutes)} />
+          ) : null}
         </Card>
       ))}
     </Screen>
