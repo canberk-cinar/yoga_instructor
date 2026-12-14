@@ -43,6 +43,7 @@ export function Field({ label, error, hint, editable = true, ...rest }: FieldPro
             borderColor: border,
             borderWidth: focused || error ? 2 : 1,
           },
+          rest.multiline ? styles.multiline : null,
           // The browser preview would add its own ring on top of the focus border.
           Platform.OS === "web" ? styles.noOutline : null,
         ]}
@@ -63,6 +64,7 @@ export function Field({ label, error, hint, editable = true, ...rest }: FieldPro
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
   noOutline: { outlineWidth: 0 },
+  multiline: { minHeight: 112, paddingVertical: 12, textAlignVertical: "top" },
   input: {
     minHeight: 48,
     borderRadius: radius.input,

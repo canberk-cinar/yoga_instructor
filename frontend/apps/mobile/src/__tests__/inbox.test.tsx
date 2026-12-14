@@ -173,7 +173,11 @@ describe("Inbox", () => {
     expect(screenFor("/program", "x")).toBe("/program");
     expect(screenFor("/settings/privacy", "x")).toBe("/settings/privacy");
     expect(screenFor("/bookings", "Randevu")).toBe("/bookings");
-    expect(screenFor("/trainer", "Talep")).toEqual({ pathname: "/soon", params: { title: "Talep" } });
+    expect(screenFor("/trainer", "Talep")).toBe("/open-trainer");
+    expect(screenFor("/trainer/studio?tab=shorts", "Video")).toEqual({
+      pathname: "/soon",
+      params: { title: "Video" },
+    });
     expect(screenFor("https://evil.example", "x")).toBe("/notifications");
     expect(screenFor("/messages/../login", "x")).toBe("/notifications");
     expect(screenFor(undefined, "x")).toBe("/notifications");

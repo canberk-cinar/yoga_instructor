@@ -149,3 +149,12 @@ export function clampBbox([s, w, n, e]: Bbox): Bbox {
   const cx = (w + e) / 2;
   return [Math.max(s, cy - 0.49), Math.max(w, cx - 0.49), Math.min(n, cy + 0.49), Math.min(e, cx + 0.49)];
 }
+
+/** Valid Turkish national ID (the same checksum the server applies). */
+export function validNationalId(v: string): boolean {
+  if (!/^[1-9]\d{10}$/.test(v)) return false;
+  const d = [...v].map(Number);
+  const odd = d[0]! + d[2]! + d[4]! + d[6]! + d[8]!;
+  const even = d[1]! + d[3]! + d[5]! + d[7]!;
+  return (odd * 7 - even) % 10 === d[9] && d.slice(0, 10).reduce((a, b) => a + b, 0) % 10 === d[10];
+}

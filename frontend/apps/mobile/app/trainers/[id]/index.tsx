@@ -19,6 +19,7 @@ import { Text } from "../../../src/components/Text";
 import { api, baseUrl } from "../../../src/lib/api";
 import { useAuth, useLocale, useT } from "../../../src/lib/auth";
 import { useCatalog } from "../../../src/lib/catalog";
+import { ReviewList } from "../../../src/trainer/Reviews";
 
 /** MobilePortfolio. */
 function Portfolio() {
@@ -33,11 +34,6 @@ function Portfolio() {
   const profile = useQuery({
     queryKey: ["trainer", id],
     queryFn: () => unwrap(api.GET("/api/v1/trainers/{trainer_id}", { params: { path: { trainer_id: id } } })),
-  });
-  const reviews = useQuery({
-    queryKey: ["reviews", id],
-    queryFn: () =>
-      unwrap(api.GET("/api/v1/trainers/{trainer_id}/reviews", { params: { path: { trainer_id: id } } })),
   });
   const p = profile.data;
   if (!p)
@@ -161,23 +157,7 @@ function Portfolio() {
           ))}
         </Card>
       ) : null}
-      {reviews.data ? (
-        <Card>
-          <Text variant="h3">{t.booking.reviews}</Text>
-          {!reviews.data.items.length ? <Text tone="secondary">{t.booking.reviewsEmpty}</Text> : null}
-          {reviews.data.items.map((r) => (
-            <View key={r.review_id}>
-              <Text
-                variant="bodyStrong"
-                accessibilityLabel={`${r.author}, ${fill(t.booking.star, { n: r.rating })}`}
-              >
-                {"★".repeat(r.rating)} {r.author}
-              </Text>
-              {r.comment ? <Text tone="body">{r.comment}</Text> : null}
-            </View>
-          ))}
-        </Card>
-      ) : null}
+      <ReviewList id={p.user_id} />
     </Page>
   );
 }

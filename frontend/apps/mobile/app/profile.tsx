@@ -122,8 +122,19 @@ function ProfileScreen() {
           <View style={[styles.dashed, { borderColor: c.lineMuted }]}>
             <Text variant="bodyStrong">{t.mobile.becomeTrainer}</Text>
             <Text variant="label" tone="secondary">
-              {me.trainer.status === "pending" ? t.mobile.trainerPending : t.mobile.becomeTrainerNote}
+              {me.trainer.status === "pending"
+                ? t.mobile.trainerPending
+                : me.trainer.status === "rejected"
+                  ? [t.trainer.rejectedTitle, me.trainer.reason].filter(Boolean).join(": ")
+                  : t.mobile.becomeTrainerNote}
             </Text>
+            {me.trainer.status === "pending" ? null : (
+              <Button
+                label={me.trainer.status === "rejected" ? t.trainer.reapply : t.trainer.startCta}
+                variant="secondary"
+                onPress={() => router.push("/apply")}
+              />
+            )}
           </View>
         )}
 

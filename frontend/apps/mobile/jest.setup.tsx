@@ -65,3 +65,8 @@ jest.mock("@maplibre/maplibre-react-native", () => {
     Marker: ({ children }: { children: unknown }) => children,
   };
 });
+
+// The system file picker is native.
+jest.mock("expo-document-picker", () => ({
+  getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+}));

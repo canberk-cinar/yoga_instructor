@@ -1,13 +1,4 @@
-export { branchLabel } from "@forma/shared/domain";
-
-/** Valid Turkish national ID (the same checksum the server applies). */
-export function validNationalId(v: string): boolean {
-  if (!/^[1-9]\d{10}$/.test(v)) return false;
-  const d = [...v].map(Number);
-  const odd = d[0]! + d[2]! + d[4]! + d[6]! + d[8]!;
-  const even = d[1]! + d[3]! + d[5]! + d[7]!;
-  return (odd * 7 - even) % 10 === d[9] && d.slice(0, 10).reduce((a, b) => a + b, 0) % 10 === d[10];
-}
+export { branchLabel, validNationalId } from "@forma/shared/domain";
 
 /** Multipart POST/PUT through the typed client: the browser sets the boundary. */
 export const multipart = {
