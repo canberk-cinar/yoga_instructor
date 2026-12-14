@@ -170,17 +170,18 @@ describe("Inbox", () => {
   });
 
   it("follows only known links", () => {
-    expect(screenFor("/program", "x")).toBe("/program");
-    expect(screenFor("/settings/privacy", "x")).toBe("/settings/privacy");
-    expect(screenFor("/bookings", "Randevu")).toBe("/bookings");
-    expect(screenFor("/trainer", "Talep")).toBe("/open-trainer");
-    expect(screenFor("/premium", "Deneme")).toBe("/premium");
-    expect(screenFor("/trainer/studio?tab=shorts", "Video")).toEqual({
-      pathname: "/soon",
-      params: { title: "Video" },
+    expect(screenFor("/program")).toBe("/program");
+    expect(screenFor("/settings/privacy")).toBe("/settings/privacy");
+    expect(screenFor("/bookings")).toBe("/bookings");
+    expect(screenFor("/trainer")).toBe("/open-trainer");
+    expect(screenFor("/premium")).toBe("/premium");
+    expect(screenFor("/consents/shorts")).toBe("/video-consents");
+    expect(screenFor("/trainer/studio?tab=shorts")).toEqual({
+      pathname: "/open-trainer",
+      params: { to: "shorts" },
     });
-    expect(screenFor("https://evil.example", "x")).toBe("/notifications");
-    expect(screenFor("/messages/../login", "x")).toBe("/notifications");
-    expect(screenFor(undefined, "x")).toBe("/notifications");
+    expect(screenFor("https://evil.example")).toBe("/notifications");
+    expect(screenFor("/messages/../login")).toBe("/notifications");
+    expect(screenFor(undefined)).toBe("/notifications");
   });
 });

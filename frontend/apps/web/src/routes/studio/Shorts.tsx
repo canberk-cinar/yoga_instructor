@@ -1,4 +1,5 @@
 import { type Schemas, unwrap } from "@forma/shared/api";
+import { defaultRange, SHORTS_MAX_BYTES } from "@forma/shared/domain";
 import { fill } from "@forma/shared/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
@@ -17,7 +18,6 @@ import { errorText } from "../auth/AuthLayout";
 type Source = Schemas["SourceOut"];
 type Clip = Schemas["ClipOut"];
 type Range = { start: number; end: number; title: string };
-const MAX_BYTES = 500 * 1024 * 1024;
 const busy = (s: string) => s === "uploaded" || s === "analyzing" || s === "queued" || s === "rendering";
 const sec = (n: number) => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, "0")}`;
 const muted = { fontSize: 13, color: "var(--color-text-secondary)" } as const;
@@ -78,7 +78,8 @@ export function Shorts() {
                     disabled={v.status !== "ready"}
                     onClick={() => {
                       setPicked(v.source_id);
-                      setRange(null);
+                      // Nothing suggested: open the editor on the first seconds instead.
+                      setRange(v.highlights.length ? null : defaultRange(v));
                     }}
                     style={{
                       all: "unset",
@@ -211,7 +212,7 @@ function Upload({ onDone }: { onDone: (id: string) => void }) {
   const [error, setError] = useState<string | null>(null);
   async function send() {
     if (!file) return;
-    if (file.size > MAX_BYTES) {
+    if (file.size > SHORTS_MAX_BYTES) {
       setError(s.tooBig);
       return;
     }

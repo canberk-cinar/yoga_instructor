@@ -42,7 +42,8 @@
           "cameraPermission": "Canlı derste görüntün ve ilerleme fotoğrafı için kameraya erişmemiz gerekiyor.",
           "microphonePermission": "Canlı derste sesinin duyulması için mikrofona erişmemiz gerekiyor."
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": false

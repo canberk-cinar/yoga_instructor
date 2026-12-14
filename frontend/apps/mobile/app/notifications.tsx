@@ -178,7 +178,7 @@ function Notifications() {
                   onPress={() =>
                     void run(async () => {
                       if (fresh) await read(n.notification_id);
-                      router.push(screenFor(n.link, n.title));
+                      router.push(screenFor(n.link));
                     })
                   }
                 />

@@ -169,6 +169,7 @@ function ProfileScreen() {
             { label: t.booking.myBookings, onPress: () => router.push("/bookings") },
             { label: t.mobile.menuSettings, onPress: () => router.push("/settings") },
             { label: t.mobile.menuSubscription, onPress: () => router.push("/premium") },
+            { label: t.shortsConsent.title, onPress: () => router.push("/video-consents") },
             { label: t.mobile.menuHelp, onPress: soon(t.mobile.menuHelp) },
           ]}
         />

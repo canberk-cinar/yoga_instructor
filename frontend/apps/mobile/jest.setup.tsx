@@ -38,8 +38,18 @@ jest.mock("expo-file-system", () => {
     create() {}
     delete() {}
     write() {}
+    // Native network tasks: tests set the answers on the two mocks.
+    createUploadTask(url: string, options: unknown) {
+      return { uploadAsync: () => File.upload(url, options) };
+    }
+    static upload = jest.fn(async (_url: string, _options: unknown) => ({
+      status: 202,
+      body: "{}",
+      headers: {},
+    }));
+    static downloadFileAsync = jest.fn(async (_url: string, destination: unknown) => destination);
   }
-  return { File, Paths: { cache: "cache" } };
+  return { File, Paths: { cache: "cache" }, UploadType: { BINARY_CONTENT: 0, MULTIPART: 1 } };
 });
 
 // Push is native: tests that need it set the answers and a project id themselves.
@@ -73,3 +83,16 @@ jest.mock("expo-document-picker", () => ({
 
 // Narration uses the phone's text-to-speech.
 jest.mock("expo-speech", () => ({ speak: jest.fn(), stop: jest.fn() }));
+
+// The video player is native: a stand-in view and a player that only holds its position.
+jest.mock("expo-video", () => {
+  const { View } = jest.requireActual("react-native");
+  return {
+    useVideoPlayer: (_source: string, setup?: (p: object) => void) => {
+      const player = { muted: false, currentTime: 0, seekBy: () => {}, addListener: () => ({ remove() {} }) };
+      setup?.(player);
+      return player;
+    },
+    VideoView: () => <View testID="video" />,
+  };
+});

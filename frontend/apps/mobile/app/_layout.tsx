@@ -46,7 +46,7 @@ function Shell() {
     if (!userId) return;
     void syncPush();
     return listenPush(
-      (data, title) => router.push(screenFor((data as { link?: unknown } | null)?.link, title)),
+      (data) => router.push(screenFor((data as { link?: unknown } | null)?.link)),
       () => void refreshInbox(),
     );
   }, [userId, router, refreshInbox]);

@@ -112,6 +112,7 @@ export default function TrainerHome() {
           { label: t.inbox.tabMsgs, onPress: () => router.push("/messages") },
           { label: t.studio.assistTitle, onPress: () => router.push("/assistant") },
           { label: t.studio.libTitle, onPress: () => router.push("/lessons") },
+          { label: t.studio.studioTitle, onPress: () => router.push("/shorts") },
           { label: t.studio.tabAnim, onPress: () => router.push("/animations") },
           { label: t.mobile.profileTitle, onPress: () => router.push("/profile") },
         ]}

@@ -212,3 +212,10 @@ export const ANIMATION_STARTERS = [
   "Yavaşlat",
   "Renkli yap",
 ];
+
+export const SHORTS_MAX_BYTES = 500 * 1024 * 1024;
+
+/** The range the editor opens with when the analysis found no highlight. */
+export function defaultRange(source: { title: string; duration_s: number | null }) {
+  return { start: 0, end: Math.min(30, Math.floor(source.duration_s ?? 0)), title: source.title };
+}

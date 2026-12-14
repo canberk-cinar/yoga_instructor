@@ -15,7 +15,8 @@ function Open() {
   // Not (or no longer) a trainer: the profile shows where the application stands.
   if (!canTrain) return <Redirect href="/profile" />;
   if (mode !== "trainer") return <StateScreen kind="loading" />;
-  return <Redirect href={to === "portfolio" ? "/trainer/portfolio" : "/trainer"} />;
+  const target = to === "portfolio" ? "/trainer/portfolio" : to === "shorts" ? "/shorts" : "/trainer";
+  return <Redirect href={target} />;
 }
 
 export default function OpenTrainer() {
