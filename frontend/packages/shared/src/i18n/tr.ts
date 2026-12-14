@@ -60,7 +60,6 @@ export const tr = {
     openAll: "Tümünü aç",
     closeAll: "Tümünü kapat",
     myReviews: "Değerlendirmelerim",
-    lessonTools: "Ders araçları",
     mapUnavailable: "Harita bu sürümde gösterilemiyor; salonlar aşağıda listeleniyor.",
     pushTitle: "Anlık bildirimler",
     pushBody:

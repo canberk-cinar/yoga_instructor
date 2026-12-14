@@ -38,7 +38,6 @@ export default function TrainerHome() {
   const next = confirmed.find((b) => !b.ended);
   const now = new Date();
   const today = confirmed.filter((b) => dayKey(b.starts_at) === dayKey(now.toISOString()));
-  const soon = (title: string) => () => router.push({ pathname: "/soon", params: { title } });
   const place = (b: (typeof all)[number]) => b.gym?.name ?? t.booking.mode_online;
 
   return (
@@ -111,7 +110,9 @@ export default function TrainerHome() {
           { label: t.income.title, onPress: () => router.push("/earnings") },
           { label: t.mobile.myReviews, onPress: () => router.push("/reviews") },
           { label: t.inbox.tabMsgs, onPress: () => router.push("/messages") },
-          { label: t.mobile.lessonTools, onPress: soon(t.mobile.lessonTools) },
+          { label: t.studio.assistTitle, onPress: () => router.push("/assistant") },
+          { label: t.studio.libTitle, onPress: () => router.push("/lessons") },
+          { label: t.studio.tabAnim, onPress: () => router.push("/animations") },
           { label: t.mobile.profileTitle, onPress: () => router.push("/profile") },
         ]}
       />

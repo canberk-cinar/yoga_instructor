@@ -1,4 +1,5 @@
 import { unwrap } from "@forma/shared/api";
+import type { Lesson } from "@forma/shared/domain";
 import { fill } from "@forma/shared/i18n";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -19,22 +20,7 @@ import { useT } from "../../lib/i18n";
 import { errorText } from "../auth/AuthLayout";
 
 type Level = "all" | "beginner" | "intermediate" | "advanced";
-export type Lesson = {
-  lesson_id: string;
-  status: string;
-  owned: boolean;
-  library: boolean;
-  branch: string;
-  variant: string | null;
-  level: string;
-  minutes: number;
-  place: string;
-  title: string;
-  blurb: string;
-  blocks: { name: string; minutes: number; moves: { name: string; dose: string }[] }[];
-  notice: boolean;
-  based_on: string | null;
-};
+export type { Lesson };
 
 /** Design: WebLessonLibrary: browse the ready-made lessons; "Derslerim" lists the trainer's own. */
 export function Library() {

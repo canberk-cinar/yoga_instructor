@@ -1,4 +1,5 @@
 import { unwrap } from "@forma/shared/api";
+import { ASSISTANT_STARTERS } from "@forma/shared/domain";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -103,8 +104,7 @@ export function Assistant() {
       setError(errorText(err, t.states.errorBody));
     }
   }
-  const start = ["Derslerimi analiz et", "Bana ne ekleyebilirim?", "Yeni ders planı yaz"];
-  const lastChips = turns.length ? (turns[turns.length - 1]!.chips ?? []) : start;
+  const lastChips = turns.length ? (turns[turns.length - 1]!.chips ?? []) : ASSISTANT_STARTERS;
   return (
     <Page
       title={t.studio.assistTitle}

@@ -22,7 +22,8 @@ export function Field({ label, error, hint, editable = true, ...rest }: FieldPro
       </Text>
       <TextInput
         accessibilityLabel={label}
-        accessibilityLabelledBy={`${label}-label`}
+        // A fuller `accessibilityLabel` from the caller must not be overridden by the visible text.
+        accessibilityLabelledBy={rest.accessibilityLabel ? undefined : `${label}-label`}
         accessibilityState={{ disabled: !editable }}
         placeholderTextColor={c.lineMuted}
         editable={editable}

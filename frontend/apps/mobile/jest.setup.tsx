@@ -70,3 +70,6 @@ jest.mock("@maplibre/maplibre-react-native", () => {
 jest.mock("expo-document-picker", () => ({
   getDocumentAsync: jest.fn(async () => ({ canceled: true, assets: null })),
 }));
+
+// Narration uses the phone's text-to-speech.
+jest.mock("expo-speech", () => ({ speak: jest.fn(), stop: jest.fn() }));

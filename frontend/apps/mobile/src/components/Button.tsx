@@ -27,6 +27,8 @@ export interface ButtonProps {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
+  /** Fuller name for screen readers when the same short label repeats on the screen. */
+  a11yLabel?: string;
   testID?: string;
 }
 
@@ -40,6 +42,7 @@ export function Button({
   disabled = false,
   style,
   accessibilityHint,
+  a11yLabel,
   testID,
 }: ButtonProps) {
   const { c } = useTheme();
@@ -52,7 +55,7 @@ export function Button({
       onPress={onPress}
       disabled={off}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={a11yLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: off, busy: loading }}
       style={({ pressed }) => [

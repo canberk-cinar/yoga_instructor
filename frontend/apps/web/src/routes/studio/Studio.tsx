@@ -1,4 +1,5 @@
 import { unwrap } from "@forma/shared/api";
+import { ANIMATION_STARTERS } from "@forma/shared/domain";
 import { fill } from "@forma/shared/i18n";
 import { matchMove, type Move, MOVES, parseCommand } from "@forma/shared/poses";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -175,7 +176,7 @@ function AnimationStudio() {
           ))}
         </ol>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-          {["Warrior II animasyonu yap", "Squat tekniğini göster", "Yavaşlat", "Renkli yap"].map((c) => (
+          {ANIMATION_STARTERS.map((c) => (
             <Chip key={c} onClick={() => send(c)}>
               {c}
             </Chip>

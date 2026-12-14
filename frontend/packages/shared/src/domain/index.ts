@@ -185,3 +185,30 @@ export function lira(kurus: number): string {
     maximumFractionDigits: 2,
   });
 }
+
+/** A trainer lesson plan (library or own); the API types `blocks` loosely. */
+export type Lesson = {
+  lesson_id: string;
+  status: string;
+  owned: boolean;
+  library: boolean;
+  branch: string;
+  variant: string | null;
+  level: string;
+  minutes: number;
+  place: string;
+  title: string;
+  blurb: string;
+  blocks: { name: string; minutes: number; moves: { name: string; dose: string }[] }[];
+  notice: boolean;
+  based_on: string | null;
+};
+
+/** What the rule-based assistant and animation studio understand (they read Turkish only). */
+export const ASSISTANT_STARTERS = ["Derslerimi analiz et", "Bana ne ekleyebilirim?", "Yeni ders planı yaz"];
+export const ANIMATION_STARTERS = [
+  "Warrior II animasyonu yap",
+  "Squat tekniğini göster",
+  "Yavaşlat",
+  "Renkli yap",
+];

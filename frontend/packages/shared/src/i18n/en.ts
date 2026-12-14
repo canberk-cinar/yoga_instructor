@@ -62,7 +62,6 @@ export const en: Messages = {
     openAll: "Open all",
     closeAll: "Close all",
     myReviews: "My reviews",
-    lessonTools: "Lesson tools",
     mapUnavailable: "The map cannot be shown in this build; gyms are listed below.",
     pushTitle: "Push notifications",
     pushBody:
