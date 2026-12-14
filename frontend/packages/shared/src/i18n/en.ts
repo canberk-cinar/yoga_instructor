@@ -42,6 +42,8 @@ export const en: Messages = {
     soon: "This screen is coming soon.",
   },
   mobile: {
+    storeSoon: "Buying on the phone is not open yet.",
+    trialLegal: "No payment details are asked. The trial can be used once per account.",
     roomUnavailable: "This version cannot open the live room. Use the full app or the web.",
     previousDay: "Previous day",
     nextDay: "Next day",
@@ -1190,6 +1192,8 @@ export const en: Messages = {
     newChat: "Message your coach",
   },
   premium: {
+    storeManaged:
+      "Your subscription is renewed by the app store. Cancel or change it in your phone's subscription settings.",
     badge: "Plans",
     title: "Forma Premium",
     lead: "Edit your program by chat, get a program for your equipment, use 100 AI messages a day. Live and group classes are open on the Free plan too. The first 7 days are free.",

@@ -247,10 +247,7 @@ export function Chat() {
               <Text variant="label" color={c.warningText}>
                 {fill(t.chat.limitBody, { time: clock(quota.data?.resets_at) })}
               </Text>
-              <Button
-                label={t.chat.limitCta}
-                onPress={() => router.push({ pathname: "/soon", params: { title: t.nav.premium } })}
-              />
+              <Button label={t.chat.limitCta} onPress={() => router.push("/premium")} />
             </View>
           ) : null}
           {error && !disabled ? <Notice>{error.text}</Notice> : null}

@@ -191,7 +191,11 @@ export function Premium() {
               <li key={f}>{t.premium[`feature_${f}` as "feature_program_chat"] ?? f}</li>
             ))}
           </ul>
-          {plan.status === "active" && <span style={{ fontSize: 14 }}>{t.pay.noRenew}</span>}
+          {plan.store ? (
+            <span style={{ fontSize: 14 }}>{t.premium.storeManaged}</span>
+          ) : (
+            plan.status === "active" && <span style={{ fontSize: 14 }}>{t.pay.noRenew}</span>
+          )}
           {plan.status === "trialing" && (
             <Button
               variant="secondary"

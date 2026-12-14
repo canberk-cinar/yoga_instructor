@@ -40,6 +40,8 @@ export const tr = {
     soon: "Bu ekran yakında burada olacak.",
   },
   mobile: {
+    storeSoon: "Telefondan satın alma henüz açık değil.",
+    trialLegal: "Ödeme bilgisi istenmez. Deneme her hesap için bir kez kullanılabilir.",
     roomUnavailable: "Canlı ders odası bu sürümde açılamıyor. Uygulamanın tam sürümünü ya da web'i kullan.",
     previousDay: "Önceki gün",
     nextDay: "Sonraki gün",
@@ -1189,6 +1191,8 @@ export const tr = {
     newChat: "Koçunla yaz",
   },
   premium: {
+    storeManaged:
+      "Aboneliğin uygulama mağazası üzerinden yenilenir. İptal ve değişiklik için telefonunun abonelik ayarlarını kullan.",
     badge: "Planlar",
     title: "Forma Premium",
     lead: "Programını sohbetle düzenle, ekipmanına göre program al, günde 100 AI mesajı kullan. Canlı ders ve grup dersleri Ücretsiz planda da açık. İlk 7 gün ücretsiz.",

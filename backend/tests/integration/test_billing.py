@@ -1,4 +1,9 @@
-"""Plans, trials and what the free plan locks."""
+"""Plans, trials, store subscriptions and what the free plan locks."""
+
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from pydantic import SecretStr
 
 from src.config import get_settings
 from src.services.training.library import load_library
@@ -63,3 +68,71 @@ async def test_chat_quota_follows_the_plan(client):
         assert (await client.get("/api/v1/me/quota", headers=headers)).json()["limit"] == 100
     finally:
         app.state.agent = None
+
+
+def store_event(user_id, *, type="INITIAL_PURCHASE", at=0, days=30, **over):
+    now = datetime.now(UTC)
+    ms = lambda when: int(when.timestamp() * 1000)  # noqa: E731
+    return {
+        "event": {
+            "type": type,
+            "app_user_id": str(user_id),
+            "product_id": "forma_premium_month:base",
+            "original_transaction_id": f"tx-{user_id}",
+            "event_timestamp_ms": ms(now + timedelta(seconds=at)),
+            "expiration_at_ms": ms(now + timedelta(days=days)),
+            **over,
+        }
+    }
+
+
+async def test_store_webhook_is_closed_without_a_secret(client):
+    user, _ = await make_user()
+    r = await client.post("/api/v1/billing/revenuecat", json=store_event(user.user_id))
+    assert r.status_code == 503
+
+
+async def test_store_subscription_follows_the_events(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "revenuecat_webhook_secret", SecretStr("hook-secret"))
+    user, headers = await make_user()
+    hook = {"Authorization": "hook-secret"}
+
+    async def send(**event):
+        return await client.post("/api/v1/billing/revenuecat", json=store_event(user.user_id, **event), headers=hook)
+
+    async def plan():
+        return (await client.get("/api/v1/subscription", headers=headers)).json()
+
+    wrong = await client.post(
+        "/api/v1/billing/revenuecat", json=store_event(user.user_id), headers={"Authorization": "guess"}
+    )
+    assert wrong.status_code == 401 and (await plan())["plan"] == "free"
+
+    assert (await send()).json() == {"applied": True}
+    p = await plan()
+    assert (p["plan"], p["status"], p["store"], p["trial_available"]) == ("premium", "active", True, False)
+    # The store would keep charging, so the app cannot "cancel" it.
+    assert (await client.post("/api/v1/subscription/cancel", json={}, headers=headers)).status_code == 409
+
+    assert (await send(type="CANCELLATION", at=10)).json() == {"applied": True}
+    assert (await plan())["status"] == "canceled" and (await plan())["plan"] == "premium"
+    # A late copy of the older purchase does not revive it.
+    assert (await send()).json() == {"applied": False}
+    assert (await plan())["status"] == "canceled"
+    # A refund or expiry ends access.
+    assert (await send(type="EXPIRATION", at=20, days=-1)).json() == {"applied": True}
+    assert (await plan())["plan"] == "free"
+
+
+async def test_store_events_that_cannot_apply_are_accepted_and_dropped(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "revenuecat_webhook_secret", SecretStr("hook-secret"))
+    user, _ = await make_user()
+    hook = {"Authorization": "hook-secret"}
+    for body in (
+        store_event(uuid.uuid4()),
+        store_event("$RCAnonymousID:abc"),
+        store_event(user.user_id, product_id="other_app"),
+        store_event(user.user_id, type="TEST"),
+    ):
+        r = await client.post("/api/v1/billing/revenuecat", json=body, headers=hook)
+        assert (r.status_code, r.json()) == (200, {"applied": False})

@@ -5,12 +5,13 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.database.models import Subscription
 from src.shared.errors import ConflictError, NotFoundError
-from src.shared.plans import PLANS, TRIAL_DAYS
+from src.shared.plans import PLANS, STORE, TRIAL_DAYS
 
 
 class TrialUsed(ConflictError):
@@ -66,6 +67,8 @@ async def cancel(db: AsyncSession, user_id: uuid.UUID, audience: str) -> Subscri
     row = await current(db, user_id, audience)
     if row is None:
         raise NotFoundError("No active subscription")
+    if row.provider == STORE:  # marking it here would not stop the store from charging
+        raise ConflictError("This subscription is managed in the app store")
     if row.status != "canceled":
         row.status = "canceled"
         row.canceled_at = datetime.now(UTC)
@@ -113,6 +116,7 @@ async def paid_ending(db: AsyncSession, within: timedelta) -> list[Subscription]
         await db.scalars(
             select(Subscription).where(
                 Subscription.status == "active", Subscription.access_until > now,
+                Subscription.provider != STORE,  # the store renews these
                 Subscription.access_until <= now + within,
             )
         )
@@ -128,3 +132,29 @@ async def paid_ending(db: AsyncSession, within: timedelta) -> list[Subscription]
         if later is None:
             out.append(s)
     return out
+
+
+async def apply_store_event(
+    db: AsyncSession, user_id: uuid.UUID, *, plan: str, period: str, external_id: str,
+    access_until: datetime, canceled: bool, event_at: datetime,
+) -> bool:  # fmt: skip
+    """One row per store subscription. An event older than the one already applied changes nothing
+    (stores retry and reorder). Commits."""
+    values = {
+        "audience": PLANS[plan]["audience"], "plan": plan, "period": period,
+        "status": "canceled" if canceled else "active", "access_until": access_until,
+        "canceled_at": event_at if canceled else None, "event_at": event_at,
+    }  # fmt: skip
+    stmt = (
+        insert(Subscription)
+        .values(subscription_id=uuid.uuid4(), user_id=user_id, provider=STORE, external_id=external_id, **values)
+        .on_conflict_do_update(
+            index_elements=[Subscription.external_id],
+            set_=values,
+            where=or_(Subscription.event_at.is_(None), Subscription.event_at <= event_at),
+        )
+        .returning(Subscription.subscription_id)
+    )
+    applied = (await db.execute(stmt)).scalar_one_or_none() is not None
+    await db.commit()
+    return applied

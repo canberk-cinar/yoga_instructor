@@ -5211,6 +5211,12 @@ export interface components {
              * @description free | trialing | active | canceled (canceled keeps access until access_until)
              */
             status: string;
+            /**
+             * Store
+             * @description Bought in an app store: renewed and canceled there
+             * @default false
+             */
+            store: boolean;
             /** Trial Available */
             trial_available: boolean;
         };

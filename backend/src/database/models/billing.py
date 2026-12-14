@@ -1,11 +1,11 @@
-"""Subscriptions. Until a payment provider exists (W8), the only way in is a free trial."""
+"""Subscriptions: free trials, periods bought on the web and app store subscriptions."""
 
 from __future__ import annotations
 
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -22,6 +22,7 @@ class Subscription(Base):
         CheckConstraint("status IN ('trialing', 'active', 'canceled')", name="status_valid"),
         CheckConstraint("period IN ('month', 'year')", name="period_valid"),
         Index("ix_subscriptions_user_audience", "user_id", "audience", "created_at"),
+        UniqueConstraint("external_id", name="uq_subscriptions_external_id"),
     )
 
     subscription_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -33,4 +34,7 @@ class Subscription(Base):
     access_until: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     provider: Mapped[str] = mapped_column(String(16), server_default="none")  # none = trial without payment
     canceled_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # App store subscriptions only: the store's transaction id and the time of the newest event applied
+    external_id: Mapped[str | None] = mapped_column(String(120))
+    event_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

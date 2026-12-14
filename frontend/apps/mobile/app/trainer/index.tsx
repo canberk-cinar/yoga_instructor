@@ -108,6 +108,7 @@ export default function TrainerHome() {
             onPress: () => router.push("/availability"),
           },
           { label: t.live.groupsTitle, onPress: () => router.push("/trainer-classes") },
+          { label: t.income.title, onPress: () => router.push("/earnings") },
           { label: t.mobile.myReviews, onPress: () => router.push("/reviews") },
           { label: t.inbox.tabMsgs, onPress: () => router.push("/messages") },
           { label: t.mobile.lessonTools, onPress: soon(t.mobile.lessonTools) },

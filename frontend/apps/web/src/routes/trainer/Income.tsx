@@ -1,5 +1,6 @@
 import { unwrap } from "@forma/shared/api";
 import { fill } from "@forma/shared/i18n";
+import { validIban } from "@forma/shared/domain";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -17,19 +18,6 @@ import { lira } from "../../lib/payments";
 import { errorText } from "../auth/AuthLayout";
 
 type Kind = "personal" | "private_company" | "limited_company";
-
-/** Valid Turkish IBAN (TR + 24 digits, mod 97), the same check as the server. */
-export function validIban(raw: string): boolean {
-  const s = raw.replace(/\s/g, "").toUpperCase();
-  if (!/^TR\d{24}$/.test(s)) return false;
-  const moved = s.slice(4) + s.slice(0, 4);
-  let rem = 0;
-  for (const ch of moved) {
-    const v = /\d/.test(ch) ? ch : String(ch.charCodeAt(0) - 55);
-    for (const d of v) rem = (rem * 10 + Number(d)) % 97;
-  }
-  return rem === 1;
-}
 
 /** Design: WebTrainerEarnings. Earnings by state, the payout account, commission. */
 export function Income() {

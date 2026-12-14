@@ -164,3 +164,24 @@ export function roomOpen(startsAt: string, minutes: number, now = Date.now()): b
   const start = new Date(startsAt).getTime();
   return now >= start - 15 * 60_000 && now <= start + (minutes + 15) * 60_000;
 }
+
+/** Valid Turkish IBAN (TR + 24 digits, mod 97), the same check as the server. */
+export function validIban(raw: string): boolean {
+  const s = raw.replace(/\s/g, "").toUpperCase();
+  if (!/^TR\d{24}$/.test(s)) return false;
+  const moved = s.slice(4) + s.slice(0, 4);
+  let rem = 0;
+  for (const ch of moved) {
+    const v = /\d/.test(ch) ? ch : String(ch.charCodeAt(0) - 55);
+    for (const d of v) rem = (rem * 10 + Number(d)) % 97;
+  }
+  return rem === 1;
+}
+
+/** kuruş → "650" or "650,50" (Turkish formatting). */
+export function lira(kurus: number): string {
+  return (kurus / 100).toLocaleString("tr-TR", {
+    minimumFractionDigits: kurus % 100 ? 2 : 0,
+    maximumFractionDigits: 2,
+  });
+}

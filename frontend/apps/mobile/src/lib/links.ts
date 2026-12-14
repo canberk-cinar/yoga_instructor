@@ -4,8 +4,8 @@
  */
 import type { Href } from "expo-router";
 
-const DIRECT = ["/program", "/live", "/coach", "/progress", "/settings", "/explore", "/bookings"];
-const LATER = ["/premium", "/trainer/studio"];
+const DIRECT = ["/program", "/live", "/coach", "/progress", "/settings", "/explore", "/bookings", "/premium"];
+const LATER = ["/trainer/studio"];
 
 export function screenFor(link: unknown, title: string): Href {
   if (typeof link !== "string") return "/notifications";

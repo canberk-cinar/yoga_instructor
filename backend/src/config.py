@@ -68,6 +68,9 @@ class Settings(BaseSettings):
     iyzico_base_url: str = "https://sandbox-api.iyzipay.com"
     iyzico_api_key: str = ""
     iyzico_secret_key: SecretStr | None = None
+    # App store subscriptions (M8): RevenueCat calls /api/v1/billing/revenuecat with this value in the
+    # Authorization header. Empty = store purchases are not accepted (503).
+    revenuecat_webhook_secret: SecretStr | None = None
     # Where the provider sends the browser back after paying (this API, reachable by the browser).
     api_public_url: str = "http://localhost:8000"
     figure_dpi: int = 300

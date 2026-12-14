@@ -1,10 +1,10 @@
+import { validIban } from "@forma/shared/domain";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeApi, ME } from "../../test/fake-api";
 import { renderRoute } from "../../test/render";
-import { validIban } from "./Income";
 
 const APPROVED = {
   ...ME,

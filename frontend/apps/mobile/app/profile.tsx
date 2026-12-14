@@ -168,7 +168,7 @@ function ProfileScreen() {
             { label: t.inbox.tabMsgs, onPress: () => router.push("/messages") },
             { label: t.booking.myBookings, onPress: () => router.push("/bookings") },
             { label: t.mobile.menuSettings, onPress: () => router.push("/settings") },
-            { label: t.mobile.menuSubscription, onPress: soon(t.mobile.menuSubscription) },
+            { label: t.mobile.menuSubscription, onPress: () => router.push("/premium") },
             { label: t.mobile.menuHelp, onPress: soon(t.mobile.menuHelp) },
           ]}
         />

@@ -174,6 +174,7 @@ describe("Inbox", () => {
     expect(screenFor("/settings/privacy", "x")).toBe("/settings/privacy");
     expect(screenFor("/bookings", "Randevu")).toBe("/bookings");
     expect(screenFor("/trainer", "Talep")).toBe("/open-trainer");
+    expect(screenFor("/premium", "Deneme")).toBe("/premium");
     expect(screenFor("/trainer/studio?tab=shorts", "Video")).toEqual({
       pathname: "/soon",
       params: { title: "Video" },

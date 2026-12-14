@@ -5745,6 +5745,12 @@
             "title": "Status",
             "type": "string"
           },
+          "store": {
+            "default": false,
+            "description": "Bought in an app store: renewed and canceled there",
+            "title": "Store",
+            "type": "boolean"
+          },
           "trial_available": {
             "title": "Trial Available",
             "type": "boolean"

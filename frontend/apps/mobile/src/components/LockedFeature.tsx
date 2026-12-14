@@ -18,7 +18,7 @@ export function LockedFeature({ title, body, perks }: { title: string; body: str
   const t = useT();
   const { c } = useTheme();
   const router = useRouter();
-  const premium = () => router.push({ pathname: "/soon", params: { title: t.nav.premium } });
+  const premium = () => router.push("/premium");
   return (
     <View style={[styles.card, { backgroundColor: c.card, borderColor: c.line }]}>
       <View style={[styles.hero, { backgroundColor: c.brandDark }]}>

@@ -49,6 +49,15 @@ PLANS: Final[dict[str, dict[str, Any]]] = {
 
 FREE_PLAN: Final = {"member": "free", "trainer": "standard"}
 
+# App store products (as named in App Store Connect / Play Console): product id -> (plan, period).
+STORE: Final = "revenuecat"
+STORE_PRODUCTS: Final[dict[str, tuple[str, str]]] = {
+    "forma_premium_month": ("premium", "month"),
+    "forma_premium_year": ("premium", "year"),
+    "forma_pro_month": ("pro", "month"),
+    "forma_pro_year": ("pro", "year"),
+}
+
 # Rows of the comparison table (design: PlanPricing): label, key or None for "in every plan".
 COMPARISON: Final[dict[str, list[dict[str, Any]]]] = {
     "member": [
