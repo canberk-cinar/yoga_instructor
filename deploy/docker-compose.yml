@@ -1,0 +1,53 @@
+# Forma on one host: Postgres (pgvector) + API + web (nginx). Put a TLS terminator / load balancer in
+# front of the "web" service (port 8080 here) and point the domain at it.
+#
+#   cp .env.example .env   # fill every CHANGE_ME
+#   docker compose up -d --build
+#   docker compose exec api python seed_admin.py   # once
+#
+# See README.md for backups, upgrades and the first-run checklist.
+name: forma
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: yoga
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      POSTGRES_DB: yoga
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U yoga -d yoga"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: ../backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      YOGA_DATABASE_URL: postgresql+asyncpg://yoga:${DB_PASSWORD}@db:5432/yoga
+      YOGA_REFRESH_COOKIE_SECURE: "true"
+      YOGA_CORS_ORIGINS: "[]"  # same origin through the web service
+    volumes:
+      - files:/data
+      - hf-cache:/home/forma/.cache/huggingface
+    expose: ["8000"]
+
+  web:
+    build: ../frontend
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  db:
+  files:
+  hf-cache:

@@ -15,7 +15,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from urllib.parse import quote
 
-from fastapi import APIRouter, Cookie, Header, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Cookie, Header, Request, Response, status
 
 from src.auth.dependencies import CurrentUser
 from src.auth.jwt import (
@@ -226,8 +226,9 @@ async def resend_verification(user: CurrentUser, db: DbDep, mailer: MailerDep) -
 
 
 @router.post("/password/forgot", status_code=status.HTTP_202_ACCEPTED, dependencies=[rate_limit("forgot", "5/minute")])
-async def forgot_password(db: DbDep, mailer: MailerDep, payload: ForgotPasswordIn) -> None:
-    """Always 202, whether or not the e-mail has an account (no account enumeration)."""
+async def forgot_password(db: DbDep, mailer: MailerDep, tasks: BackgroundTasks, payload: ForgotPasswordIn) -> None:
+    """Always 202, whether or not the e-mail has an account (no account enumeration). The mail goes out after
+    the response, so a slow SMTP server cannot tell an existing account from an unknown one."""
     user = await user_db.get_by_email(db, payload.email)
     if user is None or not user.is_active:
         return
@@ -240,7 +241,7 @@ async def forgot_password(db: DbDep, mailer: MailerDep, payload: ForgotPasswordI
     except QuotaExceededError:
         return  # a link went out less than a minute ago; answer the same way
     link = f"{s.app_base_url.rstrip('/')}/reset-password?token={quote(token)}"
-    await mailer.send(reset_password_mail(user.email, link, s.reset_link_minutes))
+    tasks.add_task(mailer.send, reset_password_mail(user.email, link, s.reset_link_minutes))
 
 
 @router.post("/password/reset", status_code=status.HTTP_204_NO_CONTENT, dependencies=[rate_limit("reset", "10/minute")])

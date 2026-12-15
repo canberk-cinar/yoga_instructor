@@ -10481,7 +10481,7 @@
     },
     "/api/v1/auth/password/forgot": {
       "post": {
-        "description": "Always 202, whether or not the e-mail has an account (no account enumeration).",
+        "description": "Always 202, whether or not the e-mail has an account (no account enumeration). The mail goes out after\nthe response, so a slow SMTP server cannot tell an existing account from an unknown one.",
         "operationId": "forgot_password_api_v1_auth_password_forgot_post",
         "requestBody": {
           "content": {

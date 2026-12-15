@@ -490,7 +490,8 @@ export interface paths {
         put?: never;
         /**
          * Forgot Password
-         * @description Always 202, whether or not the e-mail has an account (no account enumeration).
+         * @description Always 202, whether or not the e-mail has an account (no account enumeration). The mail goes out after
+         *     the response, so a slow SMTP server cannot tell an existing account from an unknown one.
          */
         post: operations["forgot_password_api_v1_auth_password_forgot_post"];
         delete?: never;

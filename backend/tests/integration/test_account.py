@@ -353,3 +353,15 @@ async def test_erase_now_needs_the_password_and_removes_everything(client):
     async with SessionLocal() as db:
         assert await db.scalar(select(User.user_id).where(User.email == email)) is None
     assert (await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})).status_code == 401
+
+
+async def test_forgot_password_still_delivers_its_mail(client, outbox):
+    """The mail is sent as a background task now (a slow SMTP server must not reveal the account)."""
+    email = _email()
+    await _register(client, email)
+    outbox.clear()
+    assert (await client.post("/api/v1/auth/password/forgot", json={"email": email})).status_code == 202
+    assert len(outbox) == 1 and outbox[0].to == email
+    outbox.clear()
+    assert (await client.post("/api/v1/auth/password/forgot", json={"email": _email()})).status_code == 202
+    assert outbox == []
