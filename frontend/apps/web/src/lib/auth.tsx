@@ -12,7 +12,8 @@ interface AuthValue {
   /** Replace the cached account (after PATCH /me/profile and similar). */
   setMe: (me: Me) => void;
   reload: () => Promise<Me | null>;
-  login: (email: string, password: string) => Promise<void>;
+  /** True when the sign-in restored an account that was waiting for deletion. */
+  login: (email: string, password: string) => Promise<boolean>;
   register: (body: RegisterBody) => Promise<void>;
   logout: () => Promise<void>;
 }
@@ -71,8 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      await session.accept(await unwrap(api.POST("/api/v1/auth/login", { body: { email, password } })));
+      const pair = await unwrap(api.POST("/api/v1/auth/login", { body: { email, password } }));
+      await session.accept(pair);
       await reload();
+      return pair.restored === true;
     },
     [reload],
   );

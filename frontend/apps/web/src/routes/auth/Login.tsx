@@ -6,6 +6,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { Button } from "../../components/Button/Button";
 import { Field } from "../../components/Field/Field";
 import { PasswordField } from "../../components/Form/Form";
+import { useToast } from "../../components/Toast/Toast";
 import { useAuth } from "../../lib/auth";
 import { useT } from "../../lib/i18n";
 import { AuthLayout, authStyles as s, errorText } from "./AuthLayout";
@@ -13,6 +14,7 @@ import { AuthLayout, authStyles as s, errorText } from "./AuthLayout";
 export function Login() {
   const t = useT();
   const auth = useAuth();
+  const toast = useToast();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [email, setEmail] = useState("");
@@ -30,7 +32,7 @@ export function Login() {
     setBusy(true);
     setError(null);
     try {
-      await auth.login(email, password);
+      if (await auth.login(email, password)) toast(t.auth.restored);
       navigate(params.get("next") || "/", { replace: true });
     } catch (err) {
       setError(

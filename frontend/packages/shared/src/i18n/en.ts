@@ -234,6 +234,8 @@ export const en: Messages = {
     invalidEmail: "Enter a valid e-mail address.",
     emailTaken: "There is already an account with this e-mail.",
     wrongLogin: "Wrong e-mail or password.",
+    restored: "Your account is back. The deletion request was canceled.",
+    ok: "OK",
     missingToken: "The link is missing or broken. Ask for a new reset link.",
   },
   onboarding: {

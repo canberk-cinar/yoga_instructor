@@ -96,6 +96,20 @@ describe("sign in and sign up", () => {
     expect(await SecureStore.getItemAsync(REFRESH_KEY)).toBeNull();
   });
 
+  it("tells a restored account that its deletion was canceled, once", async () => {
+    fakeApi({
+      "POST /api/v1/auth/login": () => [200, { ...PAIR, restored: true }],
+      "GET /api/v1/me": () => [200, makeMe()],
+    });
+    await start("/login");
+    await fireEvent.changeText(await screen.findByLabelText("E-posta"), "deniz@example.com");
+    await fireEvent.changeText(screen.getByLabelText("Şifre"), "secret-123");
+    await fireEvent.press(screen.getByRole("button", { name: "Giriş yap" }));
+    await screen.findByText("Hesabın geri geldi. Silme isteği iptal edildi.");
+    await fireEvent.press(screen.getByRole("button", { name: "Tamam" }));
+    expect(screen.queryByText("Hesabın geri geldi. Silme isteği iptal edildi.")).toBeNull();
+  });
+
   it("registers with the chosen role and grants only the ticked consents", async () => {
     let me = makeMe({ verified: false, onboarded: false });
     const calls = fakeApi({

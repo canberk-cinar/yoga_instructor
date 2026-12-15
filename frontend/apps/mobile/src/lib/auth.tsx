@@ -37,6 +37,9 @@ interface AuthValue {
   setMode: (m: Mode) => void;
   /** Replace the cached account (after PATCH /me/profile and similar). */
   setMe: (me: Me) => void;
+  /** The last sign-in restored an account that was waiting for deletion (shown once on Today). */
+  restored: boolean;
+  dismissRestored: () => void;
   login: (email: string, password: string) => Promise<void>;
   register: (body: RegisterBody) => Promise<void>;
   logout: () => Promise<void>;
@@ -50,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [me, setMeState] = useState<Me | null>(null);
   const [mode, setModeState] = useState<Mode>("member");
   const [offline, setOffline] = useState(false);
+  const [restored, setRestored] = useState(false);
   const qc = useQueryClient();
 
   const setMe = useCallback((next: Me) => {
@@ -135,10 +139,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [offline, reconnect]);
 
+  const dismissRestored = useCallback(() => setRestored(false), []);
+
   const login = useCallback(
     async (email: string, password: string) => {
-      await session.accept(await unwrap(api.POST("/api/v1/auth/login", { body: { email, password } })));
+      const pair = await unwrap(api.POST("/api/v1/auth/login", { body: { email, password } }));
+      await session.accept(pair);
       await reload();
+      setRestored(pair.restored === true);
     },
     [reload],
   );
@@ -160,6 +168,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await session.signOutLocally();
     await SecureStore.deleteItemAsync(MODE_KEY).catch(() => undefined);
     setOffline(false);
+    setRestored(false);
     setMeState(null);
     setModeState("member");
     setStatus("anonymous");
@@ -174,6 +183,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       canTrain,
       offline,
       reconnect,
+      restored,
+      dismissRestored,
       setMode,
       setMe,
       login,
@@ -181,7 +192,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       reload,
     }),
-    [status, me, mode, canTrain, offline, reconnect, setMode, setMe, login, register, logout, reload],
+    [
+      status,
+      me,
+      mode,
+      canTrain,
+      offline,
+      reconnect,
+      restored,
+      dismissRestored,
+      setMode,
+      setMe,
+      login,
+      register,
+      logout,
+      reload,
+    ],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

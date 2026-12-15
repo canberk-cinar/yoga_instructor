@@ -94,6 +94,32 @@ describe("sign-up and sign-in", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("E-posta ya da şifre hatalı.");
   });
 
+  it("tells a restored account that its deletion was canceled", async () => {
+    let signedIn = false;
+    fakeApi(
+      {
+        "POST /api/v1/auth/login": () => {
+          signedIn = true;
+          return json({
+            access_token: "tok",
+            refresh_token: null,
+            token_type: "bearer",
+            expires_in: 900,
+            restored: true,
+          });
+        },
+        "GET /api/v1/me": () => (signedIn ? ME : json({ detail: "Not authenticated" }, 401)),
+      },
+      { signedIn: false },
+    );
+    renderRoute("/login");
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText("E-posta"), "a@b.co");
+    await user.type(screen.getByLabelText("Şifre"), "whatever");
+    await user.click(screen.getByRole("button", { name: "Giriş yap" }));
+    expect(await screen.findByText("Hesabın geri geldi. Silme isteği iptal edildi.")).toBeInTheDocument();
+  });
+
   it("verifies the e-mail code and shows the backend's attempt counter", async () => {
     let verified = false;
     const unverified = { ...ME, user: { ...ME.user, email_verified: false, email_verified_at: null } };

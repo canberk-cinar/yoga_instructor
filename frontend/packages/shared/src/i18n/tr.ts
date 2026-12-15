@@ -231,6 +231,8 @@ export const tr = {
     invalidEmail: "Geçerli bir e-posta adresi yaz.",
     emailTaken: "Bu e-posta ile zaten bir hesap var.",
     wrongLogin: "E-posta ya da şifre hatalı.",
+    restored: "Hesabın geri geldi. Silme isteği iptal edildi.",
+    ok: "Tamam",
     missingToken: "Bağlantı eksik ya da bozuk. Yeni bir sıfırlama bağlantısı iste.",
   },
   onboarding: {
