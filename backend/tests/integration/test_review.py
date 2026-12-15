@@ -22,7 +22,7 @@ from src.database.models import (
     UserRole,
 )
 from src.services.safety.runtime import SafetyData
-from tests.factories import make_reviewer, make_user
+from tests.factories import erase_archived, make_reviewer, make_user
 
 
 @pytest.fixture
@@ -209,11 +209,12 @@ async def test_admin_manages_reviewers(client, admin):
 
 
 async def test_reviewer_account_deletion_keeps_the_audit(client, items):
-    _, headers = await make_reviewer(Expertise.health_professional)
+    reviewer, headers = await make_reviewer(Expertise.health_professional)
     await client.post(
         f"/api/v1/review/conditions/{items['cond']}/decision", json={"decision": "approve"}, headers=headers
     )
-    assert (await client.delete("/api/v1/me", headers=headers)).status_code == 204
+    assert (await client.delete("/api/v1/me", headers=headers)).status_code == 200
+    await erase_archived(client, reviewer.user_id)
     async with SessionLocal() as db:
         from src.database.models import ReviewDecision
 

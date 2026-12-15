@@ -248,7 +248,7 @@ describe("settings", () => {
     renderRoute("/settings/data");
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Hesabımı silmek istiyorum" }));
-    const confirm = screen.getByRole("button", { name: "Hesabı kalıcı olarak sil" });
+    const confirm = screen.getByRole("button", { name: "Hesabımı sil" });
     expect(confirm).toBeDisabled();
     await user.type(screen.getByLabelText("Onaylamak için SİL yaz"), "sil");
     expect(confirm).toBeEnabled(); // Turkish upper-casing: sil -> SİL

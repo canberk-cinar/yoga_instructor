@@ -14,7 +14,7 @@ from src.config import get_settings
 from src.database.db import SessionLocal
 from src.database.db_services import rate_limit as rate_limit_db
 from src.database.models import ChatThread, Consent, RefreshToken, User
-from tests.factories import PASSWORD, make_user
+from tests.factories import PASSWORD, erase_archived, make_user
 
 
 def _email() -> str:
@@ -156,7 +156,8 @@ async def test_delete_account_erases_everything(client, chat_agent):
             json={"scope": t["scope"], "text_version": t["version"], "text_sha256": t["sha256"]},
         )
     tid = (await client.post("/api/v1/chat", json={"message": "Merhaba"}, headers=headers)).json()["thread_id"]
-    assert (await client.delete("/api/v1/me", headers=headers)).status_code == 204
+    assert (await client.delete("/api/v1/me", headers=headers)).status_code == 200
+    assert await erase_archived(client, user.user_id) == 1
 
     async with SessionLocal() as db:
         left = {

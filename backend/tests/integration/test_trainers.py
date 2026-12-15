@@ -12,7 +12,7 @@ from src.database.db import SessionLocal
 from src.database.db_services import housekeeping as housekeeping_db
 from src.database.models import TrainerApplication, TrainerDocument, UserRole
 from src.services.storage import LocalStorage
-from tests.factories import make_user
+from tests.factories import erase_archived, make_user
 
 PDF = b"%PDF-1.7\n% a certificate\n"
 NATIONAL_ID = "10000000146"
@@ -256,7 +256,9 @@ async def test_account_deletion_removes_trainer_files(client):
     root = get_settings().private_storage_dir / "trainer" / str(user.user_id)
     assert root.exists()
     r = await client.delete("/api/v1/me", headers=headers)
-    assert r.status_code == 204, r.text
+    assert r.status_code == 200, r.text
+    assert root.exists()  # archived, not erased yet
+    await erase_archived(client, user.user_id)
     assert not root.exists()
 
 

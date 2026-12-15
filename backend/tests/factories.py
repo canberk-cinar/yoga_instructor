@@ -29,3 +29,22 @@ async def make_user(
 
 async def make_reviewer(expertise: Expertise) -> tuple[User, dict[str, str]]:
     return await make_user(UserRole.member, expertise=expertise)
+
+
+async def erase_archived(client, user_id: uuid.UUID, days: int = 31) -> int:
+    """Pretend the deletion window is over (archived `days` ago) and run the purge the housekeeping runs."""
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import update
+
+    from src.database.db_services import account as account_db
+
+    async with SessionLocal() as db:
+        await db.execute(
+            update(User)
+            .where(User.user_id == user_id)
+            .values(deletion_requested_at=datetime.now(UTC) - timedelta(days=days))
+        )
+        await db.commit()
+    state = client._transport.app.state
+    return await account_db.purge_archived(state.agent, state.storage)

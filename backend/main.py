@@ -24,6 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from src import push_dispatch
 from src.config import Settings, get_settings
 from src.database.db import SessionLocal, dispose_engine
+from src.database.db_services import account as account_db
 from src.database.db_services import housekeeping as housekeeping_db
 from src.observability import RequestContextMiddleware, configure_logging
 from src.routes import (
@@ -142,10 +143,14 @@ async def _load_semantic(app: FastAPI, settings: Settings):
         return None
 
 
-async def _housekeeping_loop(interval_hours: float, storage: PrivateStorage) -> None:
+async def _housekeeping_loop(interval_hours: float, storage: PrivateStorage, app: FastAPI) -> None:
     """Cleanup now, then every `interval_hours`, until cancelled at shutdown."""
     while True:
         await housekeeping_db.run_once(storage)
+        try:
+            await account_db.purge_archived(app.state.agent, storage)
+        except Exception:
+            log.exception("Archived account purge failed")
         await anyio.sleep(interval_hours * 3600)
 
 
@@ -258,7 +263,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             app.state.agent = await _build_agent(app, settings, stack)
         if settings.background_jobs:
             housekeeping = asyncio.create_task(
-                _housekeeping_loop(settings.housekeeping_interval_hours, app.state.storage)
+                _housekeeping_loop(settings.housekeeping_interval_hours, app.state.storage, app)
             )
             stack.push_async_callback(_stop_task, housekeeping)
             lifecycle = asyncio.create_task(_lifecycle_loop(settings.lifecycle_interval_minutes, app.state.payments))

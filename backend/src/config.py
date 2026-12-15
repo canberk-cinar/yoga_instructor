@@ -53,6 +53,7 @@ class Settings(BaseSettings):
     # (Fernet: 32 url-safe base64 bytes). Required in prod; dev/test derive one from the JWT secret.
     document_encryption_key: SecretStr | None = None
     document_max_bytes: int = 10 * 1024 * 1024
+    account_archive_days: int = 30  # a deleted account can be restored by signing in within this time
     id_document_retention_days: int = 30  # after the application decision
 
     # Live lessons (W7): LiveKit. The API only signs room tokens; media goes browser <-> LiveKit.

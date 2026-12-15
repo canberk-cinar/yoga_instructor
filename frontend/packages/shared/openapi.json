@@ -888,6 +888,27 @@
         "title": "ApplicationIn",
         "type": "object"
       },
+      "ArchiveOut": {
+        "properties": {
+          "purge_at": {
+            "description": "The account is erased for good at this time unless the user signs in first",
+            "format": "date-time",
+            "title": "Purge At",
+            "type": "string"
+          },
+          "store_subscription": {
+            "description": "A subscription bought in an app store keeps renewing there",
+            "title": "Store Subscription",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "purge_at",
+          "store_subscription"
+        ],
+        "title": "ArchiveOut",
+        "type": "object"
+      },
       "AssetDetailOut": {
         "properties": {
           "asana_sanskrit": {
@@ -7401,6 +7422,12 @@
             "description": "Null when the client asked for cookie transport (X-Auth-Transport: cookie)",
             "title": "Refresh Token"
           },
+          "restored": {
+            "default": false,
+            "description": "The sign-in restored an account that was waiting for deletion",
+            "title": "Restored",
+            "type": "boolean"
+          },
           "token_type": {
             "const": "bearer",
             "default": "bearer",
@@ -12699,10 +12726,17 @@
     },
     "/api/v1/me": {
       "delete": {
-        "description": "Right to erasure: conversations (checkpoints) first, then the account; profile, consents,\ncodes, refresh tokens and request logs are deleted with it (ON DELETE CASCADE).",
+        "description": "Right to erasure, with a way back: the account is archived and every session ends. Signing in\nwithin `account_archive_days` restores it; after that the housekeeping job erases it for good\n(conversations, files, profile, consents ...). An app-store subscription is not canceled here.",
         "operationId": "delete_my_account_api_v1_me_delete",
         "responses": {
-          "204": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArchiveOut"
+                }
+              }
+            },
             "description": "Successful Response"
           }
         },

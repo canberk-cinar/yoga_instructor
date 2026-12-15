@@ -4,12 +4,14 @@ export, conversations and deletion (KVKK rights)."""
 from __future__ import annotations
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from fastapi import APIRouter, Request, status
 
 from src.auth.dependencies import CurrentUser
 from src.auth.jwt import access_session_id, hash_password_async, verify_password_async
+from src.config import get_settings
 from src.database.db_services import booking as booking_db
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
@@ -19,16 +21,16 @@ from src.database.db_services import push as push_db
 from src.database.db_services import refresh_token as token_db
 from src.database.db_services import trainer as trainer_db
 from src.database.db_services import user as user_db
-from src.database.db_services.trainer import document_prefix
 from src.routes.admin_panel import admin_status
 from src.routes.billing import plan_status
-from src.routes.consent import consent_status_out, erase_threads_for, grant_for, photo_prefix, withdraw_for
-from src.routes.deps import AgentDep, DbDep, StorageDep, member_entitlements, rate_limit
+from src.routes.consent import consent_status_out, erase_threads_for, grant_for, withdraw_for
+from src.routes.deps import AgentDep, DbDep, MailerDep, StorageDep, member_entitlements, rate_limit
 from src.routes.trainer import profile_out, trainer_status
 from src.schemas.auth import ChangePasswordIn, SessionOut, UserOut
 from src.schemas.chat import QuotaOut
-from src.schemas.consent import ConsentGrantIn, ConsentHistoryOut, ConsentStatusOut, ErasureOut
+from src.schemas.consent import ArchiveOut, ConsentGrantIn, ConsentHistoryOut, ConsentStatusOut, ErasureOut
 from src.schemas.profile import MeOut, ProfileOut, ProfileUpdateIn
+from src.services.mail import account_archived_mail
 from src.shared.errors import AuthError, NotFoundError
 
 router = APIRouter(prefix="/api/v1/me", tags=["me"])
@@ -184,11 +186,15 @@ async def export_my_data(user: CurrentUser, db: DbDep) -> dict[str, Any]:
     }
 
 
-@router.delete("", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_my_account(user: CurrentUser, agent: AgentDep, db: DbDep, storage: StorageDep) -> None:
-    """Right to erasure: conversations (checkpoints) first, then the account; profile, consents,
-    codes, refresh tokens and request logs are deleted with it (ON DELETE CASCADE)."""
-    await erase_threads_for(agent, db, user.user_id)
-    await user_db.delete_user(db, user.user_id)
-    storage.delete_prefix(document_prefix(user.user_id))  # trainer documents and portfolio photo
-    storage.delete_prefix(photo_prefix(user.user_id))  # photo files (their rows went with the account)
+@router.delete("", response_model=ArchiveOut)
+async def delete_my_account(user: CurrentUser, db: DbDep, mailer: MailerDep) -> ArchiveOut:
+    """Right to erasure, with a way back: the account is archived and every session ends. Signing in
+    within `account_archive_days` restores it; after that the housekeeping job erases it for good
+    (conversations, files, profile, consents ...). An app-store subscription is not canceled here."""
+    days = get_settings().account_archive_days
+    now = datetime.now(UTC)
+    store = (await plan_status(db, user.user_id)).store or (await plan_status(db, user.user_id, "trainer")).store
+    await user_db.archive(db, user.user_id, now)
+    purge_at = now + timedelta(days=days)
+    await mailer.send(account_archived_mail(user.email, days, purge_at.strftime("%Y-%m-%d")))
+    return ArchiveOut(purge_at=purge_at, store_subscription=store)

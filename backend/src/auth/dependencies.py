@@ -30,7 +30,7 @@ async def get_current_user(
     )
     user_id = decode_access_token(creds.credentials) if creds else None
     user = await user_db.get_by_id(db, user_id) if user_id else None
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or user.deletion_requested_at is not None:
         raise unauthorized
     return user
 

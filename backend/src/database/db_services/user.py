@@ -107,6 +107,28 @@ async def delete_user(db: AsyncSession, user_id: uuid.UUID) -> None:
     await db.commit()
 
 
+async def archive(db: AsyncSession, user_id: uuid.UUID, now: datetime) -> None:
+    """Starts the deletion window and signs every session out. Commits."""
+    await db.execute(update(User).where(User.user_id == user_id).values(deletion_requested_at=now))
+    await db.execute(
+        update(RefreshToken)
+        .where(RefreshToken.user_id == user_id, RefreshToken.revoked_at.is_(None))
+        .values(revoked_at=now)
+    )
+    await db.commit()
+
+
+async def restore(db: AsyncSession, user: User) -> None:
+    user.deletion_requested_at = None
+    await db.commit()
+
+
+async def due_for_erasure(db: AsyncSession, cutoff: datetime) -> list[uuid.UUID]:
+    """Accounts archived before `cutoff`."""
+    rows = await db.scalars(select(User.user_id).where(User.deletion_requested_at < cutoff))
+    return list(rows.all())
+
+
 async def list_users(db: AsyncSession, *, role: UserRole | None, offset: int, limit: int) -> tuple[list[User], int]:
     base = select(User)
     if role is not None:

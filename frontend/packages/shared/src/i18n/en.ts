@@ -325,10 +325,10 @@ export const en: Messages = {
     deleteHealthDone: "Your health data was deleted and the health consent withdrawn.",
     deleteTitle: "Delete account",
     deleteLead:
-      "Your account, profile, consents and conversations are deleted permanently and immediately. This cannot be undone.",
+      "Your account is archived and your sessions end. Sign in with your e-mail and password within 30 days to restore it; otherwise your account, profile, consents and conversations are erased for good. A subscription bought in the App Store or Google Play is not canceled by this; cancel it there as well.",
     deleteAsk: "I want to delete my account",
     deleteType: "Type SİL to confirm",
-    deleteConfirm: "Delete account permanently",
+    deleteConfirm: "Delete my account",
     cancel: "Cancel",
     passwordTitle: "Password",
     currentPassword: "Current password",

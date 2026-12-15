@@ -31,6 +31,9 @@ class User(Base):
     terms_accepted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Set when the user deleted the account: archived (cannot sign in as such) until account_archive_days
+    # pass, then erased for good. A sign-in inside the window restores the account.
+    deletion_requested_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class RefreshToken(Base):

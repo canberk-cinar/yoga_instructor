@@ -1237,8 +1237,9 @@ export interface paths {
         post?: never;
         /**
          * Delete My Account
-         * @description Right to erasure: conversations (checkpoints) first, then the account; profile, consents,
-         *     codes, refresh tokens and request logs are deleted with it (ON DELETE CASCADE).
+         * @description Right to erasure, with a way back: the account is archived and every session ends. Signing in
+         *     within `account_archive_days` restores it; after that the housekeeping job erases it for good
+         *     (conversations, files, profile, consents ...). An app-store subscription is not canceled here.
          */
         delete: operations["delete_my_account_api_v1_me_delete"];
         options?: never;
@@ -3301,6 +3302,20 @@ export interface components {
              * @enum {string}
              */
             place: "online" | "in_person" | "both";
+        };
+        /** ArchiveOut */
+        ArchiveOut: {
+            /**
+             * Purge At
+             * Format: date-time
+             * @description The account is erased for good at this time unless the user signs in first
+             */
+            purge_at: string;
+            /**
+             * Store Subscription
+             * @description A subscription bought in an app store keeps renewing there
+             */
+            store_subscription: boolean;
         };
         /** AssetDetailOut */
         AssetDetailOut: {
@@ -5807,6 +5822,12 @@ export interface components {
              * @description Null when the client asked for cookie transport (X-Auth-Transport: cookie)
              */
             refresh_token: string | null;
+            /**
+             * Restored
+             * @description The sign-in restored an account that was waiting for deletion
+             * @default false
+             */
+            restored: boolean;
             /**
              * Token Type
              * @default bearer
@@ -8582,11 +8603,13 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Successful Response */
-            204: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["ArchiveOut"];
+                };
             };
         };
     };

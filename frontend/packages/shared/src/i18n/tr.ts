@@ -324,10 +324,10 @@ export const tr = {
     deleteHealthDone: "Sağlık verilerin silindi ve sağlık rızan geri çekildi.",
     deleteTitle: "Hesabı sil",
     deleteLead:
-      "Hesabın, profilin, rızaların ve sohbetlerin kalıcı olarak ve hemen silinir. Bu işlem geri alınamaz.",
+      "Hesabın arşive alınır ve oturumların kapanır. 30 gün içinde e-postan ve şifrenle giriş yaparsan hesabın geri gelir; yapmazsan hesabın, profilin, rızaların ve sohbetlerin kalıcı olarak silinir. App Store veya Google Play'den aldığın abonelik bu işlemle iptal olmaz; oradan ayrıca iptal etmelisin.",
     deleteAsk: "Hesabımı silmek istiyorum",
     deleteType: "Onaylamak için SİL yaz",
-    deleteConfirm: "Hesabı kalıcı olarak sil",
+    deleteConfirm: "Hesabımı sil",
     cancel: "Vazgeç",
     passwordTitle: "Şifre",
     currentPassword: "Mevcut şifre",

@@ -262,3 +262,76 @@ async def test_catalog_is_public_and_cacheable(client):
     body = r.json()
     assert len(body["branches"]) == 21 and sum(len(b["variants"]) for b in body["branches"]) == 63
     assert {"kuvvet", "yoga"} <= set(body["sports"]) and body["max_goals"] == 2
+
+
+# --- deletion: archive, restore, erase --------------------------------------------------------------
+
+
+async def test_deleting_the_account_archives_it_and_signing_in_restores_it(client, outbox):
+    email = _email()
+    r = await _register(client, email)
+    headers = _bearer(r)
+    gone = await client.delete("/api/v1/me", headers=headers)
+    assert gone.status_code == 200
+    assert gone.json()["store_subscription"] is False
+    assert "silinmek" in outbox[-1].subject and outbox[-1].to == email
+    assert (await client.get("/api/v1/me", headers=headers)).status_code == 401  # sessions ended
+    assert (
+        await client.post("/api/v1/auth/refresh", json={"refresh_token": r.json()["refresh_token"]})
+    ).status_code == 401
+
+    back = await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
+    assert back.status_code == 200 and back.json()["restored"] is True
+    assert (await client.get("/api/v1/me", headers=_bearer(back))).status_code == 200
+    again = await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})
+    assert again.json()["restored"] is False
+
+
+async def test_a_wrong_password_does_not_restore_an_archived_account(client):
+    email = _email()
+    headers = _bearer(await _register(client, email))
+    await client.delete("/api/v1/me", headers=headers)
+    bad = await client.post("/api/v1/auth/login", json={"email": email, "password": "not the password"})
+    assert bad.status_code == 401
+    assert (await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})).json()["restored"]
+
+
+async def test_login_after_the_window_fails_and_the_purge_erases_the_account(client):
+    from sqlalchemy import select
+
+    from src.database.db import SessionLocal
+    from src.database.models import User
+    from tests.factories import erase_archived
+
+    email = _email()
+    r = await _register(client, email)
+    await client.delete("/api/v1/me", headers=_bearer(r))
+    async with SessionLocal() as db:
+        uid = await db.scalar(select(User.user_id).where(User.email == email))
+    # inside the window nothing is erased
+    assert await erase_archived(client, uid, days=5) == 0
+    assert (await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})).status_code == 200
+    await client.delete(
+        "/api/v1/me",
+        headers=_bearer(await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})),
+    )
+    assert await erase_archived(client, uid, days=31) == 1
+    assert (await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})).status_code == 401
+    async with SessionLocal() as db:
+        assert await db.scalar(select(User.user_id).where(User.user_id == uid)) is None
+
+
+async def test_an_archived_trainer_is_hidden_from_the_marketplace(client):
+
+    from src.database.models import UserRole
+    from tests.factories import make_user
+    from tests.integration.test_trainers import approved_trainer
+
+    _, admin = await make_user(role=UserRole.admin)
+    trainer, headers, _ = await approved_trainer(client, admin)
+    _, viewer = await make_user()
+    assert str(trainer.user_id) in [t["user_id"] for t in (await client.get("/api/v1/trainers", headers=viewer)).json()]
+    await client.delete("/api/v1/me", headers=headers)
+    listed = (await client.get("/api/v1/trainers", headers=viewer)).json()
+    assert str(trainer.user_id) not in [t["user_id"] for t in listed]
+    assert (await client.get(f"/api/v1/trainers/{trainer.user_id}", headers=viewer)).status_code == 404

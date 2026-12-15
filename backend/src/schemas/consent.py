@@ -32,6 +32,11 @@ class ErasureOut(BaseModel):
     threads_deleted: int
 
 
+class ArchiveOut(BaseModel):
+    purge_at: datetime = Field(description="The account is erased for good at this time unless the user signs in first")
+    store_subscription: bool = Field(description="A subscription bought in an app store keeps renewing there")
+
+
 class ConsentHistoryOut(BaseModel):
     model_config = {"from_attributes": True}
 

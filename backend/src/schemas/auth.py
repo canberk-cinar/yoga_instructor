@@ -43,6 +43,7 @@ class TokenOut(BaseModel):
     )
     token_type: Literal["bearer"] = "bearer"
     expires_in: int = Field(description="Access token lifetime in seconds")
+    restored: bool = Field(default=False, description="The sign-in restored an account that was waiting for deletion")
 
 
 class VerifyEmailIn(BaseModel):

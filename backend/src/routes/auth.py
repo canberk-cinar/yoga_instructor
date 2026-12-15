@@ -11,7 +11,7 @@ Two ways to carry the refresh token:
 from __future__ import annotations
 
 import uuid
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from urllib.parse import quote
 
@@ -150,8 +150,16 @@ async def login(
     ok = await verify_password_async(payload.password, user.hashed_password if user else None)
     if user is None or not ok or not user.is_active:
         raise AuthError("Invalid e-mail or password")  # same answer for every case
+    requested = user.deletion_requested_at
+    restored = requested is not None
+    if requested is not None:
+        if requested <= datetime.now(UTC) - timedelta(days=get_settings().account_archive_days):
+            raise AuthError("Invalid e-mail or password")  # window over; the next purge erases it
+        await user_db.restore(db, user)
     await user_db.mark_login(db, user)
-    return await _tokens_for(db, user, request, response, _uses_cookie(transport))
+    out = await _tokens_for(db, user, request, response, _uses_cookie(transport))
+    out.restored = restored
+    return out
 
 
 @router.post("/refresh", response_model=TokenOut, dependencies=[rate_limit("refresh", "30/minute")])

@@ -135,3 +135,18 @@ def reset_password_mail(to: str, link: str, minutes: int) -> Mail:
             "If you did not ask for this, your password has not changed.\n"
         ),
     )
+
+
+def account_archived_mail(to: str, days: int, purge_on: str) -> Mail:
+    return Mail(
+        to=to,
+        subject="Forma hesabın silinmek üzere / your Forma account is scheduled for deletion",
+        body=(
+            f"Hesabın silinmek üzere arşive alındı. {purge_on} tarihine kadar ({days} gün) e-postan ve şifrenle "
+            "giriş yaparsan hesabın geri gelir; sonrasında tüm verilerin kalıcı olarak silinir.\n"
+            "Bu işlemi sen yapmadıysan hemen giriş yap ve şifreni değiştir.\n\n"
+            f"Your account is archived. Sign in with your e-mail and password before {purge_on} ({days} days) "
+            "to restore it; after that all your data is erased for good.\n"
+            "If this was not you, sign in now and change your password.\n"
+        ),
+    )

@@ -45,7 +45,13 @@ async def list_trainers(
 
 async def _visible(db, viewer: uuid.UUID, trainer_id: uuid.UUID):
     prof = await trainer_db.profile(db, trainer_id)
-    if prof is None or (not prof.published and viewer != trainer_id):
+    owner = await user_db.get_by_id(db, trainer_id) if prof is not None else None
+    if (
+        prof is None
+        or owner is None
+        or owner.deletion_requested_at is not None
+        or (not prof.published and viewer != trainer_id)
+    ):
         raise NotFoundError("Unknown trainer")
     return prof
 

@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from PIL import Image
 
 from src.config import get_settings
-from tests.factories import make_user
+from tests.factories import erase_archived, make_user
 
 
 def _jpeg() -> bytes:
@@ -98,7 +98,9 @@ async def test_account_deletion_removes_photo_files(client):
         headers=headers,
     )
     assert len(_files_of(user.user_id)) == 1
-    assert (await client.delete("/api/v1/me", headers=headers)).status_code == 204
+    assert (await client.delete("/api/v1/me", headers=headers)).status_code == 200
+    assert len(_files_of(user.user_id)) == 1  # kept during the archive window
+    await erase_archived(client, user.user_id)
     assert _files_of(user.user_id) == []
 
 

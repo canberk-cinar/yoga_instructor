@@ -189,7 +189,11 @@ async def update_profile(db: AsyncSession, user_id: uuid.UUID, changes: dict[str
 async def published(
     db: AsyncSession, *, branch: str | None, city: str | None, limit: int, offset: int
 ) -> list[TrainerProfile]:
-    stmt = select(TrainerProfile).where(TrainerProfile.published.is_(True))
+    stmt = (
+        select(TrainerProfile)
+        .join(User, User.user_id == TrainerProfile.user_id)
+        .where(TrainerProfile.published.is_(True), User.deletion_requested_at.is_(None))
+    )  # an archived account's portfolio is hidden
     if branch:
         # "yoga" matches "yoga" and "yoga:vinyasa"; the value travels as a bound jsonpath variable
         stmt = stmt.where(
