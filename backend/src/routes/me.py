@@ -12,6 +12,7 @@ from fastapi import APIRouter, Request, status
 from src.auth.dependencies import CurrentUser
 from src.auth.jwt import access_session_id, hash_password_async, verify_password_async
 from src.config import get_settings
+from src.database.db_services import account as account_db
 from src.database.db_services import booking as booking_db
 from src.database.db_services import consent as consent_db
 from src.database.db_services import llm_usage as usage_db
@@ -195,6 +196,7 @@ async def delete_my_account(user: CurrentUser, db: DbDep, mailer: MailerDep) -> 
     now = datetime.now(UTC)
     store = (await plan_status(db, user.user_id)).store or (await plan_status(db, user.user_id, "trainer")).store
     await user_db.archive(db, user.user_id, now)
+    await account_db.release_trainer_commitments(db, user.user_id, now)
     purge_at = now + timedelta(days=days)
     await mailer.send(account_archived_mail(user.email, days, purge_at.strftime("%Y-%m-%d")))
     return ArchiveOut(purge_at=purge_at, store_subscription=store)

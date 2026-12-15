@@ -203,3 +203,36 @@ async def test_booking_room_and_not_configured(client, livekit):
     assert (await client.post(f"/api/v1/rooms/booking/{bid}/token", headers=stranger)).status_code == 404
     livekit.livekit_url = ""
     assert (await client.post(f"/api/v1/rooms/booking/{bid}/token", headers=m_h)).status_code == 503
+
+
+async def test_a_trainer_who_deletes_the_account_cancels_what_is_ahead(client):
+    from tests.integration.test_gyms_bookings import _next, _trainer
+
+    _, admin = await make_user(role=UserRole.admin)
+    trainer, t_h, _ = await _trainer(client, admin, gyms=False)
+    _, m_h = await make_user()
+    at = _next(2, 18 * 60 + 30)
+    booking = (
+        await client.post(
+            "/api/v1/bookings",
+            json={
+                "trainer_id": str(trainer.user_id),
+                "starts_at": at.isoformat(),
+                "mode": "online",
+                "accept_policy": True,
+            },
+            headers=m_h,
+        )
+    ).json()
+    cid = (await client.post("/api/v1/trainer/classes", json=_class(), headers=t_h)).json()["class_id"]
+    await client.post(f"/api/v1/classes/{cid}/enroll", headers=m_h)
+
+    assert (await client.delete("/api/v1/me", headers=t_h)).status_code == 200
+
+    mine = (await client.get("/api/v1/bookings", headers=m_h)).json()
+    assert [b["status"] for b in mine if b["booking_id"] == booking["booking_id"]] == ["canceled"]
+    titles = [n["title"] for n in (await client.get("/api/v1/notifications", headers=m_h)).json()]
+    assert "Randevu iptal edildi" in titles and any(t.startswith("Ders iptal edildi") for t in titles)
+    async with SessionLocal() as db:
+        cls = await db.get(GroupClass, uuid.UUID(cid))
+    assert cls.status == "canceled"

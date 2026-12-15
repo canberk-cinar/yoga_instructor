@@ -84,6 +84,12 @@ def booking_canceled(by: str, at: datetime, for_trainer: bool) -> dict[str, str]
             "link": "/trainer" if for_trainer else "/bookings"}  # fmt: skip
 
 
+def booking_trainer_left(at: datetime) -> dict[str, str]:
+    return {"type": "booking", "title": "Randevu iptal edildi",
+            "body": f"Hoca hesabını kapattığı için {_when(at)} dersi iptal edildi. Ücret ödediysen tamamı iade edilir.",
+            "link": "/bookings"}  # fmt: skip
+
+
 def review_received(rating: int) -> dict[str, str]:
     return {"type": "booking", "title": f"Yeni değerlendirme · {rating}/5", "body": "Bir öğrencin dersini değerlendirdi.",
             "link": "/trainer/profile"}  # fmt: skip
