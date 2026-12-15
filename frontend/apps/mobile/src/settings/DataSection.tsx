@@ -1,4 +1,4 @@
-import { unwrap } from "@forma/shared/api";
+import { ApiError, unwrap } from "@forma/shared/api";
 import { errorText } from "@forma/shared/domain";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -22,6 +22,7 @@ export function DataSection() {
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [typed, setTyped] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const confirmed = typed.trim().toLocaleUpperCase("tr") === "SİL";
 
@@ -45,6 +46,22 @@ export function DataSection() {
       setMsg(t.settings.deleteHealthDone);
     } catch (e) {
       setError(errorText(e, t.states.errorBody));
+    }
+  };
+
+  const eraseNow = async () => {
+    if (!confirmed || !password) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await unwrap(api.POST("/api/v1/me/erase-now", { body: { password } }));
+      await logout();
+      router.replace("/welcome");
+    } catch (e) {
+      setError(
+        e instanceof ApiError && e.status === 401 ? t.auth.wrongLogin : errorText(e, t.states.errorBody),
+      );
+      setBusy(false);
     }
   };
 
@@ -96,6 +113,14 @@ export function DataSection() {
               autoCapitalize="characters"
               autoCorrect={false}
             />
+            <Field
+              label={t.settings.deleteNowPassword}
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+            />
             <Button
               label={t.settings.deleteConfirm}
               disabled={!confirmed}
@@ -103,11 +128,19 @@ export function DataSection() {
               onPress={() => void deleteAccount()}
             />
             <Button
+              label={t.settings.deleteNow}
+              variant="secondary"
+              disabled={!confirmed || !password}
+              loading={busy}
+              onPress={() => void eraseNow()}
+            />
+            <Button
               label={t.settings.cancel}
               variant="ghost"
               onPress={() => {
                 setDeleting(false);
                 setTyped("");
+                setPassword("");
               }}
             />
           </>

@@ -331,6 +331,8 @@ export const en: Messages = {
     deleteAsk: "I want to delete my account",
     deleteType: "Type SİL to confirm",
     deleteConfirm: "Delete my account",
+    deleteNow: "Erase now, without waiting",
+    deleteNowPassword: "Your password (to erase now)",
     cancel: "Cancel",
     passwordTitle: "Password",
     currentPassword: "Current password",

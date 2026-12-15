@@ -283,6 +283,27 @@ describe("settings", () => {
     expect(deleted).toBe(true);
   });
 
+  it("erasing now needs the word SİL and the password", async () => {
+    let sent: unknown = null;
+    fakeApi({
+      "POST /api/v1/me/erase-now": async (req) => (
+        (sent = await bodyOf(req)),
+        new Response(null, { status: 204 })
+      ),
+      "POST /api/v1/auth/logout": () => new Response(null, { status: 204 }),
+    });
+    renderRoute("/settings/data");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Hesabımı silmek istiyorum" }));
+    const now = screen.getByRole("button", { name: "Beklemeden kalıcı olarak sil" });
+    await user.type(screen.getByLabelText("Onaylamak için SİL yaz"), "sil");
+    expect(now).toBeDisabled(); // no password yet
+    await user.type(screen.getByLabelText("Şifren (beklemeden silmek için)"), "secret-123");
+    await user.click(now);
+    expect(await screen.findByRole("heading", { level: 1, name: "Tekrar hoş geldin" })).toBeInTheDocument();
+    expect(sent).toEqual({ password: "secret-123" });
+  });
+
   it("lists sessions and ends another one", async () => {
     let sessions = [
       {

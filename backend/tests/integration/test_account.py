@@ -335,3 +335,21 @@ async def test_an_archived_trainer_is_hidden_from_the_marketplace(client):
     listed = (await client.get("/api/v1/trainers", headers=viewer)).json()
     assert str(trainer.user_id) not in [t["user_id"] for t in listed]
     assert (await client.get(f"/api/v1/trainers/{trainer.user_id}", headers=viewer)).status_code == 404
+
+
+async def test_erase_now_needs_the_password_and_removes_everything(client):
+    from sqlalchemy import select
+
+    from src.database.db import SessionLocal
+    from src.database.models import User
+
+    email = _email()
+    headers = _bearer(await _register(client, email))
+    assert (
+        await client.post("/api/v1/me/erase-now", json={"password": "nope nope nope"}, headers=headers)
+    ).status_code == 401
+    assert (await client.get("/api/v1/me", headers=headers)).status_code == 200  # still there
+    assert (await client.post("/api/v1/me/erase-now", json={"password": PASSWORD}, headers=headers)).status_code == 204
+    async with SessionLocal() as db:
+        assert await db.scalar(select(User.user_id).where(User.email == email)) is None
+    assert (await client.post("/api/v1/auth/login", json={"email": email, "password": PASSWORD})).status_code == 401

@@ -330,6 +330,8 @@ export const tr = {
     deleteAsk: "Hesabımı silmek istiyorum",
     deleteType: "Onaylamak için SİL yaz",
     deleteConfirm: "Hesabımı sil",
+    deleteNow: "Beklemeden kalıcı olarak sil",
+    deleteNowPassword: "Şifren (beklemeden silmek için)",
     cancel: "Vazgeç",
     passwordTitle: "Şifre",
     currentPassword: "Mevcut şifre",

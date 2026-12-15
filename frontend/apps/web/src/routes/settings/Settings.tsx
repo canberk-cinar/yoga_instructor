@@ -1,4 +1,4 @@
-import { unwrap } from "@forma/shared/api";
+import { ApiError, unwrap } from "@forma/shared/api";
 import { fill } from "@forma/shared/i18n";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
@@ -425,6 +425,7 @@ function DataSection() {
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [confirm, setConfirm] = useState("");
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const confirmed = confirm.trim().toLocaleUpperCase("tr") === "SİL";
 
@@ -452,6 +453,24 @@ function DataSection() {
       setMsg(t.settings.deleteHealthDone);
     } catch (err) {
       setError(errorText(err, t.states.errorBody));
+    }
+  }
+
+  async function eraseNow() {
+    if (!confirmed || !password) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await unwrap(api.POST("/api/v1/me/erase-now", { body: { password } }));
+      await auth.logout();
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setError(
+        err instanceof ApiError && err.status === 401
+          ? t.auth.wrongLogin
+          : errorText(err, t.states.errorBody),
+      );
+      setBusy(false);
     }
   }
 
@@ -517,6 +536,13 @@ function DataSection() {
               onChange={(e) => setConfirm(e.target.value)}
               autoComplete="off"
             />
+            <Field
+              label={t.settings.deleteNowPassword}
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+            />
             <div style={{ display: "flex", gap: 8 }}>
               <Button
                 onClick={() => void deleteAccount()}
@@ -530,7 +556,15 @@ function DataSection() {
               >
                 {t.settings.deleteConfirm}
               </Button>
-              <Button variant="ghost" onClick={() => (setDeleting(false), setConfirm(""))}>
+              <Button
+                variant="secondary"
+                onClick={() => void eraseNow()}
+                disabled={!confirmed || !password}
+                loading={busy}
+              >
+                {t.settings.deleteNow}
+              </Button>
+              <Button variant="ghost" onClick={() => (setDeleting(false), setConfirm(""), setPassword(""))}>
                 {t.settings.cancel}
               </Button>
             </div>

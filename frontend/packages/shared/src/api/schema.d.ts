@@ -1306,6 +1306,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/erase-now": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Erase My Account Now
+         * @description Erasure without the waiting period (needs the password): lessons and classes of a trainer are
+         *     canceled first, then conversations, files and the account go. Not undoable.
+         */
+        post: operations["erase_my_account_now_api_v1_me_erase_now_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/export": {
         parameters: {
             query?: never;
@@ -4446,6 +4467,11 @@ export interface components {
              * @enum {string}
              */
             status: "enrolled" | "waitlisted";
+        };
+        /** EraseNowIn */
+        EraseNowIn: {
+            /** Password */
+            password: string;
         };
         /** ErasureOut */
         ErasureOut: {
@@ -8705,6 +8731,37 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ErasureOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    erase_my_account_now_api_v1_me_erase_now_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EraseNowIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

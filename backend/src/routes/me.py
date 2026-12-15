@@ -27,12 +27,12 @@ from src.routes.billing import plan_status
 from src.routes.consent import consent_status_out, erase_threads_for, grant_for, withdraw_for
 from src.routes.deps import AgentDep, DbDep, MailerDep, StorageDep, member_entitlements, rate_limit
 from src.routes.trainer import profile_out, trainer_status
-from src.schemas.auth import ChangePasswordIn, SessionOut, UserOut
+from src.schemas.auth import ChangePasswordIn, EraseNowIn, SessionOut, UserOut
 from src.schemas.chat import QuotaOut
 from src.schemas.consent import ArchiveOut, ConsentGrantIn, ConsentHistoryOut, ConsentStatusOut, ErasureOut
 from src.schemas.profile import MeOut, ProfileOut, ProfileUpdateIn
 from src.services.mail import account_archived_mail
-from src.shared.errors import AuthError, NotFoundError
+from src.shared.errors import AuthError, NotFoundError, ServiceUnavailableError
 
 router = APIRouter(prefix="/api/v1/me", tags=["me"])
 
@@ -143,6 +143,21 @@ async def withdraw_my_consent(
 @router.delete("/threads", response_model=ErasureOut)
 async def erase_my_threads(user: CurrentUser, agent: AgentDep, db: DbDep) -> ErasureOut:
     return ErasureOut(withdrawn=0, threads_deleted=await erase_threads_for(agent, db, user.user_id))
+
+
+@router.post("/erase-now", status_code=status.HTTP_204_NO_CONTENT, dependencies=[rate_limit("erase-now", "5/minute")])
+async def erase_my_account_now(
+    user: CurrentUser, agent: AgentDep, db: DbDep, storage: StorageDep, req: EraseNowIn
+) -> None:
+    """Erasure without the waiting period (needs the password): lessons and classes of a trainer are
+    canceled first, then conversations, files and the account go. Not undoable."""
+    if not await verify_password_async(req.password, user.hashed_password):
+        raise AuthError("The password is wrong")
+    try:
+        await account_db.release_trainer_commitments(db, user.user_id, datetime.now(UTC))
+        await account_db.erase_account(agent, db, storage, user.user_id)
+    except RuntimeError as exc:  # no agent while chat history exists: fail closed, nothing was erased
+        raise ServiceUnavailableError("Conversations cannot be erased right now; try again later") from exc
 
 
 @router.get("/export", dependencies=[rate_limit("export", "5/minute")])

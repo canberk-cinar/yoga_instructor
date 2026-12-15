@@ -64,6 +64,10 @@ class ChangePasswordIn(BaseModel):
     new_password: str = PASSWORD
 
 
+class EraseNowIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
 class UserOut(FromOrm):
     user_id: uuid.UUID
     email: str
