@@ -1,0 +1,15 @@
+# Needs a session planned for today: log one set and finish the workout.
+appId: app.forma.mobile
+---
+- runFlow: common/login.yaml
+- tapOn: "Antrenmanı başlat.*"
+- tapOn: "Seti tamamla"
+- runFlow:
+    when:
+      visible: "Dinlenmeyi atla"
+    commands:
+      - tapOn: "Dinlenmeyi atla"
+- scrollUntilVisible:
+    element: "Antrenmanı bitir"
+- tapOn: "Antrenmanı bitir"
+- assertVisible: "Antrenman tamamlandı"

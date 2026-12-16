@@ -2,7 +2,7 @@
 # (same origin: the refresh cookie is SameSite=Strict and CORS is not needed).
 FROM node:26-slim AS build
 WORKDIR /src
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json tsconfig.base.json ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/web/package.json apps/web/
 COPY apps/mobile/package.json apps/mobile/

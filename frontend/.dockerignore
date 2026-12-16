@@ -2,4 +2,6 @@
 **/dist
 **/dist-*
 **/test-results
-apps/mobile
+# The mobile app is not built here; only its package.json is needed (npm workspaces).
+apps/mobile/*
+!apps/mobile/package.json

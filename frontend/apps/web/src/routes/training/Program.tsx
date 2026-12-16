@@ -158,9 +158,12 @@ export function Program() {
                 >
                   <span style={{ fontSize: 12, fontWeight: 600 }}>
                     {new Date(c).getDate()}
-                    {c === todayIso ? ` · ${t.training.status_today}` : ""}
+                    {c === todayIso && <span className={s.calTitle}> · {t.training.status_today}</span>}
                   </span>
-                  <span style={{ fontSize: 12 }}>{x.done ? `✓ ${x.title}` : x.title}</span>
+                  {x.done && <span aria-hidden="true">✓</span>}
+                  <span className={s.calTitle} style={{ fontSize: 12 }}>
+                    {x.done ? `✓ ${x.title}` : x.title}
+                  </span>
                 </button>
               ) : (
                 <span

@@ -1,0 +1,14 @@
+# Starts the app signed out and signs in. Shared by every flow.
+appId: app.forma.mobile
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn: "Zaten hesabın var mı\\? Giriş yap"
+- tapOn: "E-posta"
+- inputText: ${EMAIL}
+- tapOn: "Şifre"
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn: "Giriş yap"
+- assertVisible: "Bugün"

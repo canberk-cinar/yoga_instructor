@@ -555,7 +555,7 @@ export function AdminAccounts() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "minmax(280px, 1fr) minmax(320px, 1.2fr)",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(320px, 100%), 1fr))",
           gap: 16,
           alignItems: "start",
         }}

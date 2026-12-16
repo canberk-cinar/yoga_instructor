@@ -103,6 +103,11 @@ const ITEM = {
   note: null,
   last_load: null,
   next_load: 12,
+  index: 0,
+  kind: "strength",
+  loadable: true,
+  cues: ["Sırtını dik tut."],
+  suggested_load_kg: 12,
 };
 const SESSION = {
   session_id: "s1",
@@ -248,6 +253,22 @@ const SHORTS_CLIP = {
   download_url: null,
 };
 
+const WORKOUT = {
+  log_id: "w1",
+  session_id: "s1",
+  started_at: iso(-2),
+  finished_at: iso(-1),
+  duration_min: 44,
+  sets_done: 3,
+  sets_planned: 3,
+  volume_kg: 360,
+  rpe: null,
+  mood: null,
+  pain_areas: [],
+  records: [],
+  sets: [1, 2, 3].map((n) => ({ exercise: "goblet_squat", set_no: n, reps: 10, load_kg: 12 })),
+};
+
 // Most specific first; the first matching pattern answers.
 const FIXTURES: [RegExp, unknown][] = [
   [/\/auth\/refresh$/, { access_token: "t", refresh_token: null, expires_in: 900 }],
@@ -287,6 +308,7 @@ const FIXTURES: [RegExp, unknown][] = [
     },
   ],
   [/\/program$/, PROGRAM],
+  [/\/workouts\/w1$/, WORKOUT],
   [
     /\/progress\/weeks/,
     [
@@ -417,7 +439,8 @@ const FIXTURES: [RegExp, unknown][] = [
     ],
   ],
   [/\/consent-texts$/, []],
-  [/\/me\/consents/, []],
+  [/\/me\/consents\/history$/, []],
+  [/\/me\/consents$/, { health_processing_allowed: true, scopes: {} }],
   [/\/me\/sessions$/, []],
 ];
 
@@ -431,9 +454,9 @@ async function mock(page: Page) {
   await page.route("**/api/v1/**", (r) => {
     const path = new URL(r.request().url()).pathname;
     const hit = FIXTURES.find(([re]) => re.test(path));
-    return hit
-      ? r.fulfill({ json: hit[1] })
-      : r.fulfill({ status: 404, json: { detail: `no fixture for ${path}` } });
+    if (hit) return r.fulfill({ json: hit[1] });
+    missing.add(path);
+    return r.fulfill({ status: 404, json: { detail: `no fixture for ${path}` } });
   });
 }
 
@@ -467,36 +490,105 @@ const ROUTES = [
   "/admin",
   "/admin/features",
   "/admin/roles",
+  "/admin/accounts",
+  "/admin/trainer-applications",
+  "/settings/notifications",
+  "/settings/privacy",
+  "/settings/data",
+  "/settings/security",
+  "/program/edit",
+  "/program/equipment",
+  "/workout/s1",
+  "/workouts/w1",
+  "/trainer/apply",
+  "/trainer/inbox",
 ];
 
+const SIZES = [
+  ["phone", 390, 844],
+  ["tablet", 820, 1180],
+  ["desktop", 1440, 900],
+] as const;
+
+/** Waits for the screen to settle, then records overflow and serious / critical axe violations. */
+async function check(page: Page, label: string, problems: string[]) {
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(150);
+  // a crashed or failed screen would pass every other check without being audited
+  if (await page.getByText("Bir şeyler ters gitti").count()) problems.push(`${label}: shows the error state`);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  if (overflow > 1) problems.push(`${label}: horizontal overflow ${overflow}px`);
+  // Set AUDIT_SHOTS=<folder> to keep a full-page picture of every audited screen.
+  const shots = process.env.AUDIT_SHOTS;
+  if (shots) {
+    const { width } = page.viewportSize()!;
+    const scheme = await page.evaluate(() =>
+      matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+    );
+    const name = label.replace(/[^a-z0-9]+/gi, "_");
+    await page.screenshot({ path: `${shots}/${scheme}-${width}-${name}.png`, fullPage: true });
+  }
+  const axe = await new AxeBuilder({ page }).disableRules(["region"]).analyze();
+  for (const v of axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical"))
+    problems.push(`${label}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(" ")}`);
+}
+
 for (const scheme of ["light", "dark"] as const) {
-  for (const [label, width, height] of [
-    ["phone", 390, 844],
-    ["tablet", 820, 1180],
-    ["desktop", 1440, 900],
-  ] as const) {
-    test(`${scheme} · ${label}: no overflow, no serious axe violations`, async ({ page }, info) => {
-      test.skip(info.project.name !== "desktop", "viewports are set per check");
-      test.setTimeout(240_000);
-      await page.setViewportSize({ width, height });
-      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-      await mock(page);
-      const problems: string[] = [];
-      for (const route of ROUTES) {
-        await page.goto(route);
-        if (new URL(page.url()).pathname === "/login")
-          problems.push(`${route}: redirected to /login (not audited)`);
-        await page.waitForLoadState("networkidle");
-        await page.waitForTimeout(150);
-        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-        if (overflow > 1) problems.push(`${route}: horizontal overflow ${overflow}px`);
-        const axe = await new AxeBuilder({ page }).disableRules(["region"]).analyze();
-        for (const v of axe.violations.filter((v) => v.impact === "serious" || v.impact === "critical"))
-          problems.push(`${route}: ${v.id} (${v.nodes.length}) ${v.nodes[0]?.target.join(" ")}`);
-      }
-      // a page that fell back to an error state would pass the checks without being audited
-      for (const m of missing) problems.push(`missing fixture: ${m}`);
-      expect(problems, problems.join("\n")).toEqual([]);
+  for (const [label, width, height] of SIZES) {
+    test.describe(`${scheme} · ${label}`, () => {
+      test.beforeEach(async ({ page }, info) => {
+        test.skip(info.project.name !== "desktop", "viewports are set per check");
+        missing.clear();
+        await page.setViewportSize({ width, height });
+        await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        await mock(page);
+      });
+
+      test("signed-in screens: no overflow, no serious axe violations", async ({ page }) => {
+        test.setTimeout(300_000);
+        const problems: string[] = [];
+        for (const route of ROUTES) {
+          await page.goto(route);
+          if (new URL(page.url()).pathname === "/login")
+            problems.push(`${route}: redirected to /login (not audited)`);
+          await check(page, route, problems);
+        }
+        // the open delete-account form (password field and three buttons)
+        await page.goto("/settings/data");
+        await page.getByRole("button", { name: "Hesabımı silmek istiyorum" }).click();
+        await check(page, "/settings/data delete form", problems);
+        // a page that fell back to an error state would pass the checks without being audited
+        for (const m of missing) problems.push(`missing fixture: ${m}`);
+        expect(problems, problems.join("\n")).toEqual([]);
+      });
+
+      test("sign-in and sign-up screens: no overflow, no serious axe violations", async ({ page }) => {
+        const problems: string[] = [];
+        const visit = async (route: string) => {
+          await page.goto(route);
+          if (new URL(page.url()).pathname !== route.split("?")[0])
+            problems.push(`${route}: redirected to ${page.url()} (not audited)`);
+          await check(page, route, problems);
+        };
+
+        await page.route("**/api/v1/auth/refresh", (r) => r.fulfill({ status: 401, json: { detail: "no" } }));
+        for (const route of ["/login", "/signup", "/forgot-password", "/reset-password?token=abc"])
+          await visit(route);
+
+        await page.unroute("**/api/v1/auth/refresh");
+        const unverified = { ...ME, user: { ...ME.user, email_verified: false, email_verified_at: null } };
+        const fresh = { ...ME, profile: { ...ME.profile, onboarding_completed_at: null } };
+        await page.route("**/api/v1/me", (r) => r.fulfill({ json: unverified }));
+        await page.route("**/api/v1/auth/refresh", (r) =>
+          r.fulfill({ json: { access_token: "t", refresh_token: null, expires_in: 900 } }),
+        );
+        await visit("/verify-email");
+        await page.route("**/api/v1/me", (r) => r.fulfill({ json: fresh }));
+        await visit("/onboarding");
+
+        for (const m of missing) problems.push(`missing fixture: ${m}`);
+        expect(problems, problems.join("\n")).toEqual([]);
+      });
     });
   }
 }

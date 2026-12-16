@@ -543,7 +543,7 @@ function DataSection() {
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
             />
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <Button
                 onClick={() => void deleteAccount()}
                 disabled={!confirmed}

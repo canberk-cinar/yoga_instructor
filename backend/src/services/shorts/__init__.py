@@ -159,8 +159,9 @@ def pick_highlights(motion: list[float], loud: list[float], *, n: int = 5, lengt
 
 
 def _escape_text(text: str) -> str:
-    """drawtext text value: escape the filter-graph specials."""
-    return text.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’").replace("%", "\\%")
+    """drawtext text value, inside quotes: escape what the option parser reads. Used with expansion=none, so
+    "%" and "%{...}" in a trainer's text are drawn as written."""
+    return text.replace("\\", "\\\\").replace(":", "\\:").replace("'", "’")
 
 
 def render_args(
@@ -176,10 +177,10 @@ def render_args(
         box = ":box=1:boxcolor=black@0.45:boxborderw=24" if style == "bold" else ""
         size = 64 if style == "bold" else 52
         if hook:
-            vf.append(f"drawtext=fontfile='{font}':text='{_escape_text(hook)}':fontcolor=white:fontsize={size}"
+            vf.append(f"drawtext=fontfile='{font}':expansion=none:text='{_escape_text(hook)}':fontcolor=white:fontsize={size}"
                       f"{box}:x=(w-text_w)/2:y=h*0.12:enable='lt(t,2.5)'")  # fmt: skip
         if caption:
-            vf.append(f"drawtext=fontfile='{font}':text='{_escape_text(caption)}':fontcolor=white:fontsize={size - 12}"
+            vf.append(f"drawtext=fontfile='{font}':expansion=none:text='{_escape_text(caption)}':fontcolor=white:fontsize={size - 12}"
                       f"{box}:x=(w-text_w)/2:y=h*0.78")  # fmt: skip
     args = [ffmpeg, "-v", "error", "-y", "-ss", f"{start:.2f}", "-to", f"{end:.2f}", "-i", str(src),
             "-vf", ",".join(vf), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p",

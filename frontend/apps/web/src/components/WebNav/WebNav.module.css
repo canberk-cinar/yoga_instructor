@@ -30,6 +30,8 @@
   gap: 4px;
 }
 .link {
+  flex-shrink: 0;
+  white-space: nowrap;
   height: 40px;
   padding: 0 14px;
   border-radius: 10px;

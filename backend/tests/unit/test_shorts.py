@@ -1,10 +1,18 @@
 """Shorts studio pure logic: container sniffing, highlight picking, render command, signed links."""
 
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from src.services import shorts
+
+
+def _has_drawtext() -> bool:
+    if not shorts.available() or shorts.find_font(None) is None:
+        return False
+    filters = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, check=False)
+    return b" drawtext " in filters.stdout
 
 
 def test_sniff_video_by_magic_bytes():
@@ -43,11 +51,30 @@ def test_render_args_cut_crop_text_and_bounds(tmp_path: Path):
                               caption="100% nefes", style="bold", audio="muted", font=font)  # fmt: skip
     joined = " ".join(args)
     assert "-ss 12.00 -to 42.00" in joined and "scale=1080:1920" in joined and "-an" in args
-    assert "Dizin\\: ayak ucuna ’bak’" in joined and "100\\% nefes" in joined
+    assert "Dizin\\: ayak ucuna ’bak’" in joined and "text='100% nefes'" in joined
+    assert joined.count("expansion=none") == 2
     plain = shorts.render_args(tmp_path / "in.mp4", tmp_path / "o.mp4", start=0, end=20, hook="x", font=None)
     assert "drawtext" not in " ".join(plain) and "aac" in plain
     with pytest.raises(ValueError):
         shorts.render_args(tmp_path / "in.mp4", tmp_path / "o.mp4", start=0, end=90)
+
+
+@pytest.mark.skipif(not _has_drawtext(), reason="needs ffmpeg with drawtext and a DejaVu font")
+@pytest.mark.parametrize("text", ["100% nefes", "%{pts}", "a\\b", "x\\:y", "Dizin: 'ayak', [a; b] = c"])
+def test_text_is_drawn_exactly_as_typed_by_real_ffmpeg(tmp_path: Path, text: str):
+    """The reference reads the text from a file, where no escaping exists; both must give the same pixels."""
+    font = shorts.find_font(None)
+    plain = tmp_path / "text.txt"
+    plain.write_text(text.replace("'", "’"), encoding="utf-8")
+
+    def frame(source: str) -> bytes:
+        vf = f"drawtext=fontfile='{font}':expansion=none:{source}:fontcolor=white:fontsize=40:x=10:y=30"
+        out = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=black:s=900x120:d=0.04",
+                              "-vf", vf, "-frames:v", "1", "-f", "md5", "-"], capture_output=True, check=True)  # fmt: skip
+        assert not out.stderr
+        return out.stdout
+
+    assert frame(f"text='{shorts._escape_text(text)}'") == frame(f"textfile='{plain}'")
 
 
 def test_signed_links_expire_and_bind_kind_and_id():

@@ -142,8 +142,7 @@ button.day {
   .grid2 {
     grid-template-columns: minmax(0, 1fr);
   }
-  .week,
-  .calendar {
+  .week {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .stats {
@@ -151,5 +150,27 @@ button.day {
   }
   .hero {
     padding: 22px 20px;
+  }
+}
+/* The month keeps 7 columns (the weekday headings must stay above their dates); on a phone each cell shows
+   only the date, its colour carries the session type and the title stays readable to screen readers. */
+@media (max-width: 600px) {
+  .calendar {
+    gap: 3px;
+  }
+  .calendar .day {
+    position: relative;
+    padding: 4px;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+  }
+  .calTitle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }

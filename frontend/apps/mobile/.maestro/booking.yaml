@@ -1,0 +1,20 @@
+# Needs a published trainer with a free online slot at SLOT on the first offered day.
+appId: app.forma.mobile
+---
+- runFlow: common/login.yaml
+- tapOn: "Keşfet"
+- tapOn: "Hocalar"
+- scrollUntilVisible:
+    element: ${TRAINER}
+- tapOn: ${TRAINER}
+- tapOn: "Randevu al"
+- scrollUntilVisible:
+    element: ${SLOT}
+- tapOn: ${SLOT}
+- scrollUntilVisible:
+    element: "İptal koşullarını okudum, kabul ediyorum\\."
+- tapOn: "İptal koşullarını okudum, kabul ediyorum\\."
+- scrollUntilVisible:
+    element: "Talep gönder"
+- tapOn: "Talep gönder"
+- assertVisible: "Talebin gönderildi"

@@ -1,0 +1,15 @@
+# A wrong password is refused, the right one opens Today.
+appId: app.forma.mobile
+---
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- tapOn: "Zaten hesabın var mı\\? Giriş yap"
+- tapOn: "E-posta"
+- inputText: ${EMAIL}
+- tapOn: "Şifre"
+- inputText: "definitely-not-the-password"
+- hideKeyboard
+- tapOn: "Giriş yap"
+- assertVisible: "E-posta ya da şifre hatalı."
+- runFlow: common/login.yaml

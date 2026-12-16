@@ -27,6 +27,7 @@
   /* the sidebar becomes a top bar; its tabs scroll sideways */
   .shell {
     grid-template-columns: minmax(0, 1fr);
+    align-content: start; /* the two rows must not share the screen height */
   }
   .side {
     padding: 16px;
