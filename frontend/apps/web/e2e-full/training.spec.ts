@@ -22,11 +22,13 @@ test("write a program, do today's workout, review it and see the coach's feedbac
   const exercise = page.getByRole("heading", { level: 2 }).first();
   await expect(exercise).toBeVisible();
   await page.getByRole("button", { name: "Seti tamamla" }).click();
-  await page
-    .getByRole("button", { name: "Dinlenmeyi atla" })
-    .click()
-    .catch(() => {}); // only when the slot has rest
-  await page.getByRole("button", { name: "Seti tamamla" }).click();
+  // Today's session type follows the weekday: the first exercise may have no rest, or a single set.
+  const skipRest = page.getByRole("button", { name: "Dinlenmeyi atla" });
+  const completeSet = page.getByRole("button", { name: "Seti tamamla" });
+  const nextExercise = page.getByRole("button", { name: /^Sonraki hareket/ });
+  await expect(skipRest.or(completeSet).or(nextExercise).first()).toBeVisible();
+  if (await skipRest.isVisible()) await skipRest.click();
+  if (await completeSet.isVisible()) await completeSet.click();
   await page.getByRole("button", { name: "Antrenmanı bitir" }).first().click();
 
   await expect(page.getByRole("heading", { level: 1, name: "Antrenman tamamlandı" })).toBeVisible();
